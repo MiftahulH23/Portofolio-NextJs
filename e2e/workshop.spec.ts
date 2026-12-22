@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { AREA_LINES } from "../src/world/workshop/areas";
 import { shoreDistance, WATER_LEVEL } from "../src/world/workshop/island";
 
 const state = (page: Page) => page.evaluate(() => window.__workshop!.state());
@@ -7,6 +8,15 @@ async function start(page: Page) {
   await page.goto("/bengkel");
   await page.getByRole("button", { name: "Start riding" }).click();
   await page.waitForFunction(() => window.__workshop, null, { timeout: 20_000 });
+}
+
+/** Puts the bike just before an area's line and rides over it. */
+async function rideInto(page: Page, key: (typeof AREA_LINES)[number]["key"]) {
+  const a = AREA_LINES.find((l) => l.key === key)!;
+  await page.evaluate(([x, z, h]) => window.__workshop!.tp(x, z, h), [a.x - a.dx * 6, a.z - a.dz * 6, Math.atan2(a.dx, a.dz)]);
+  await page.keyboard.down("KeyW");
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.up("KeyW");
 }
 
 test("the preview rides through the gate and climbs", async ({ page }) => {
@@ -28,7 +38,10 @@ test("the preview rides through the gate and climbs", async ({ page }) => {
   await page.keyboard.down("KeyW");
   await expect.poll(async () => (await state(page)).y, { timeout: 10_000 }).toBeGreaterThan(before + 0.5);
   await page.keyboard.up("KeyW");
-  expect(Object.fromEntries(models)).toEqual({ "/models/bike.glb": 200, "/models/lantern-tower.glb": 200, "/models/main-gate.glb": 200 });
+  // What stands near this ride is fetched, and what is far away is not.
+  expect([...models.values()].every((status) => status === 200)).toBe(true);
+  expect([...models.keys()]).toEqual(expect.arrayContaining(["bike", "main-gate", "lantern-tower"].map((name) => `/models/${name}.glb`)));
+  for (const far of ["post-tower", "project-machines"]) expect(models.has(`/models/${far}.glb`)).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -78,6 +91,48 @@ test("the minimap and the nearest area show", async ({ page }) => {
   await expect(page.locator("canvas[aria-hidden=true]")).toBeInViewport({ ratio: 1 });
 });
 
+test("riding past an area opens its card, and again on the next pass", async ({ page }) => {
+  await start(page);
+  await rideInto(page, "skills");
+  const card = page.getByRole("dialog", { name: "Technologies I work with" });
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  // Clear of the line first, as after a lap.
+  await page.evaluate(() => window.__workshop!.tp(112, -30, 0));
+  await page.waitForTimeout(300);
+  await rideInto(page, "skills");
+  await expect(card).toBeVisible();
+});
+
+test("the bell is offered near a machine until it has been rung there", async ({ page }) => {
+  await start(page);
+  const hint = page.getByText("Press Space to ring the bell and see what happens");
+  await expect(hint).toBeHidden();
+  for (const key of ["education", "contact"] as const) {
+    const a = AREA_LINES.find((l) => l.key === key)!;
+    await page.evaluate(([x, z, h]) => window.__workshop!.tp(x, z, h), [a.x - a.dx * 8, a.z - a.dz * 8, Math.atan2(a.dx, a.dz)]);
+    await expect(hint).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(hint).toBeHidden();
+  }
+});
+
+test("without any machine model the areas and cards still work", async ({ page }) => {
+  const errors: string[] = [];
+  // That a model is missing is reported; nothing else may break.
+  page.on("pageerror", (e) => !e.message.startsWith("Could not load /models/") && errors.push(e.message));
+  await page.route("**/models/**", (r) => r.abort());
+  await start(page);
+  for (const key of ["education", "contact"] as const) {
+    await rideInto(page, key);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  }
+  await expect(page.getByText("The preview couldn't load.")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test.describe("phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -87,6 +142,24 @@ test.describe("phone", () => {
     await expect(page.getByText(/^Profile · \d+ m$/)).toBeVisible();
     await expect(page.locator("canvas[aria-hidden=true]")).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test("cards work on a phone without covering the controls", async ({ page }) => {
+    await start(page);
+    await rideInto(page, "projects");
+    const card = page.getByRole("dialog");
+    // It slides in first.
+    await page.waitForTimeout(500);
+    const covers = async () => {
+      const [c, b] = [(await card.boundingBox())!, (await page.getByRole("button", { name: "Ride" }).boundingBox())!];
+      return c.x < b.x + b.width && b.x < c.x + c.width && c.y < b.y + b.height && b.y < c.y + c.height;
+    };
+    expect(await covers()).toBe(false);
+    await card.getByRole("button", { expanded: false }).click();
+    await expect(card.getByText("Student Achievement Information System")).toBeVisible();
+    expect(await covers()).toBe(false);
+    await card.getByRole("button", { name: "Close" }).click();
+    await expect(card).toBeHidden();
   });
 });
 
