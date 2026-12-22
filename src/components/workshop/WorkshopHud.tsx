@@ -6,8 +6,10 @@ import { fmt } from "@/lib/format";
 import { kmh } from "@/world/bike";
 import { hex } from "@/world/palette";
 import { nearestArea } from "@/world/workshop/map-view";
+import { AREAS } from "@/world/workshop/net";
 import type { RideRef } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
+import { useWorkshop } from "./useWorkshop";
 import { WorkshopMinimap } from "./WorkshopMinimap";
 
 const read = ({ state: { bike } }: RideRef) => ({ speed: kmh(bike.v), near: nearestArea(bike.x, bike.z) });
@@ -36,6 +38,7 @@ const plate = "rounded-xl bg-[#fff5e0]/95 text-[#2b2320] shadow-[0_4px_14px_rgba
 
 export function WorkshopHud({ ride }: { ride: RideRef }) {
   const { ui } = useLanguage();
+  const visited = useWorkshop((s) => s.visited.length);
   const { speed, near } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
   return (
     <>
@@ -52,6 +55,7 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
         <span className="text-[40px] tabular-nums tracking-[-0.03em] [@media(pointer:coarse)]:text-xl">{speed}</span>
         <span className="ml-1.5 text-sm font-semibold [@media(pointer:coarse)]:text-xs">{ui.world.hud.speed}</span>
       </p>
+      <p className="sr-only">{fmt(w.visited, { n: visited, total: AREAS.length })}</p>
       <p role="status" className="sr-only">{`${w.nearLabel}: ${name}`}</p>
     </>
   );

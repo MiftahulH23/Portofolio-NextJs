@@ -1,20 +1,25 @@
 import type { Object3D } from "three";
-import type { BikeInput } from "@/world/bike";
+import { BIKE, type BikeInput } from "@/world/bike";
+import { asleep, createAreaTracker, type Life, stepLife, workshopStore } from "@/world/workshop/areas";
 import { rideHeight } from "@/world/workshop/island";
 import { createLayout, type Layout } from "@/world/workshop/layout";
 import type { RoadNet } from "@/world/workshop/net";
 import { createRide, type RideState, stepRide } from "@/world/workshop/ride";
 
 /** Mutable on purpose: advanced once per frame, and only read by the renderers. */
-export interface RideRef { net: RoadNet; layout: Layout; state: RideState }
+export interface RideRef { net: RoadNet; layout: Layout; state: RideState; life: Life; tracker: ReturnType<typeof createAreaTracker> }
 
 export function createRideRef(): RideRef {
   const { net, state } = createRide();
-  return { net, state, layout: createLayout(net) };
+  return { net, state, layout: createLayout(net), life: asleep(), tracker: createAreaTracker() };
 }
 
 export function advance(ride: RideRef, input: BikeInput, dt: number) {
   ride.state = stepRide(ride.net, ride.layout.obstacles, ride.state, input, dt);
+  const { x, z } = ride.state.bike;
+  ride.life = stepLife(ride.life, x, z, Math.min(dt, BIKE.maxDt));
+  const entered = ride.tracker.update(x, z);
+  if (entered) workshopStore.enterGate(entered);
 }
 
 export function teleport(ride: RideRef, x: number, z: number, heading: number) {

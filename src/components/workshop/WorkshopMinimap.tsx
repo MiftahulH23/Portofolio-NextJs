@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react";
 import { hex } from "@/world/palette";
 import { overWater, shoreline } from "@/world/workshop/island";
 import { arrowTurn, toMap } from "@/world/workshop/map-view";
-import { AREAS } from "@/world/workshop/net";
+import { type AreaKey, AREAS } from "@/world/workshop/net";
 import type { RideRef } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
+import { useWorkshop } from "./useWorkshop";
 
 const SIZE = 400;
 
@@ -20,8 +21,23 @@ function trace(g: CanvasRenderingContext2D, points: Point[], close = false) {
   if (close) g.closePath();
 }
 
-/** Everything that never changes, painted once. */
-function paper({ net }: RideRef) {
+/** A check mark, so visited areas differ by more than colour. */
+function tick(g: CanvasRenderingContext2D, x: number, y: number) {
+  g.beginPath();
+  g.arc(x, y, 12, 0, Math.PI * 2);
+  g.fillStyle = "#2b2320";
+  g.fill();
+  g.strokeStyle = "#fff5e0";
+  g.lineWidth = 2;
+  g.stroke();
+  g.beginPath();
+  for (const [dx, dy] of [[-5, 0], [-1.5, 4], [5.5, -4.5]]) g.lineTo(x + dx, y + dy);
+  g.lineWidth = 3.5;
+  g.stroke();
+}
+
+/** Everything that only changes when an area is visited. */
+function paper({ net }: RideRef, visited: readonly AreaKey[]) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = SIZE;
   const g = cv.getContext("2d")!;
@@ -65,16 +81,17 @@ function paper({ net }: RideRef) {
     g.fillStyle = "#fff5e0";
     g.font = "bold 23px system-ui, sans-serif";
     g.fillText(String(a.index + 1), mx, my + 1);
+    if (visited.includes(a.key)) tick(g, mx + 15, my - 15);
   }
   return cv;
 }
 
 export function WorkshopMinimap({ ride }: { ride: RideRef }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null), visited = useWorkshop((s) => s.visited);
   useEffect(() => {
     const g = ref.current?.getContext("2d");
     if (!g) return;
-    const map = paper(ride);
+    const map = paper(ride, visited);
     let raf = 0, last = -Infinity;
     const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
@@ -99,7 +116,7 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [ride]);
+  }, [ride, visited]);
   return (
     <canvas
       ref={ref}

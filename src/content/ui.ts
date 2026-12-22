@@ -132,6 +132,8 @@ export const uiEn = {
       look: "Drag the view to look around, even from the front.",
       near: "{name} · {m} m",
       nearLabel: "Nearest area",
+      area: "Area {n}, {name}",
+      visited: "{n} of {total} areas visited",
     },
     intro: {
       aria: "Introduction",
@@ -370,6 +372,8 @@ export const uiId: UiStrings = {
       look: "Geser layar untuk melihat dari arah lain, termasuk dari depan.",
       near: "{name} · {m} m",
       nearLabel: "Area terdekat",
+      area: "Area {n}, {name}",
+      visited: "{n} dari {total} area sudah dikunjungi",
     },
     intro: {
       aria: "Pendahuluan",
