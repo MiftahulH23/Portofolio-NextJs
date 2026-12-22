@@ -62,11 +62,11 @@ export function Daylight({ slice, tier }: { slice: SliceRef; tier: Tier }) {
         </mesh>
         <mesh geometry={m.clouds} material={m.white} />
       </group>
-      <hemisphereLight args={[0xcfe6f2, 0xb9a56c, 0.75]} />
+      <hemisphereLight args={[0xcfe6f2, 0xb9a56c, 0.55]} />
       <directionalLight
         ref={sun}
         color={0xffe2b0}
-        intensity={3}
+        intensity={3.3}
         castShadow={tier === "high"}
         shadow-mapSize={[SHADOW.size, SHADOW.size]}
         shadow-camera-left={-SHADOW.half}

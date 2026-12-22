@@ -62,12 +62,12 @@ function pavingTexture() {
   cv.width = cv.height = size;
   const g = cv.getContext("2d")!;
   const rand = mulberry32(11);
-  g.fillStyle = "#b8a67f";
+  g.fillStyle = "#94805c";
   g.fillRect(0, 0, size, size);
   const w = size / columns, h = size / rows;
   for (let r = 0; r < rows; r++) {
     for (let c = -1; c < columns; c++) {
-      g.fillStyle = `hsl(${40 + rand() * 5} ${36 + rand() * 10}% ${76 + rand() * 9}%)`;
+      g.fillStyle = `hsl(${36 + rand() * 7} ${30 + rand() * 9}% ${62 + rand() * 9}%)`;
       g.beginPath();
       g.roundRect((c + (r % 2) / 2) * w + 2, r * h + 2, w - 4, h - 4, 7);
       g.fill();
