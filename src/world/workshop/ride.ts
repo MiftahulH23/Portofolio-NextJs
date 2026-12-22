@@ -1,0 +1,123 @@
+import { BIKE, createBike, forward, stepBike, type BikeInput, type BikeState } from "../bike";
+import type { Circle, Rect } from "../city";
+import { resolveCollisions } from "../collision";
+import { gatePose } from "./gate-motion";
+import { onBridge, overWater, rideHeight, ROAD_WIDTH_HALF, shoreDistance } from "./island";
+import { AREAS, createNet, type RoadNet } from "./net";
+
+export interface RideState {
+  bike: BikeState;
+  y: number;
+  /** Rotation about the bike's left-right axis; negative noses up. */
+  pitch: number;
+  /** What the legs give right now, eased toward what the slope and surface allow. */
+  power: number;
+  /** 0 shut, 1 fully open. */
+  gateOpen: number;
+  gateWanted: boolean;
+}
+export interface Obstacles { rects: readonly Rect[]; circles: readonly Circle[] }
+
+const NET = createNet();
+export const MAIN_GATE = (({ x, z }) => {
+  const { tan, pos } = NET.nearestOn("loop", x, z);
+  return { x: pos.x, y: pos.y, z: pos.z, yaw: Math.atan2(tan.x, tan.z) };
+})(AREAS[0]);
+export const START = { x: 112, z: -74, heading: 0 } as const;
+
+const GRASS_POWER = 0.6;
+/** A fast rider is seen from further off (extra distance per unit of speed), so the doors are clear in time. */
+const GATE_FORESIGHT = 0.4;
+/** Speed left when pushing straight at the water or a rail: too slow to matter, enough to steer away. */
+const HELD_SPEED = 2.5;
+/** Most the rider's power may change per second, so grass and slopes slow the bike without a jolt. */
+const POWER_RATE = 0.8;
+const HALF_WHEELBASE = 0.62;
+const GATE_NEAR = 16, GATE_FAR = 26, GATE_RATE = 1.2, PITCH_RATE = 8;
+const SHORE_GAP = 3, RAIL_INSIDE = 5.2, RAIL_OUTSIDE = 6.7;
+const HINGE = 6.5, LEAF = 6.4, LEAF_STEP = 0.4;
+const ANYWHERE = { lo: -1e6, hi: 1e6 };
+
+/** 0.82 at a 10% climb and 1.13 at a 10% descent, which keeps top speed within -20% and +15%. */
+export const gradePower = (g: number) => (g > 0 ? 1 - 1.8 * Math.min(g, 0.1) : 1 + 1.3 * Math.min(-g, 0.1));
+
+export function createRide(): { net: RoadNet; state: RideState } {
+  const { x, z, heading } = START;
+  return { net: NET, state: { bike: createBike(x, z, heading), y: rideHeight(NET, x, z), pitch: 0, power: 1, gateOpen: 0, gateWanted: false } };
+}
+
+const gateForward = forward(MAIN_GATE.yaw);
+/** A spot measured from the gate: `across` to its left, `along` the way it faces. */
+const byGate = (across: number, along: number, r: number): Circle => ({
+  x: MAIN_GATE.x + gateForward.z * across + gateForward.x * along, z: MAIN_GATE.z - gateForward.x * across + gateForward.z * along, r,
+});
+export const GATE_POSTS: readonly Circle[] = [-7.2, 7.2].map((across) => byGate(across, 0, 0.9));
+
+/** The door leaves where they hang right now. */
+function leaves(open: number): Circle[] {
+  const { door } = gatePose(open, false), out: Circle[] = [];
+  for (const side of [-1, 1]) for (let r = LEAF_STEP; r <= LEAF; r += LEAF_STEP) out.push(byGate(side * (HINGE - r * Math.cos(door)), r * Math.sin(door), 0.1));
+  return out;
+}
+
+/** Moves a spot out of the water, straight up the shore. */
+function ashore(net: RoadNet, x: number, z: number) {
+  if (onBridge(net, x, z)) return { x, z };
+  for (let i = 0; i < 3; i++) {
+    const short = SHORE_GAP - shoreDistance(x, z);
+    if (short <= 0) break;
+    const E = 0.05;
+    const gx = (shoreDistance(x + E, z) - shoreDistance(x - E, z)) / (2 * E), gz = (shoreDistance(x, z + E) - shoreDistance(x, z - E)) / (2 * E);
+    const g2 = gx * gx + gz * gz || 1;
+    x += (gx * short) / g2;
+    z += (gz * short) / g2;
+  }
+  return { x, z };
+}
+
+/** The bridge's rails hold riders on the deck, and keep those on the beach beside it. */
+function railed(net: RoadNet, x: number, z: number, wasOnDeck: boolean) {
+  const hit = net.nearestOn("bridge", x, z), side = Math.sign(hit.lateral) || 1, off = Math.abs(hit.lateral);
+  if (off >= RAIL_OUTSIDE || !overWater(hit)) return { x, z };
+  const to = wasOnDeck ? Math.min(off, RAIL_INSIDE) : RAIL_OUTSIDE;
+  if (to === off) return { x, z };
+  return { x: hit.pos.x + hit.tan.z * side * to, z: hit.pos.z - hit.tan.x * side * to };
+}
+
+/** Keeps the bike on the island. Only the part of its speed that points outward is lost, so it slides along the edge. */
+function holdOnLand(net: RoadNet, from: BikeState, bike: BikeState): BikeState {
+  const deck = Math.abs(net.nearestOn("bridge", from.x, from.z).lateral) < ROAD_WIDTH_HALF;
+  let { x, z } = bike;
+  for (let i = 0; i < 4; i++) ({ x, z } = ashore(net, ...pair(railed(net, x, z, deck))));
+  const push = Math.hypot(x - bike.x, z - bike.z);
+  if (push < 1e-9) return bike;
+  const f = forward(bike.heading), headOn = Math.abs((f.x * (x - bike.x) + f.z * (z - bike.z)) / push), speed = Math.abs(bike.v);
+  return { ...bike, x, z, v: Math.sign(bike.v) * Math.min(speed, Math.max(HELD_SPEED, speed * (1 - 0.65 * headOn))) };
+}
+const pair = (p: { x: number; z: number }): [number, number] => [p.x, p.z];
+
+/** Rise per unit from the back wheel to the front one, on the road or off it. */
+function slopeUnder(net: RoadNet, { x, z, heading }: BikeState) {
+  const f = forward(heading), at = (d: number) => rideHeight(net, x + f.x * d, z + f.z * d);
+  return (at(HALF_WHEELBASE) - at(-HALF_WHEELBASE)) / (2 * HALF_WHEELBASE);
+}
+
+export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input: BikeInput, rawDt: number): RideState {
+  const dt = Math.min(Math.max(rawDt, 0), BIKE.maxDt);
+  const paved = Math.abs(net.nearest(s.bike.x, s.bike.z).lateral) <= ROAD_WIDTH_HALF;
+  const allowed = gradePower(slopeUnder(net, s.bike)) * (paved ? 1 : GRASS_POWER);
+  const power = s.power + Math.min(POWER_RATE * dt, Math.max(-POWER_RATE * dt, allowed - s.power));
+  let bike = stepBike(s.bike, input, dt, power);
+
+  const away = Math.hypot(bike.x - MAIN_GATE.x, bike.z - MAIN_GATE.z), early = Math.abs(bike.v) * GATE_FORESIGHT;
+  const gateWanted = away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
+  const gateOpen = Math.min(1, Math.max(0, s.gateOpen + (gateWanted ? 1 : -1) * GATE_RATE * dt));
+
+  const solid = away < GATE_NEAR ? [...GATE_POSTS, ...leaves(gateOpen), ...obstacles.circles] : obstacles.circles;
+  const c = resolveCollisions(bike.x, bike.z, obstacles.rects, solid, ANYWHERE);
+  if (c.hit) bike = { ...bike, x: c.x, z: c.z, v: bike.v * 0.35 };
+  bike = holdOnLand(net, s.bike, bike);
+
+  const slope = -Math.atan(slopeUnder(net, bike));
+  return { bike, y: rideHeight(net, bike.x, bike.z), pitch: s.pitch + (slope - s.pitch) * Math.min(1, dt * PITCH_RATE), power, gateOpen, gateWanted };
+}
