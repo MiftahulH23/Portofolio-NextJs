@@ -1,0 +1,31 @@
+partdown 2
+part "Selembayung and carving" {
+  material "360 brass"
+  color "#dca63a"
+  made by cast then "polishing"
+  // Selembayung: crossed, curling finials at both ends of the ridge
+  sketch horn_plan on yz(2640) {
+    horn = path([-420, 6050], line([-180, 6050]), arc([560, 7560], through: [330, 6700]), line([760, 7980]), arc([330, 7560], through: [470, 7800]), arc([-420, 6050], through: [60, 6800]))
+    pair = horn + mirror(horn, across: y)
+    bud = polygon([[0, 6900], [130, 7180], [0, 7640], [-130, 7180]])
+  }
+  horns = extrude(horn_plan, 130)
+  sketch horn_plan_b on yz(-2770) {
+    horn = path([-420, 6050], line([-180, 6050]), arc([560, 7560], through: [330, 6700]), line([760, 7980]), arc([330, 7560], through: [470, 7800]), arc([-420, 6050], through: [60, 6800]))
+    pair = horn + mirror(horn, across: y)
+    bud = polygon([[0, 6900], [130, 7180], [0, 7640], [-130, 7180]])
+  }
+  horns_b = extrude(horn_plan_b, 130)
+  // Pucuk rebung along the ridge
+  sketch shoot_plan on xz(-35) { shoots = repeat(polygon([[-150, 0], [150, 0], [105, 120], [45, 240], [0, 470], [-45, 240], [-105, 120]]), at: row(from: [-2100, 6720], to: [2100, 6720], count: 11)) + rect(5000, 90, center: [0, 6740]) }
+  shoots = extrude(shoot_plan, 70)
+  // Lebah bergayut along both eaves
+  sketch fringe_plan on xz(2130) { fringe = repeat(polygon([[-85, 20], [85, 20], [70, -50], [34, -90], [22, -140], [0, -230], [-22, -140], [-34, -90], [-70, -50]]), at: row(from: [-2530, 4640], to: [2530, 4640], count: 23)) + rect(5400, 70, center: [0, 4680]) }
+  fringe = extrude(fringe_plan, 50)
+  sketch fringe_plan_b on xz(-2180) { fringe = repeat(polygon([[-85, 20], [85, 20], [70, -50], [34, -90], [22, -140], [0, -230], [-22, -140], [-34, -90], [-70, -50]]), at: row(from: [-2530, 4640], to: [2530, 4640], count: 23)) + rect(5400, 70, center: [0, 4680]) }
+  fringe_b = extrude(fringe_plan_b, 50)
+  // Rim of the name board
+  sketch rim_plan on xz(1830) { rim = rect(4500, 1440, center: [0, 3720], corner: 120) - rect(4340, 1280, center: [0, 3720], corner: 60) }
+  rim = extrude(rim_plan, 120)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

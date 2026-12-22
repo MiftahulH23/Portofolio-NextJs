@@ -1,0 +1,12 @@
+partdown 2
+part "Belt trim" {
+  material "360 brass"
+  color "#dca63a"
+  made by bend then braze
+  // Itik pulang petang: a row of little ducks walking home, on both side rails
+  sketch duck_plan on xz(850) { ducks = repeat(polygon([[-150, -60], [110, -60], [165, 10], [130, 40], [80, 20], [70, 70], [105, 95], [75, 130], [25, 120], [5, 40], [-90, 45], [-175, 90]]), at: [[-250, 985], [250, 985]]) }
+  ducks = extrude(duck_plan, 40)
+  sketch duck_plan_b on xz(-890) { ducks = repeat(polygon([[-150, -60], [110, -60], [165, 10], [130, 40], [80, 20], [70, 70], [105, 95], [75, 130], [25, 120], [5, 40], [-90, 45], [-175, 90]]), at: [[-250, 985], [250, 985]]) }
+  ducks_b = extrude(duck_plan_b, 40)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

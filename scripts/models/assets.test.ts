@@ -30,6 +30,12 @@ const MODELS: Contract[] = [
     min: [8, 5.5, 8],
     max: [8.6, 7, 8.6],
   },
+  {
+    name: "assembly",
+    nodes: { station: [0, 0, 0], station_arm: [0, 0, 0], belt: [0, 0, 0], roller: [0, 0, 0] },
+    min: [5.3, 8, 4.4],
+    max: [5.7, 8.5, 4.8],
+  },
 ];
 
 test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }) => {
@@ -51,8 +57,8 @@ test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }
     expect(box.max[a] - box.min[a]).toBeGreaterThanOrEqual(min[a]);
     expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
   }
-  // A tower's plate hangs below its own origin.
-  expect(Math.abs(box.min[1])).toBeLessThan(name === "lantern-tower" ? 1 : 0.02);
+  // A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
+  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35 }[name] ?? 0.02);
   for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
 });
 

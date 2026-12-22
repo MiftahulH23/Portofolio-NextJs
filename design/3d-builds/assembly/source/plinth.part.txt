@@ -1,0 +1,11 @@
+partdown 2
+part "Plinth" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by saw then "masonry"
+  sketch low_plan on xy(-300) { low = rect(1000, 4600) }
+  low = extrude(low_plan, 400)
+  sketch high_plan on xy(0) { high = rect(1000, 3900) }
+  high = extrude(high_plan, 200)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Roller" {
+  material "1018 steel"
+  color "#8f9aa3"
+  made by turn
+  sketch roller_plan on xz(-745) { roller = ngon(8, across: 200) }
+  roller = extrude(roller_plan, 1490)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

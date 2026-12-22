@@ -1,0 +1,12 @@
+partdown 2
+part "Assembly arm" {
+  material "360 brass"
+  color "#dca63a"
+  made by turn then "polishing"
+  // A press that dips to each box, drawn at the top of its stroke
+  sketch arm_plan on xz { arm = polygon([[0, 2760], [420, 2760], [480, 2830], [480, 2930], [200, 3010], [110, 3090], [110, 4250], [0, 4250]]) }
+  arm = revolve(arm_plan, axis: y)
+  sketch petal_plan on xy(2700) { petals = spin(rect(180, 120, center: [360, 0]), count: 8) }
+  petals = extrude(petal_plan, 80)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

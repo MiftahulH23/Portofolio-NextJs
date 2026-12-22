@@ -1,0 +1,15 @@
+partdown 2
+part "Curved roof" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#5f9f8c"
+  made by form then solder
+  // Two sweeping slopes that steepen toward the ridge
+  sketch roof_plan on yz(-2700) { roof = path([-2150, 4640], line([2150, 4640]), line([2150, 4760]), arc([700, 5650], through: [1320, 5080]), line([60, 6750]), line([-60, 6750]), line([-700, 5650]), arc([-2150, 4760], through: [-1320, 5080])) }
+  roof = extrude(roof_plan, 5400)
+  // Standing seams
+  sketch seam_plan on yz(-30) { seam = path([-2190, 4700], line([-2150, 4810]), arc([-740, 5690], through: [-1360, 5130]), line([-60, 6800]), line([60, 6800]), line([740, 5690]), arc([2150, 4810], through: [1360, 5130]), line([2190, 4700])) }
+  seam = extrude(seam_plan, 60)
+  seams = repeat(seam, count: 3, by: [1300, 0, 0])
+  other_seams = repeat(seam, count: 3, by: [-1300, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

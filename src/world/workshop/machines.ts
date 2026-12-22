@@ -1,4 +1,4 @@
-import type { PortfolioContent, SkillGroup } from "@/content/types";
+import type { Experience, PortfolioContent, SkillGroup } from "@/content/types";
 import type { Circle } from "../city";
 import type { AreaKey } from "./net";
 
@@ -23,7 +23,36 @@ export function lanternTower(groups: readonly SkillGroup[]): { rings: LanternRin
   return { rings, height: rings.length * TOWER.storey };
 }
 
+/** Sizes a station of the assembly line is drawn to. */
+export const STATION = { width: 5.6, depth: 4.4 };
+export interface Station { title: string; org: string; years: string; x: number }
+export interface Line { length: number; scale: number; stations: Station[] }
+
+/** One station per job along a roller belt, from the oldest job to the latest. */
+export function assemblyLine(experience: readonly Experience[]): Line {
+  const jobs = [...experience].reverse(), apart = Math.min(7, 21.6 / jobs.length), scale = Math.min(1, (apart - 0.3) / STATION.width);
+  return {
+    length: apart * jobs.length + 1, scale,
+    stations: jobs.map((j, i) => ({ title: j.position, org: j.company, years: j.duration, x: (i - (jobs.length - 1) / 2) * apart })),
+  };
+}
+
+/** A box on the belt, from one end (0) to the other (1), and the tiers it has been given by then. */
+export function boxAt({ length, stations }: Line, progress: number): { x: number; tiers: number } {
+  const x = (progress - 0.5) * length;
+  return { x, tiers: stations.filter((s) => s.x <= x).length };
+}
+
 export type MachineContent = Pick<PortfolioContent, "skills" | "experience" | "projects" | "education">;
 
+/** Circles in a row, close enough together that nothing slips between them. */
+const wall = (length: number, r: number): Circle[] => {
+  const n = Math.max(2, Math.ceil(length / r));
+  return Array.from({ length: n }, (_, i) => ({ x: (i / (n - 1) - 0.5) * (length - r), z: 0, r }));
+};
+
 /** What stops the bike at each machine, measured from the middle of its ground. */
-export const machineSolids = (content: MachineContent): Partial<Record<AreaKey, Circle[]>> => (void content, { skills: [{ x: 0, z: 0, r: 4.4 }] });
+export const machineSolids = (content: MachineContent): Partial<Record<AreaKey, Circle[]>> => ({
+  skills: [{ x: 0, z: 0, r: 4.4 }],
+  experience: wall(assemblyLine(content.experience).length, 2.3),
+});

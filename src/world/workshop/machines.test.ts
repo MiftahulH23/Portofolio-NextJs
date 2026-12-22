@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { en } from "@/content/en";
-import { lanternTower, machineSolids, PLATE, TOWER } from "./machines";
+import { assemblyLine, boxAt, lanternTower, machineSolids, PLATE, STATION, TOWER } from "./machines";
 
 const groups = (...sizes: number[]) => sizes.map((n, g) => ({ group: `G${g}`, items: Array.from({ length: n }, (_, i) => `${g}-${i}`) }));
 
@@ -37,4 +37,40 @@ test("the tower's foot stops the bike all around", () => {
   const { skills } = machineSolids(en);
   for (let a = 0; a < 6.3; a += 0.3) expect(skills!.some((c) => Math.hypot(c.x - Math.sin(a) * 4, c.z - Math.cos(a) * 4) <= c.r)).toBe(true);
   for (const c of skills!) expect(Math.hypot(c.x, c.z) + c.r).toBeLessThan(6);
+});
+
+const jobs = (n: number) => Array.from({ length: n }, (_, i) => ({ company: `C${i}`, position: `P${i}`, duration: `Y${i}`, achievements: [] }));
+
+test("one station per job, oldest first, with its real title and years", () => {
+  const { stations } = assemblyLine(en.experience);
+  expect(stations.map(({ title, org, years }) => ({ title, org, years }))).toEqual(
+    [...en.experience].reverse().map((e) => ({ title: e.position, org: e.company, years: e.duration })),
+  );
+  stations.slice(1).forEach((s, i) => expect(s.x).toBeGreaterThan(stations[i].x));
+});
+
+test.each([1, 2, 3, 6])("a line of %i jobs fits on the level ground, and its stations stand apart", (n) => {
+  const { length, stations, scale } = assemblyLine(jobs(n));
+  expect(Math.hypot(length / 2, STATION.depth / 2)).toBeLessThan(12.2);
+  stations.forEach((s, i) => {
+    expect(Math.abs(s.x) + (STATION.width / 2) * scale).toBeLessThanOrEqual(length / 2);
+    if (i) expect(s.x - stations[i - 1].x).toBeGreaterThan(STATION.width * scale);
+  });
+});
+
+test("a box gains one tier at every station it passes", () => {
+  const line = assemblyLine(en.experience);
+  expect(boxAt(line, 0)).toEqual({ x: -line.length / 2, tiers: 0 });
+  expect(boxAt(line, 1)).toEqual({ x: line.length / 2, tiers: line.stations.length });
+  line.stations.forEach((s, i) => {
+    const p = (s.x + line.length / 2) / line.length;
+    expect(boxAt(line, p - 0.01).tiers).toBe(i);
+    expect(boxAt(line, p + 0.01).tiers).toBe(i + 1);
+  });
+});
+
+test("the assembly line stops the bike along its whole length", () => {
+  const { experience } = machineSolids(en), { length } = assemblyLine(en.experience);
+  for (let x = -length / 2; x <= length / 2; x += 0.25) for (const z of [-1, 0, 1]) expect(experience!.some((c) => Math.hypot(c.x - x, c.z - z) <= c.r)).toBe(true);
+  for (const c of experience!) expect(Math.hypot(c.x, c.z) + c.r).toBeLessThan(15);
 });

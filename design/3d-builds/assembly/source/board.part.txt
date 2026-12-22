@@ -1,0 +1,14 @@
+partdown 2
+part "Name board and brackets" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#2f7d5b"
+  made by saw then coat
+  sketch board_plan on xz(1560) { board = rect(4440, 1380, center: [0, 3720], corner: 100) }
+  board = extrude(board_plan, 300)
+  // Curved corner braces at the back
+  sketch brace_plan on xz(-1500) { brace = path([-2100, 3300], line([-1960, 3300]), arc([-1000, 4380], through: [-1700, 4060]), line([-1000, 4500]), line([-2100, 4500])) + path([2100, 3300], line([1960, 3300]), arc([1000, 4380], through: [1700, 4060]), line([1000, 4500]), line([2100, 4500])) }
+  braces = extrude(brace_plan, 100)
+  sketch hanger_plan on xy(4180) { hanger = rect(500, 2900) }
+  hanger = extrude(hanger_plan, 300)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -18,6 +18,7 @@ import { ContextWatch } from "./ContextWatch";
 import { Daylight } from "./Daylight";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
+import { AssemblyLine } from "./machines/AssemblyLine";
 import { LanternTower } from "./machines/LanternTower";
 import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
@@ -93,6 +94,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <AreaSigns ride={ride} />
         <MainGate ride={ride} />
         <LanternTower ride={ride} />
+        <AssemblyLine ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
         {stats !== null && <Stats tier={tier} onReport={setStats} />}

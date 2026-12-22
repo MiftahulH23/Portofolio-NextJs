@@ -48,7 +48,7 @@ export function stepLife(life: Life, x: number, z: number, dt: number): Life {
 }
 
 /** Machines that answer the bicycle bell with a short show. */
-const PLAYABLE: ReadonlySet<AreaKey> = new Set<AreaKey>(["skills"]);
+const PLAYABLE: ReadonlySet<AreaKey> = new Set<AreaKey>(["skills", "experience"]);
 export const SHOW_SECONDS = 7;
 
 /** The area whose machine hears the bell from here. */

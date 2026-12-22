@@ -1,0 +1,12 @@
+partdown 2
+part "Belt frame" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by bend then weld then coat
+  // One metre of the belt: two side rails on slim legs
+  sketch rail_plan on xy(840) { rails = rect(1000, 110, center: [0, 800]) + rect(1000, 110, center: [0, -800]) }
+  rails = extrude(rail_plan, 300)
+  sketch leg_plan on yz(-55) { legs = polygon([[-855, 860], [-745, 860], [-640, 150], [-960, 150]]) + polygon([[855, 860], [745, 860], [640, 150], [960, 150]]) + rect(1500, 90, center: [0, 520]) }
+  legs = extrude(leg_plan, 110)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

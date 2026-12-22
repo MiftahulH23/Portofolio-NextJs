@@ -1,0 +1,17 @@
+partdown 2
+part "Columns" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by saw then "masonry"
+  // Four slender columns with a foot and a capital
+  sketch foot_plan on xy { feet = repeat(rect(460, 460), at: mirrored([[2150, 1450]], across: both)) }
+  feet = extrude(foot_plan, 360)
+  sketch shaft_plan on xy(300) { shafts = repeat(ngon(8, across: 270), at: mirrored([[2150, 1450]], across: both)) }
+  shafts = extrude(shaft_plan, 4300)
+  sketch cap_plan on xy(4300) { caps = repeat(ngon(8, across: 430), at: mirrored([[2150, 1450]], across: both)) }
+  caps = extrude(cap_plan, 160)
+  // Beams that tie the columns together
+  sketch beam_plan on xy(4460) { beams = rect(4760, 3360) - rect(4100, 2700) }
+  beams = extrude(beam_plan, 260)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

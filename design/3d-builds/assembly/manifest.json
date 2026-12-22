@@ -1,0 +1,91 @@
+{
+  "name": "assembly",
+  "maxTriangles": 10000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "station",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "station_arm",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "belt",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "roller",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "columns.stl",
+      "node": "station",
+      "material": "paint_cream",
+      "maxTriangles": 420
+    },
+    {
+      "file": "roof.stl",
+      "node": "station",
+      "material": "patina",
+      "maxTriangles": 420
+    },
+    {
+      "file": "carving.stl",
+      "node": "station",
+      "material": "brass",
+      "maxTriangles": 2400
+    },
+    {
+      "file": "board.stl",
+      "node": "station",
+      "material": "paint_green",
+      "maxTriangles": 200
+    },
+    {
+      "file": "arm.stl",
+      "node": "station_arm",
+      "material": "brass",
+      "maxTriangles": 300
+    },
+    {
+      "file": "plinth.stl",
+      "node": "belt",
+      "material": "paint_cream"
+    },
+    {
+      "file": "belt_frame.stl",
+      "node": "belt",
+      "material": "paint_green"
+    },
+    {
+      "file": "belt_trim.stl",
+      "node": "belt",
+      "material": "brass"
+    },
+    {
+      "file": "roller.stl",
+      "node": "roller",
+      "material": "steel"
+    }
+  ]
+}
