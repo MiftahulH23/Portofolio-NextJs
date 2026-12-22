@@ -20,7 +20,11 @@ export interface Layout {
   /** What stops the bike, grouped by the thing it belongs to. */
   solids: { owner: "site" | "fence" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
+  /** The part of the obstacles that can hide the rider from the camera. */
+  tall: Circle[];
 }
+
+const TALL: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "waterTower", "crane", "scaffold", "sign", "round", "pine"]);
 
 /** Buildings and other landmarks that fill the view. */
 export const BIG: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "waterTower", "crane"]);
@@ -75,7 +79,7 @@ export function createLayout(net: RoadNet, seed = 7): Layout {
   const reserved = machineGround(net), fences = highFences(net);
   const things: Thing[] = [];
   const solids: Layout["solids"] = [];
-  const taken: Circle[] = [...GATE_POSTS];
+  const taken: Circle[] = [...GATE_POSTS], tall: Circle[] = [];
 
   const keepFences = fences.filter((f) => fenceCircles(net, f).every((c) => reserved.every((g) => Math.hypot(c.x - g.x, c.z - g.z) > g.r + 0.5) && AREAS.every((a) => Math.hypot(c.x - a.x, c.z - a.z) > 14)));
   for (const f of keepFences) {
@@ -102,6 +106,7 @@ export function createLayout(net: RoadNet, seed = 7): Layout {
     things.push(t);
     if (circles.length) solids.push({ owner: onSite ? "site" : t.kind, circles });
     taken.push(...circles);
+    if (TALL.has(t.kind)) tall.push(...circles);
     return true;
   };
   const make = (kind: ThingKind, at: { x: number; z: number; turn: number }, scale = 1, tint = Math.floor(r() * 1000)): Thing => ({ kind, x: at.x, z: at.z, turn: at.turn, scale, tint });
@@ -165,7 +170,7 @@ export function createLayout(net: RoadNet, seed = 7): Layout {
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  return { things, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) } };
+  return { things, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */

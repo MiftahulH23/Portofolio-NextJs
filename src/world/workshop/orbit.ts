@@ -45,12 +45,14 @@ const BREATHING = 1.7, CLOSEST = 0.35;
 
 /** How much of the way from the rider to the camera's spot is free: 1 is all of it. */
 export function roomBehind(rider: Vec2, spot: Vec2, solid: readonly Circle[]): number {
+  const near = solid.filter((c) => Math.abs(c.x - rider.x) < 18 && Math.abs(c.z - rider.z) < 18);
+  // Riding close along a wall or past a tree, the camera may pass it just as closely; only what is behind counts.
+  const gap = near.reduce((least, c) => Math.min(least, Math.hypot(c.x - rider.x, c.z - rider.z) - c.r), Infinity);
+  const breathing = Math.min(BREATHING, Math.max(0, gap * 0.8));
   let room = 1;
-  for (const c of solid) {
-    const reach = c.r + BREATHING;
-    if (Math.abs(c.x - rider.x) > 14 || Math.abs(c.z - rider.z) > 14) continue;
+  for (const c of near) {
     for (let t = CLOSEST; t < room; t += 0.05) {
-      if (Math.hypot(rider.x + (spot.x - rider.x) * t - c.x, rider.z + (spot.z - rider.z) * t - c.z) < reach) room = Math.max(CLOSEST, t - 0.05);
+      if (Math.hypot(rider.x + (spot.x - rider.x) * t - c.x, rider.z + (spot.z - rider.z) * t - c.z) < c.r + breathing) room = Math.max(CLOSEST, t - 0.05);
     }
   }
   return room;

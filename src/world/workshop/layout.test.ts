@@ -4,6 +4,7 @@ import type { BikeInput } from "../bike";
 import { onBridge, rideHeight, shoreDistance } from "./island";
 import { BIG, createLayout } from "./layout";
 import { AREAS } from "./net";
+import { roomBehind } from "./orbit";
 import { pointAt } from "./road";
 import { createRide, GATE_POSTS, stepRide, type RideState } from "./ride";
 
@@ -82,4 +83,15 @@ test("head-on against a tree, gas and a turn get the rider past it", () => {
   for (let i = 0; i < 180; i++) s = stepRide(net, obstacles, s, gas, 1 / 60);
   for (let i = 0; i < 240; i++) s = stepRide(net, obstacles, s, { ...gas, left: i < 60 }, 1 / 60);
   expect(Math.hypot(s.bike.x - t.x, s.bike.z - t.z)).toBeGreaterThan(5);
+});
+
+test("riding on the grass along the road, the camera keeps its distance", () => {
+  let close = 0, all = 0;
+  for (const side of [-8, 8]) for (let s = 0; s < net.loop.length; s += 1) {
+    const { pos, tan } = pointAt(net.loop, s), x = pos.x + tan.z * side, z = pos.z - tan.x * side;
+    if (obstacles.circles.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 0.6)) continue;
+    all++;
+    if (roomBehind({ x, z }, { x: x - tan.x * 7.5, z: z - tan.z * 7.5 }, layout.tall) < 0.7) close++;
+  }
+  expect(close / all).toBeLessThan(0.05);
 });

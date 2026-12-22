@@ -70,7 +70,7 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     settle(orbit.current, dt, b.v);
     const { side, back, ahead } = cameraSpot(orbit.current, distance, 5 + v * 0.2);
     const dx = f.z * side - f.x * back, dz = -f.z * back - f.x * side;
-    const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.obstacles.circles);
+    const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.tall);
     want.current.set(b.x + dx * room, y + 3 + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
     look.current.set(b.x + f.x * ahead, y + 1.2 + rise * ahead, b.z + f.z * ahead);
     if (first.current || camera.position.distanceTo(want.current) > 40) {

@@ -30,13 +30,14 @@ const show = (ride = createRideRef()) => render(<LanguageProvider><MainGate ride
 afterEach(() => {
   vi.restoreAllMocks();
   env.reduce = env.broken = false;
+  env.frames = [];
 });
 
 test("both doors swing away from an approaching rider", () => {
   const model = (env.model = gate()), ride = createRideRef();
   show(ride);
   ride.state = { ...ride.state, gateOpen: 1 };
-  env.frames.at(-1)!({ camera: { position: { x: 112, z: -60 } } });
+  env.frames.forEach((f) => f({ camera: { position: { x: 112, z: -60 } } }));
   // The free edge of each door, one unit in from its hinge, must end up beyond the gate (+Z).
   const edgeZ = (name: string, inward: number) => -Math.sin(model.getObjectByName(name)!.rotation.y) * inward;
   expect(edgeZ("door_left", 1)).toBeGreaterThan(0.9);
@@ -47,13 +48,13 @@ test("with reduced motion the doors already stand open", () => {
   env.reduce = true;
   const model = (env.model = gate());
   show();
-  env.frames.at(-1)!({ camera: { position: { x: 112, z: -60 } } });
+  env.frames.forEach((f) => f({ camera: { position: { x: 112, z: -60 } } }));
   expect(Math.abs(model.getObjectByName("door_left")!.rotation.y)).toBeCloseTo(1.75);
   expect(model.getObjectByName("gear_1")!.rotation.z).toBeCloseTo(0);
 });
 
-test("without the model, simple posts and a beam stand in", () => {
+test("without the model, simple posts, a beam and working doors stand in", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   env.broken = true;
-  expect(show().container.querySelectorAll("boxgeometry").length).toBe(3);
+  expect(show().container.querySelectorAll("boxgeometry").length).toBe(5);
 });

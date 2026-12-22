@@ -68,3 +68,11 @@ test("the camera comes closer rather than sit inside a tree", () => {
   expect(t).toBeGreaterThanOrEqual(0.35);
   expect(roomBehind(rider, { x: 6, z: 0 }, [tree])).toBe(1);
 });
+
+test("something beside the rider does not pull the camera in, a wall behind does", () => {
+  const rider = { x: 0, z: 0 }, behind = { x: 0, z: -7 };
+  expect(roomBehind(rider, behind, [{ x: 1.6, z: 0, r: 0.45 }])).toBe(1);
+  const wall = Array.from({ length: 12 }, (_, i) => ({ x: 4.6, z: 4 - i * 2, r: 3.6 }));
+  expect(roomBehind(rider, behind, wall)).toBe(1);
+  expect(roomBehind(rider, behind, [{ x: 0, z: -5, r: 2 }])).toBeLessThan(0.6);
+});

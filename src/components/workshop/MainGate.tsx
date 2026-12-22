@@ -84,16 +84,31 @@ function DetailedGate({ ride }: { ride: RideRef }) {
         <primitive object={model} />
       </group>
       <group ref={simple} visible={false}>
-        <SimpleGate />
+        <SimpleGate ride={ride} />
       </group>
     </>
   );
 }
 
 /** Stands where the real posts do, so it blocks the bike in the same places. */
-function SimpleGate() {
+function SimpleGate({ ride }: { ride: RideRef }) {
+  const reduce = usePrefersReducedMotion();
+  const doors = useRef<(Group | null)[]>([]);
+  useFrame(() => {
+    const { door } = gatePose(ride.state.gateOpen, reduce);
+    doors.current.forEach((d, i) => d?.rotation?.set(0, i ? door : -door, 0));
+  });
   return (
     <>
+      <group>
+        {[-1, 1].map((side, i) => (
+          <group key={side} ref={(g) => void (doors.current[i] = g)} position={[side * 6.5, 0, 0]}>
+            <mesh position={[-side * 3.2, 2.6, 0]} material={workshopMaterial("wood")} castShadow>
+              <boxGeometry args={[6.4, 4.8, 0.2]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
       {[-7.2, 7.2].map((x) => (
         <mesh key={x} position={[x, 4.4, 0]} material={workshopMaterial("paint_green")} castShadow>
           <boxGeometry args={[1.2, 8.8, 1.2]} />
@@ -114,7 +129,7 @@ export function MainGate({ ride }: { ride: RideRef }) {
   useDisposeOnChange(useMemo(() => (board ? [board] : null), [board]));
   return (
     <group position={[MAIN_GATE.x, MAIN_GATE.y, MAIN_GATE.z]} rotation-y={MAIN_GATE.yaw}>
-      <ModelBoundary standIn={<SimpleGate />}>
+      <ModelBoundary standIn={<SimpleGate ride={ride} />}>
         <DetailedGate ride={ride} />
       </ModelBoundary>
       {board &&
