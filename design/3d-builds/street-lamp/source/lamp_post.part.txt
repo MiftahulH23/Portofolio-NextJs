@@ -1,0 +1,12 @@
+partdown 2
+part "Lamp post" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by "fabrication"
+  sketch a on xz { post = polygon([[0, -300], [330, -300], [330, 120], [210, 260], [210, 620], [120, 720], [85, 4700], [150, 4760], [150, 4880], [0, 4880]]) }
+  post = revolve(a, axis: y)
+  // A bracket that curls like a fern
+  sketch b on yz(-45) { arm = stroke([-40, 4500], arc([-1500, 5260], through: [-560, 5180]), width: 90) + (circle(r: 260, center: [-560, 4720]) - circle(r: 180, center: [-560, 4720])) + stroke([[-1500, 5270], [-1500, 5050]], width: 70) }
+  arm = extrude(b, 90)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#bfe0e2"
+  made by "fabrication"
+  sketch a on xz(1490) { w = path([-380, 2500], line([380, 2500]), line([380, 3500]), arc([-380, 3500], through: [0, 3880])) }
+  window = extrude(a, 40)
+  windows = spin(window, count: 4, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

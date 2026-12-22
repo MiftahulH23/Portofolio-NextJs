@@ -1,0 +1,10 @@
+partdown 2
+part "Weather vane" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by "fabrication"
+  // A bird, wings half open, on the tip of the roof
+  sketch a on xz(-30) { bird = path([-700, 60], line([-380, 130]), arc([-60, 620], through: [-300, 420]), arc([130, 200], through: [60, 440]), arc([430, 330], through: [270, 330]), line([620, 270]), line([440, 190]), arc([100, -60], through: [330, 0]), line([-200, -30]), line([-700, -120])) }
+  bird = extrude(a, 60)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

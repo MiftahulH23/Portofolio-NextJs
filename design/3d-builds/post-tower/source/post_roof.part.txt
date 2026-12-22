@@ -1,0 +1,14 @@
+partdown 2
+part "Curved roof" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#5f9f8c"
+  made by "fabrication"
+  sketch a on xy(8900) { a = rect(4500, 4500) }
+  sketch b on xy(9500) { b = rect(3000, 3000) }
+  sketch c on xy(10500) { c = rect(1700, 1700) }
+  sketch d on xy(12100) { d = rect(260, 260) }
+  low_roof = loft([a, b])
+  mid_roof = loft([b, c])
+  top_roof = loft([c, d])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

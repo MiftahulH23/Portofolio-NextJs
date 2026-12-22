@@ -1,0 +1,11 @@
+partdown 2
+part "Steps" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by "fabrication"
+  sketch a on xy(-300) { a = rect(10200, 4800, corner: 500) }
+  low_step = extrude(a, 480)
+  sketch b on xy { b = rect(9500, 4100, corner: 400) }
+  high_step = extrude(b, 380)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Pen carriage" {
+  material "1018 steel"
+  color "#b8432f"
+  made by "fabrication"
+  // Its origin is the tip of the pen
+  sketch a on xz(150) { block = rect(420, 380, center: [0, 260], corner: 60) }
+  block = extrude(a, 190)
+  sketch b on yz(-60) { nib = polygon([[-20, 0], [-150, 170], [-420, 560], [-330, 640], [-90, 260]]) }
+  nib = extrude(b, 120)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

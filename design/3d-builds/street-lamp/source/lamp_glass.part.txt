@@ -1,0 +1,9 @@
+partdown 2
+part "Lantern glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#fff1cf"
+  made by "fabrication"
+  sketch a on xz { glass = polygon([[0, 4790], [330, 4790], [360, 4600], [220, 4400], [0, 4360]]) }
+  glass = revolve(a, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

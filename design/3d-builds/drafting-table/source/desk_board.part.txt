@@ -1,0 +1,12 @@
+partdown 2
+part "Drawing board" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#c08c50"
+  made by "fabrication"
+  // Upright here; the site leans it back
+  sketch a on xz(-240) { board = rect(8900, 5900, center: [0, 2850], corner: 160) }
+  board = extrude(a, 240)
+  sketch b on xz(-100) { ledge = rect(8900, 130, center: [0, -60]) }
+  ledge = extrude(b, 520)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

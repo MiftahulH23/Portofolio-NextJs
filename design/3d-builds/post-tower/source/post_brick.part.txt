@@ -1,0 +1,12 @@
+partdown 2
+part "Brick walls" {
+  material "1018 steel"
+  color "#b8432f"
+  made by "fabrication"
+  sketch a on xy(1200) { a = rect(3000, 3000) }
+  walls = extrude(a, 7500)
+  // Mailbox at the front
+  sketch b on xz(2500) { box = path([-620, 370], line([620, 370]), line([620, 1900]), arc([-620, 1900], through: [0, 2520])) }
+  box = extrude(b, 700)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

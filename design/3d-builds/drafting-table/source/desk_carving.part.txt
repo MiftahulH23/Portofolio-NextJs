@@ -1,0 +1,22 @@
+partdown 2
+part "Carving on the frame" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch a on xz(120) {
+    // Pucuk rebung round the crest, and a lotus in its middle
+    row_a = repeat(polygon([[-130, 0], [130, 0], [90, 100], [38, 210], [0, 400], [-38, 210], [-90, 100]]), at: row(from: [-3950, 5560], to: [3950, 5560], count: 21))
+    lotus = spin(polygon([[0, 60], [130, 260], [0, 520], [-130, 260]]), count: 8)
+    shape = row_a + move(lotus, by: [0, 6420]) + move(circle(r: 130), by: [0, 6420])
+  }
+  carving = extrude(a, 60)
+  sketch b on xz(120) {
+    row_b = repeat(polygon([[-85, 20], [85, 20], [70, -50], [34, -90], [22, -140], [0, -230], [-22, -140], [-34, -90], [-70, -50]]), at: row(from: [-3950, 130], to: [3950, 130], count: 21))
+    line_a = rect(8300, 50, center: [0, 5540]) + rect(8300, 50, center: [0, 160])
+    shape = row_b + line_a
+  }
+  carving_b = extrude(b, 60)
+  sketch c on xz(100) { bud = polygon([[0, 7200], [150, 7420], [0, 7850], [-150, 7420]]) }
+  bud = extrude(c, 90)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

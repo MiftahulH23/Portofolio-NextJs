@@ -1,0 +1,81 @@
+{
+  "name": "drafting-table",
+  "maxTriangles": 6000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "stand",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "board",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "rail",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "pen",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "desk_stone.stl",
+      "node": "stand",
+      "material": "paint_cream",
+      "maxTriangles": 400
+    },
+    {
+      "file": "desk_stand.stl",
+      "node": "stand",
+      "material": "paint_green"
+    },
+    {
+      "file": "desk_board.stl",
+      "node": "board",
+      "material": "wood",
+      "maxTriangles": 300
+    },
+    {
+      "file": "desk_frame.stl",
+      "node": "board",
+      "material": "paint_green",
+      "maxTriangles": 500
+    },
+    {
+      "file": "desk_carving.stl",
+      "node": "board",
+      "material": "brass",
+      "maxTriangles": 1500
+    },
+    {
+      "file": "desk_rail.stl",
+      "node": "rail",
+      "material": "brass"
+    },
+    {
+      "file": "desk_pen.stl",
+      "node": "pen",
+      "material": "paint_red",
+      "maxTriangles": 300
+    }
+  ]
+}

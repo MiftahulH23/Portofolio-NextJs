@@ -1,0 +1,59 @@
+{
+  "name": "water-mill",
+  "maxTriangles": 6000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "mill",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wheel",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "mill_stone.stl",
+      "node": "mill",
+      "material": "paint_cream"
+    },
+    {
+      "file": "mill_walls.stl",
+      "node": "mill",
+      "material": "wood"
+    },
+    {
+      "file": "mill_roof.stl",
+      "node": "mill",
+      "material": "patina",
+      "maxTriangles": 400
+    },
+    {
+      "file": "mill_trim.stl",
+      "node": "mill",
+      "material": "paint_green",
+      "maxTriangles": 300
+    },
+    {
+      "file": "mill_carving.stl",
+      "node": "mill",
+      "material": "brass",
+      "maxTriangles": 1800
+    },
+    {
+      "file": "mill_wheel.stl",
+      "node": "wheel",
+      "material": "wood",
+      "maxTriangles": 1800
+    }
+  ]
+}

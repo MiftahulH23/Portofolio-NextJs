@@ -114,3 +114,10 @@ test("machines stand on level ground, facing the road", () => {
     expect((Math.sin(g.turn) * (road.x - g.x) + Math.cos(g.turn) * (road.z - g.z)) / d).toBeGreaterThan(0.85);
   }
 });
+
+test("nothing bulky stands between the road and a machine", () => {
+  for (const g of reserved) for (const t of things) {
+    const dx = t.x - g.x, dz = t.z - g.z, d = Math.hypot(dx, dz);
+    if (d < g.r && ["crates", "pipes", "logs", "cart"].includes(t.kind)) expect((Math.sin(g.turn) * dx + Math.cos(g.turn) * dz) / d, t.kind).toBeLessThan(0.65);
+  }
+});

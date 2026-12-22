@@ -1,0 +1,11 @@
+partdown 2
+part "Timber walls" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#c08c50"
+  made by "fabrication"
+  sketch a on xy(650) { a = rect(4600, 4000) }
+  walls = extrude(a, 2900)
+  sketch b on yz(-2300) { gable = polygon([[-2000, 3500], [2000, 3500], [600, 4500], [0, 5700], [-600, 4500]]) }
+  gable = extrude(b, 4600)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

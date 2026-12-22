@@ -1,0 +1,11 @@
+partdown 2
+part "Doors and shutters" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by "fabrication"
+  sketch a on xz(1990) { door = path([-520, 700], line([520, 700]), line([520, 2100]), arc([-520, 2100], through: [0, 2620])) + rect(700, 900, center: [-1450, 2100]) + rect(700, 900, center: [1450, 2100]) }
+  front = extrude(a, 90)
+  sketch c on yz(2250) { beam = ngon(8, across: 560, center: [0, 700]) }
+  bearing = extrude(c, 250)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

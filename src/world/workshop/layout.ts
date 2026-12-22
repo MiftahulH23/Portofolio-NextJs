@@ -134,7 +134,9 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
       // The yard round a finished machine: its stores and somewhere to sit and watch.
       for (let k = 0; k < 16; k++) {
         const kind = (["bench", "crates", "lamp", "pipes", "cart", "bench", "logs", "crates"] as const)[k % 8], a = i + k * 0.79;
-        put(make(kind, at(a, g.r * between(r, 0.62, 0.9), kind === "bench" ? -Math.PI / 2 - a : r() * 6)), true);
+        const spot = at(a, g.r * between(r, 0.62, 0.9), kind === "bench" ? -Math.PI / 2 - a : r() * 6);
+        // The way in, and the view of the machine from the road, stay open.
+        if (kind === "bench" || kind === "lamp" || Math.cos(a) * Math.sin(g.turn) + Math.sin(a) * Math.cos(g.turn) < 0.62) put(make(kind, spot), true);
       }
       for (let k = 0; k < 40; k++) put(make((["flowers", "bush", "tuft", "flowers"] as const)[k % 4], at(r() * 6.28, g.r * between(r, 0.5, 0.98), r() * 6), between(r, 0.7, 1.2)), true);
       return;

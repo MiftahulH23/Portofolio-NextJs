@@ -1,0 +1,79 @@
+{
+  "name": "post-tower",
+  "maxTriangles": 6000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "tower",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "flag",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "hatch",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "post_stone.stl",
+      "node": "tower",
+      "material": "paint_cream"
+    },
+    {
+      "file": "post_brick.stl",
+      "node": "tower",
+      "material": "paint_red",
+      "maxTriangles": 260
+    },
+    {
+      "file": "post_roof.stl",
+      "node": "tower",
+      "material": "patina"
+    },
+    {
+      "file": "post_brass.stl",
+      "node": "tower",
+      "material": "brass",
+      "maxTriangles": 2600
+    },
+    {
+      "file": "post_face.stl",
+      "node": "tower",
+      "material": "lamp",
+      "maxTriangles": 200
+    },
+    {
+      "file": "post_window.stl",
+      "node": "tower",
+      "material": "glass",
+      "maxTriangles": 300
+    },
+    {
+      "file": "post_flag.stl",
+      "node": "flag",
+      "material": "paint_green",
+      "maxTriangles": 300
+    },
+    {
+      "file": "post_hatch.stl",
+      "node": "hatch",
+      "material": "paint_green",
+      "maxTriangles": 120
+    }
+  ]
+}

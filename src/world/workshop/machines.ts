@@ -72,4 +72,6 @@ export const machineSolids = (content: MachineContent): Partial<Record<AreaKey, 
   skills: [{ x: 0, z: 0, r: 4.4 }],
   projects: projectMachines(content.projects).map(({ x, z }) => ({ x, z, r: BOOTH + 0.1 })),
   experience: wall(assemblyLine(content.experience).length, 2.3),
+  education: wall(10, 2.6),
+  contact: [{ x: 0, z: 0, r: 3.75 }],
 });

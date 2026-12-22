@@ -1,0 +1,45 @@
+{
+  "name": "street-lamp",
+  "maxTriangles": 1000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "lamp",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "lamp_post.stl",
+      "node": "lamp",
+      "material": "paint_green",
+      "maxTriangles": 420
+    },
+    {
+      "file": "lamp_brass.stl",
+      "node": "lamp",
+      "material": "brass",
+      "maxTriangles": 260,
+      "offset": [
+        0,
+        -1500,
+        0
+      ]
+    },
+    {
+      "file": "lamp_glass.stl",
+      "node": "lamp",
+      "material": "lamp",
+      "maxTriangles": 120,
+      "offset": [
+        0,
+        -1500,
+        0
+      ]
+    }
+  ]
+}

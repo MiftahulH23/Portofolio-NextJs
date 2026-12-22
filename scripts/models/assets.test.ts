@@ -42,6 +42,30 @@ const MODELS: Contract[] = [
     min: [4.6, 7.5, 4.6],
     max: [5, 8.6, 5],
   },
+  {
+    name: "drafting-table",
+    nodes: { stand: [0, 0, 0], board: [0, 0, 0], rail: [0, 0, 0], pen: [0, 0, 0] },
+    min: [10, 8, 4.6],
+    max: [10.4, 8.4, 5],
+  },
+  {
+    name: "post-tower",
+    nodes: { tower: [0, 0, 0], flag: [0, 0, 0], hatch: [0, 0, 0] },
+    min: [6.9, 13.4, 6.9],
+    max: [7.1, 13.9, 7.1],
+  },
+  {
+    name: "street-lamp",
+    nodes: { lamp: [0, 0, 0] },
+    min: [0.6, 5.6, 2.2],
+    max: [1.1, 5.9, 2.5],
+  },
+  {
+    name: "water-mill",
+    nodes: { mill: [0, 0, 0], wheel: [0, 0, 0] },
+    min: [5.4, 9.6, 5],
+    max: [5.8, 10, 5.6],
+  },
 ];
 
 test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }) => {
@@ -64,7 +88,7 @@ test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }
     expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
   }
   // A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
-  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1 }[name] ?? 0.02);
+  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1, "drafting-table": 0.35, "post-tower": 0.35, "street-lamp": 0.35, "water-mill": 2.7 }[name] ?? 0.02);
   for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
 });
 

@@ -1,0 +1,13 @@
+partdown 2
+part "Trestle" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by "fabrication"
+  sketch a on yz(3300) { leg = polygon([[-1150, 370], [-800, 370], [820, 5600], [560, 5600]]) + polygon([[1900, 370], [1560, 370], [560, 5600], [820, 5600]]) + rect(2100, 200, center: [380, 1300]) }
+  leg = extrude(a, 260)
+  sketch b on yz(-3560) { leg = polygon([[-1150, 370], [-800, 370], [820, 5600], [560, 5600]]) + polygon([[1900, 370], [1560, 370], [560, 5600], [820, 5600]]) + rect(2100, 200, center: [380, 1300]) }
+  leg_b = extrude(b, 260)
+  sketch c on xz(-1500) { bar = rect(6800, 220, center: [0, 1300]) }
+  bar = extrude(c, 220)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

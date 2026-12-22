@@ -1,0 +1,20 @@
+partdown 2
+part "Post tower" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by "fabrication"
+  sketch a on xy(-300) { a = ngon(8, across: 7000, turn: 22.5 deg) }
+  low_step = extrude(a, 480)
+  sketch b on xy { b = ngon(8, across: 6300, turn: 22.5 deg) }
+  high_step = extrude(b, 380)
+  sketch c on xy(370) { c = rect(3300, 3300) }
+  plinth = extrude(c, 900)
+  // Quoins at the corners and bands between the floors
+  sketch d on xy(370) { d = repeat(rect(420, 420), at: mirrored([[1420, 1420]], across: both)) }
+  quoins = extrude(d, 8400)
+  sketch e on xy(4300) { e = rect(3400, 3400) }
+  band = extrude(e, 220)
+  sketch f on xy(8650) { f = rect(3900, 3900) }
+  cornice = extrude(f, 260)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Sliding rule" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch a on xz(130) { rule = rect(110, 5450, center: [0, 2850]) + rect(520, 190, center: [0, 5560]) + rect(520, 190, center: [0, 130]) }
+  rule = extrude(a, 70)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

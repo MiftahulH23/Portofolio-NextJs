@@ -1,0 +1,11 @@
+partdown 2
+part "Hood and bud" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch a on xz { hood = polygon([[0, 5130], [90, 5090], [300, 4960], [520, 4830], [520, 4780], [0, 4780]]) }
+  hood = revolve(a, axis: y)
+  sketch b on xz { bud = polygon([[0, 4860], [70, 4860], [190, 5030], [110, 5230], [0, 5480]]) }
+  bud = revolve(b, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

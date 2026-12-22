@@ -1,0 +1,9 @@
+partdown 2
+part "Clock face and doors" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#fff1cf"
+  made by "fabrication"
+  sketch a on xz(1480) { face = circle(r: 920, center: [0, 7050]) }
+  face = extrude(a, 60)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

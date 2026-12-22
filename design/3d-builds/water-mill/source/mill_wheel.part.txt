@@ -1,0 +1,20 @@
+partdown 2
+part "Water wheel" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#c08c50"
+  made by "fabrication"
+  // Turns about its own middle, along x
+  sketch a on yz(-450) { rim = circle(r: 2300) - circle(r: 2050) }
+  rim = extrude(a, 110)
+  sketch b on yz(340) { rim = circle(r: 2300) - circle(r: 2050) }
+  rim_b = extrude(b, 110)
+  sketch c on yz(-450) { spokes = spin(rect(2150, 130, center: [1075, 0]), count: 8) }
+  spokes = extrude(c, 90)
+  sketch d on yz(360) { spokes = spin(rect(2150, 130, center: [1075, 0]), count: 8) }
+  spokes_b = extrude(d, 90)
+  sketch e on yz(-440) { paddles = spin(rect(620, 60, center: [2140, 0]), count: 16) }
+  paddles = extrude(e, 880)
+  sketch f on yz(-1050) { axle = ngon(8, across: 380) }
+  axle = extrude(f, 1600)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

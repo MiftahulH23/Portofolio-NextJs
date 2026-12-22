@@ -1,0 +1,9 @@
+partdown 2
+part "Mill roof" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#5f9f8c"
+  made by "fabrication"
+  sketch a on yz(-2800) { roof = path([-2700, 3380], line([-2500, 3280]), arc([-640, 4560], through: [-1430, 3860]), line([0, 5800]), line([640, 4560]), arc([2500, 3280], through: [1430, 3860]), line([2700, 3380]), arc([760, 4720], through: [1560, 4020]), line([60, 6080]), line([-60, 6080]), line([-760, 4720]), arc([-2700, 3380], through: [-1560, 4020])) }
+  roof = extrude(a, 5600)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

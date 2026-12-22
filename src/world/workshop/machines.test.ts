@@ -100,3 +100,10 @@ test("project machines stop the bike", () => {
   const { projects } = machineSolids(en);
   for (const m of projectMachines(en.projects)) expect(projects!.some((c) => c.x === m.x && c.z === m.z && c.r >= BOOTH)).toBe(true);
 });
+
+test("the drafting table and the post tower stop the bike, on their own ground", () => {
+  const { education, contact } = machineSolids(en);
+  for (let x = -4.8; x <= 4.8; x += 0.3) for (const z of [-2, 0, 2]) expect(education!.some((c) => Math.hypot(c.x - x, c.z - z) <= c.r)).toBe(true);
+  expect(contact!.some((c) => Math.hypot(c.x, c.z) + 3.5 <= c.r)).toBe(true);
+  for (const c of [...education!, ...contact!]) expect(Math.hypot(c.x, c.z) + c.r).toBeLessThan(14);
+});
