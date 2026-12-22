@@ -2,8 +2,9 @@
 import { expect, test } from "vitest";
 import { createBike, stepBike, type BikeInput } from "../bike";
 import { mulberry32 } from "../random";
+import { createLayout } from "./layout";
 import { gatePose } from "./gate-motion";
-import { groundHeight, onBridge, rideHeight, shoreDistance } from "./island";
+import { groundHeight, onBridge, overWater, rideHeight, shoreDistance } from "./island";
 import { createRide, gradePower, MAIN_GATE, START, stepRide, type Obstacles, type RideState } from "./ride";
 import { pointAt } from "./road";
 
@@ -12,7 +13,7 @@ const idle: BikeInput = { gas: false, brake: false, left: false, right: false, b
 const gas: BikeInput = { ...idle, gas: true };
 const OPEN: Obstacles = { rects: [], circles: [] };
 const { net, state: initial } = createRide();
-const step = (s: RideState, input: BikeInput, dt = DT) => stepRide(net, OPEN, s, input, dt);
+const step = (s: RideState, input: BikeInput, dt = DT, obstacles = OPEN) => stepRide(net, obstacles, s, input, dt);
 
 function run(s: RideState, input: BikeInput, seconds: number, each?: (s: RideState, prev: RideState) => void) {
   for (let i = 0; i < seconds / DT; i++) {
@@ -91,14 +92,15 @@ test.each([[false], [true]])("the bridge can be crossed (backwards: %s)", (back)
 });
 
 test.each([21, 22, 23, 24])("from anywhere on land, no steering reaches the water (seed %i)", { timeout: 20_000 }, (seed) => {
-  const r = mulberry32(seed);
-  for (let n = 0; n < 50; n++) {
+  // One of the runs is on the furnished island, where trees and walls push back as well.
+  const r = mulberry32(seed), obstacles = seed === 24 ? createLayout(net).obstacles : OPEN;
+  for (let n = 0; n < (seed === 24 ? 25 : 50); n++) {
     let x = 0, z = 0;
     while (shoreDistance(x, z) < 4 || onBridge(net, x, z)) [x, z] = [r() * 380 - 190, r() * 380 - 190];
     let s = place(x, z, r() * 6.3), input = gas;
     for (let i = 0; i < 20 / DT; i++) {
       if (i % 40 === 0) input = { gas: r() < 0.8, brake: r() < 0.25, left: r() < 0.3, right: r() < 0.3, boost: r() < 0.5 };
-      const next = step(s, input), { bike } = next;
+      const next = step(s, input, DT, obstacles), { bike } = next;
       if (shoreDistance(bike.x, bike.z) < 2.9 && !onBridge(net, bike.x, bike.z)) expect.fail(`in the water at ${bike.x.toFixed(1)}, ${bike.z.toFixed(1)}`);
       if (Math.abs(next.y - s.y) > 0.6) expect.fail(`jumped ${(next.y - s.y).toFixed(2)} at ${bike.x.toFixed(1)}, ${bike.z.toFixed(1)}`);
       if (moved(s, next) > 1.8) expect.fail(`thrown ${moved(s, next).toFixed(2)} at ${bike.x.toFixed(1)}, ${bike.z.toFixed(1)}`);
@@ -238,5 +240,19 @@ test("grazing the bridge rail guides the bike along instead of stopping it", () 
     const end = run(s, gas, 3);
     expect(end.bike.v).toBeGreaterThan(10);
     expect(onBridge(net, end.bike.x, end.bike.z)).not.toBeNull();
+  }
+});
+
+test("entering the bridge near its edge never snaps the bike sideways", () => {
+  const deck = net.bridge.samples.filter((p) => overWater(net.nearestOn("bridge", p.pos.x, p.pos.z)));
+  for (const back of [false, true]) for (const side of [-6.3, -5.9, 5.9, 6.3]) {
+    const start = back ? deck[deck.length - 1].s + 4 : deck[0].s - 4;
+    let last = side, worst = 0;
+    run(onRoad("bridge", start, back, side, 14), gas, 1.2, (s) => {
+      const { lateral } = net.nearestOn("bridge", s.bike.x, s.bike.z);
+      worst = Math.max(worst, Math.abs(lateral - last));
+      last = lateral;
+    });
+    expect(worst, `side ${side}, back ${back}`).toBeLessThan(0.12);
   }
 });

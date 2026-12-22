@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { shoreDistance, WATER_LEVEL } from "../src/world/workshop/island";
 
 const state = (page: Page) => page.evaluate(() => window.__workshop!.state());
 
@@ -56,8 +57,9 @@ test("riding toward the lake stops at the shore", async ({ page }) => {
   await page.waitForTimeout(6000);
   await page.keyboard.up("KeyW");
   const { bike, y } = await state(page);
-  expect(Math.hypot(bike.x, bike.z - 6)).toBeGreaterThan(55);
-  expect(y).toBeGreaterThan(-0.95);
+  expect(shoreDistance(bike.x, bike.z)).toBeGreaterThan(2.9);
+  expect(shoreDistance(bike.x, bike.z)).toBeLessThan(6);
+  expect(y).toBeGreaterThan(WATER_LEVEL);
 });
 
 test("the bridge can be crossed", async ({ page }) => {

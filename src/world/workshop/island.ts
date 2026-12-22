@@ -9,7 +9,7 @@ export const MACHINE = { x: 0, z: 14, r: 12 };
 /** Width of the slope between a road's edge and the open land. */
 const VERGE = 14;
 /** Land starts to fall toward the water this far from it. */
-const BEACH = 24;
+export const BEACH = 24;
 const ANCHOR_STEP = 12, WATER_DEPTH = 2.1;
 
 export const smoothstep = (lo: number, hi: number, v: number) => {

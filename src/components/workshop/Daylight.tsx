@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { BackSide, Color, type DirectionalLight, Float32BufferAttribute, type Group, Matrix4, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
@@ -48,6 +48,13 @@ export function Daylight({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const sky = useRef<Group>(null), sun = useRef<DirectionalLight>(null);
   const m = useMemo(() => ({ dome: skyDome(), clouds: clouds(), white: new MeshStandardMaterial({ color: 0xffffff, emissive: 0xf3e6d2, emissiveIntensity: 0.45, roughness: 1, fog: false }) }), []);
   useDisposeOnChange(useMemo(() => Object.values(m), [m]));
+  useEffect(() => {
+    const shadow = sun.current?.shadow;
+    if (tier === "high" || !shadow?.map) return;
+    // The light version draws no shadows, so a slow device gets this memory back.
+    shadow.map.dispose();
+    shadow.map = null;
+  }, [tier]);
   useFrame(({ camera }) => {
     const { bike, y } = ride.state;
     sky.current?.position.set(camera.position.x, 0, camera.position.z);

@@ -2,7 +2,7 @@ import { BIKE, createBike, forward, stepBike, type BikeInput, type BikeState } f
 import type { Circle, Rect } from "../city";
 import { resolveCollisions } from "../collision";
 import { gatePose } from "./gate-motion";
-import { onBridge, overWater, rideHeight, ROAD_WIDTH_HALF, shoreDistance } from "./island";
+import { BEACH, onBridge, overWater, rideHeight, ROAD_WIDTH_HALF, shoreDistance } from "./island";
 import { AREAS, createNet, type RoadNet } from "./net";
 
 export interface RideState {
@@ -36,7 +36,7 @@ const GLANCING = 0.8, GUIDE_RATE = 3;
 const POWER_RATE = 0.8;
 const HALF_WHEELBASE = 0.62;
 const GATE_NEAR = 16, GATE_FAR = 26, GATE_RATE = 1.2, PITCH_RATE = 8;
-const SHORE_GAP = 3, RAIL_INSIDE = 5.2, RAIL_OUTSIDE = 6.7;
+const SHORE_GAP = 3, RAIL_INSIDE = 5.2, RAIL_OUTSIDE = 6.7, RAIL_EASE = 8;
 const HINGE = 6.5, LEAF = 6.4, LEAF_STEP = 0.4;
 const ANYWHERE = { lo: -1e6, hi: 1e6 };
 
@@ -91,11 +91,25 @@ function ashore(net: RoadNet, x: number, z: number) {
   return { x, z };
 }
 
+const decks = new WeakMap<RoadNet, { from: number; to: number }>();
+/** Where along the bridge road the deck starts and ends. */
+function deckOf(net: RoadNet) {
+  let deck = decks.get(net);
+  if (!deck) {
+    const over = net.bridge.samples.filter(({ pos }) => shoreDistance(pos.x, pos.z) < BEACH);
+    decks.set(net, (deck = { from: over[0].s, to: over[over.length - 1].s }));
+  }
+  return deck;
+}
+
 /** The bridge's rails hold riders on the deck, and keep those on the beach beside it. */
 function railed(net: RoadNet, x: number, z: number, wasOnDeck: boolean) {
   const hit = net.nearestOn("bridge", x, z), off = Math.abs(hit.lateral);
   if (off >= RAIL_OUTSIDE || !overWater(hit)) return { x, z };
-  const to = wasOnDeck ? Math.min(off, RAIL_INSIDE) : RAIL_OUTSIDE;
+  // The rails close in over the first stretch of the deck, so nobody is pushed aside at once.
+  const deck = deckOf(net), closed = Math.min(1, Math.max(0, Math.min(hit.s - deck.from, deck.to - hit.s) / RAIL_EASE));
+  const at = (limit: number) => ROAD_WIDTH_HALF + (limit - ROAD_WIDTH_HALF) * closed;
+  const to = wasOnDeck ? Math.min(off, at(RAIL_INSIDE)) : Math.max(off, at(RAIL_OUTSIDE));
   if (to === off) return { x, z };
   // Straight away from the road's middle, never along it, which would feel like a bump.
   return { x: hit.pos.x + ((x - hit.pos.x) * to) / off, z: hit.pos.z + ((z - hit.pos.z) * to) / off };
