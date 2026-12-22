@@ -50,6 +50,8 @@ function regions({ net, layout }: RideRef, detail: 0 | 1 | 2): Region[] {
     return b;
   };
   layout.things.forEach((t, i) => {
+    // Drawn by Lamps, all at once.
+    if (t.kind === "lamp") return;
     if (SOFT.has(t.kind) && (detail === 0 || (detail === 1 && i % 2))) return;
     DRAW[t.kind](at(t.x, t.z).from({ at: [t.x, baseOf(net, t), t.z], turn: [0, t.turn, 0], scale: t.scale }), t.tint, detail === 2);
   });

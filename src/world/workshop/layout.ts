@@ -2,6 +2,7 @@ import type { Circle } from "../city";
 import { between, mulberry32, pick, type Rand } from "../random";
 import { type Board, BOARD, placeBoards } from "./boards";
 import { type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
+import { MILL, type Mill, millSpot } from "./mill";
 import { type AreaKey, AREAS, beside, type RoadId, type RoadNet } from "./net";
 import { pointAt } from "./road";
 import { GATE_POSTS, MAIN_GATE, type Obstacles } from "./ride";
@@ -16,11 +17,12 @@ export interface Fence { road: RoadId; from: number; to: number; side: 1 | -1 }
 export interface Layout {
   things: Thing[];
   boards: Board[];
+  mill: Mill;
   fences: Fence[];
   /** Kept free for the machines of areas 2 to 6. */
   reserved: readonly MachineGround[];
   /** What stops the bike, grouped by the thing it belongs to. */
-  solids: { owner: "site" | "machine" | "board" | "fence" | ThingKind; circles: Circle[] }[];
+  solids: { owner: "site" | "machine" | "board" | "mill" | "fence" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
   /** The part of the obstacles that can hide the rider from the camera. */
   tall: Circle[];
@@ -85,6 +87,11 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     tall.push(...circles);
   });
 
+  const mill = millSpot(net), house = [{ x: mill.x, z: mill.z, r: MILL.r }];
+  solids.push({ owner: "mill", circles: house });
+  taken.push(...house);
+  tall.push(...house);
+
   const fits = (t: { x: number; z: number }, circles: Circle[], onSite: boolean) => {
     const soft = circles.length === 0;
     if (!onSite && reserved.some((g) => Math.hypot(t.x - g.x, t.z - g.z) < g.r + (soft ? 0 : 0.5))) return false;
@@ -97,7 +104,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
       (onSite || reserved.every((g) => Math.hypot(c.x - g.x, c.z - g.z) > g.r + c.r)) &&
       taken.every((o) => Math.hypot(c.x - o.x, c.z - o.z) - c.r - o.r > GAP));
   };
-  /** Lines of sight from the road to both edges of each board, as [x, z, dx, dz]. */
+  /** Lines of sight from the road to spots across each board, as [x, z, dx, dz]. */
   const sights: [number, number, number, number][] = [];
   const hidesBoard = (t: Thing) => {
     const reach = (HIDES[t.kind] ?? 0) * t.scale;
@@ -147,7 +154,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
 
   for (const b of boards) {
     const { s } = net.nearestOn("loop", b.x, b.z), half = BOARD[b.form].w / 2;
-    for (const d of [-32, -20, -12, 12, 20, 32]) for (const side of [-half, half]) {
+    for (const d of [-32, -20, -12, 12, 20, 32]) for (const side of [-half, -half / 2, 0, half / 2, half]) {
       const { x, z } = pointAt(net.loop, s + d).pos;
       sights.push([x, z, b.x + Math.cos(b.turn) * side - x, b.z - Math.sin(b.turn) * side - z]);
     }
@@ -190,7 +197,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   }
   for (let i = 0; i < 46; i++) along(pick(r, ["crates", "logs", "cart", "bench", "bench", "pipes", "rock"] as const), (lap * (i + 0.5)) / 46, 10.5, 14);
 
-  shores(net, r).forEach((p) => things.push(make("pier", p)));
+  shores(net, r, mill).forEach((p) => things.push(make("pier", p)));
 
   const anywhere = () => ({ x: between(r, -188, 188), z: between(r, -188, 188), turn: r() * 6.28 });
   const nearRoad = (lo: number, hi: number) => ({ ...beside(net, "loop", r() * lap, (r() < 0.5 ? -1 : 1) * between(r, lo, hi)), turn: r() * 6.28 });
@@ -205,18 +212,18 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  return { things, boards, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+  return { things, boards, mill, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */
-function shores(net: RoadNet, r: Rand) {
+function shores(net: RoadNet, r: Rand, mill: Mill) {
   const out: { x: number; z: number; turn: number }[] = [];
   for (const [a, sea] of [[0.25, false], [1.35, false], [2.6, false], [-2.2, true], [0.4, true]] as const) {
     for (let turn = a; turn < a + 2; turn += 0.1 + r() * 0.02) {
       let d = sea ? 150 : 30;
       while (shoreDistance(Math.cos(turn) * d, Math.sin(turn) * d) > 0 === sea) d += 0.25;
       const x = Math.cos(turn) * d, z = Math.sin(turn) * d, way = sea ? 1 : -1;
-      if (onBridge(net, x, z) || Math.abs(net.nearestOn("bridge", x, z).lateral) < 16) continue;
+      if (onBridge(net, x, z) || Math.hypot(x - mill.x, z - mill.z) < 14 || Math.abs(net.nearestOn("bridge", x, z).lateral) < 16) continue;
       out.push({ x, z, turn: Math.atan2(Math.cos(turn) * way, Math.sin(turn) * way) });
       break;
     }

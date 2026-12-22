@@ -17,7 +17,7 @@ export function placeBoards(net: RoadNet, put: (board: Board) => boolean): Board
   BOARDS.forEach(({ form, front, back }, i) => {
     const tries = Array.from({ length: 41 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 2.5);
     for (const shift of tries) for (const off of [0, 1.5, 3]) {
-      const s = (lap * (i + 0.5)) / BOARDS.length + shift, { tan } = pointAt(net.loop, s), { x, z } = beside(net, "loop", s, BOARD[form].w / 2 + 8.8 + off);
+      const s = (lap * (i + 0.5)) / BOARDS.length + shift, { tan } = pointAt(net.loop, s), { x, z } = beside(net, "loop", s, BOARD[form].w / 2 + 10.2 + off);
       if ([...AREAS, MAIN_GATE].some((a) => Math.hypot(a.x - x, a.z - z) < FROM_AREA) || out.some((o) => Math.hypot(o.x - x, o.z - z) < APART)) continue;
       const board: Board = { x, z, turn: Math.atan2(-tan.x, -tan.z) + 0.1, form, style: i % 2 ? "blueprint" : "painted", front, back };
       if (!put(board)) continue;

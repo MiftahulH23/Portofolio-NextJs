@@ -26,7 +26,8 @@ test("no stretch of road looks empty", () => {
 
 test("nothing solid stands on a road, in the water or on reserved ground", () => {
   expect(obstacles.circles.length).toBeGreaterThan(300);
-  for (const c of obstacles.circles) {
+  // The water mill belongs at the water's edge.
+  for (const c of solids.flatMap((o) => (o.owner === "mill" ? [] : o.circles))) {
     expect(Math.abs(net.nearest(c.x, c.z).lateral) - c.r).toBeGreaterThanOrEqual(8);
     expect(shoreDistance(c.x, c.z) - c.r).toBeGreaterThan(4);
   }
