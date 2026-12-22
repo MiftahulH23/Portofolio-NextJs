@@ -130,6 +130,8 @@ export const uiEn = {
       failed: "The preview couldn't load.",
       retry: "Try again",
       look: "Drag the view to look around, even from the front.",
+      near: "{name} · {m} m",
+      nearLabel: "Nearest area",
     },
     intro: {
       aria: "Introduction",
@@ -366,6 +368,8 @@ export const uiId: UiStrings = {
       failed: "Pratinjau gagal dimuat.",
       retry: "Coba lagi",
       look: "Geser layar untuk melihat dari arah lain, termasuk dari depan.",
+      near: "{name} · {m} m",
+      nearLabel: "Area terdekat",
     },
     intro: {
       aria: "Pendahuluan",
