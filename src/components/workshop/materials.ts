@@ -7,8 +7,8 @@ export const PALETTE: Record<MaterialName, { color: number; metalness: number; r
   paint_cream: { color: 0xefe3c8, metalness: 0.05, roughness: 0.45 },
   paint_green: { color: 0x2f7d5b, metalness: 0.1, roughness: 0.42 },
   paint_mustard: { color: 0xe0a526, metalness: 0.1, roughness: 0.42 },
-  brass: { color: 0xd3a13c, metalness: 0.9, roughness: 0.3 },
-  steel: { color: 0xb9c0c4, metalness: 0.85, roughness: 0.34 },
+  brass: { color: 0xdca63a, metalness: 0.45, roughness: 0.32 },
+  steel: { color: 0xb9c0c4, metalness: 0.5, roughness: 0.34 },
   wood: { color: 0xc08c50, metalness: 0, roughness: 0.75 },
   rubber: { color: 0x3a3331, metalness: 0, roughness: 0.85 },
 };

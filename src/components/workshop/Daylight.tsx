@@ -81,10 +81,10 @@ export function Daylight({ slice, tier }: { slice: SliceRef; tier: Tier }) {
       {/* Drawn here once, so nothing is downloaded for reflections. */}
       <Environment frames={1} resolution={128} environmentIntensity={0.45}>
         <color attach="background" args={[0xb9d3dc]} />
-        <Lightformer form="rect" color="#fff0d0" intensity={5} position={[-6, 6, -3]} scale={[6, 5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" color="#fff0d0" intensity={5} position={[6, 6, -3]} scale={[6, 5, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" color="#ffffff" intensity={1.6} position={[0, 8, 0]} scale={[14, 14, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" color="#f2d9a8" intensity={1} position={[0, -5, 0]} scale={[20, 20, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" color="#7a6a55" intensity={0.6} position={[8, 1, 3]} scale={[8, 3, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" color="#7a6a55" intensity={0.6} position={[-8, 1, 3]} scale={[8, 3, 1]} target={[0, 0, 0]} />
       </Environment>
     </>
   );

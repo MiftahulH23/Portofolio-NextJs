@@ -14,6 +14,8 @@ export const SLICE_GATE = { x: 0, z: 20 } as const;
 export const GATE_POSTS: readonly Circle[] = [-7.2, 7.2].map((x) => ({ x, z: SLICE_GATE.z, r: 0.9 }));
 
 const MAX_LATERAL = 14, END_MARGIN = 2, GRASS_POWER = 0.6;
+/** A fast rider is seen from further off (extra distance per unit of speed), so the doors are clear in time. */
+const GATE_FORESIGHT = 0.4;
 const GATE_NEAR = 16, GATE_FAR = 26, GATE_RATE = 1.2, PITCH_RATE = 8;
 const ANYWHERE = { lo: -1e6, hi: 1e6 };
 
@@ -68,7 +70,8 @@ export function stepSlice(road: RoadPath, s: SliceState, input: BikeInput, rawDt
 
   const slope = -Math.atan(climbing(nearestOnRoad(road, bike.x, bike.z), bike.heading));
   const away = Math.hypot(bike.x - SLICE_GATE.x, bike.z - SLICE_GATE.z);
-  const gateWanted = away <= GATE_NEAR || (away < GATE_FAR && s.gateWanted);
+  const early = Math.abs(bike.v) * GATE_FORESIGHT;
+  const gateWanted = away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
   return {
     bike,
     y: heightAt(road, bike.x, bike.z),

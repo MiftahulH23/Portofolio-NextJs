@@ -13,6 +13,8 @@ vi.mock("./useModel", () => ({
 }));
 vi.mock("../world/models/bike", () => ({ createBikeModel: () => ({ group: new Group() }), applyBikePose: standIn.pose }));
 
+vi.mock("./SoftShadow", () => ({ SoftShadow: () => null }));
+
 import { WorkshopBike } from "./WorkshopBike";
 
 afterEach(() => vi.restoreAllMocks());

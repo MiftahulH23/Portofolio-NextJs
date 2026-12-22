@@ -12,6 +12,7 @@ import { useKeyboardInput } from "../world/useKeyboardInput";
 import { Daylight } from "./Daylight";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
+import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
 import { WorkshopBike } from "./WorkshopBike";
 import { advance, type SliceRef, teleport } from "./slice-ref";
@@ -71,6 +72,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <Daylight slice={slice} tier={tier} />
         <Ground slice={slice} />
         <Scenery slice={slice} />
+        <MainGate slice={slice} />
         <WorkshopBike slice={slice} tier={tier} />
         <FollowCamera slice={slice} />
         {stats !== null && <Stats tier={tier} onReport={setStats} />}

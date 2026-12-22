@@ -1,28 +1,21 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Group, Object3D } from "three";
+import type { Group } from "three";
 import type { BikeState } from "@/world/bike";
 import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { applyBikePose, createBikeModel } from "../world/models/bike";
-import { glowTexture } from "../world/painters/signs";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { ModelBoundary } from "./ModelBoundary";
 import { createRider } from "./Rider";
-import type { SliceRef } from "./slice-ref";
+import { type SliceRef, stand } from "./slice-ref";
+import { SoftShadow } from "./SoftShadow";
 import { useModel } from "./useModel";
 
 const URL = "/models/bike.glb";
 const WHEEL_RADIUS = 0.46, STEER = 0.35, MAX_DT = 1 / 30;
-
-/** Heading first, then the slope, then the lean, so the bike always tips around its own axes. */
-function stand(group: Object3D, { state }: SliceRef) {
-  group.rotation.order = "YXZ";
-  group.position.set(state.bike.x, state.y, state.bike.z);
-  group.rotation.set(state.pitch, state.bike.heading, state.bike.lean);
-}
 
 function assemble(model: Group) {
   const node = (name: string) => {
@@ -64,25 +57,6 @@ function SimpleBike({ slice }: { slice: SliceRef }) {
     stand(model.group, slice);
   });
   return <primitive object={model.group} />;
-}
-
-/** Grounds the wheels. On phones it is the only shadow, so it is wider and darker there. */
-function SoftShadow({ slice, tier }: { slice: SliceRef; tier: Tier }) {
-  const alone = tier === "low";
-  const ref = useRef<Group>(null);
-  useFrame(() => {
-    if (!ref.current) return;
-    stand(ref.current, slice);
-    ref.current.rotation.z = 0;
-  });
-  return (
-    <group ref={ref}>
-      <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={alone ? [1.5, 3.2] : [0.7, 2.7]} />
-        <meshBasicMaterial map={glowTexture()} color={0x2b2320} transparent opacity={alone ? 0.6 : 0.45} depthWrite={false} />
-      </mesh>
-    </group>
-  );
 }
 
 export function WorkshopBike({ slice, tier }: { slice: SliceRef; tier: Tier }) {

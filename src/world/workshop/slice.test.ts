@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { createBike, stepBike, type BikeInput } from "../bike";
+import { gatePose } from "./gate-motion";
 import { nearestOnRoad, type RoadPath } from "./road";
 import { createSlice, gradePower, SLICE_GATE, SLICE_START, stepSlice, type SliceState } from "./slice";
 import { heightAt } from "./terrain";
@@ -139,4 +140,28 @@ test("the gate posts block the bike", () => {
 test("the ride starts on the road before the gate", () => {
   const { state } = createSlice();
   expect(state.bike).toMatchObject({ x: SLICE_START.x, z: SLICE_START.z, heading: SLICE_START.heading, v: 0 });
+});
+
+test.each([
+  ["toward the hill", -9, 0],
+  ["back from the hill", 60, 1],
+])("sprinting %s, the rider never meets a door leaf", (_, z, back) => {
+  const { road, state } = createSlice();
+  const LEAF = 6.4, HINGE = 6.5;
+  for (const offset of [-3.5, 0, 3.5]) {
+    const at = nearestOnRoad(road, back ? 18 : 0, z);
+    let s: SliceState = place(state, at.pos.x + offset, at.pos.z, 0), closest = Infinity;
+    s = { ...s, bike: { ...s.bike, heading: Math.atan2(at.tan.x, at.tan.z) + (back ? Math.PI : 0), v: 32 } };
+    for (let i = 0; i < 5 / DT; i++) {
+      const hit = nearestOnRoad(road, s.bike.x, s.bike.z);
+      const want = Math.atan2(hit.tan.x, hit.tan.z) + (back ? Math.PI : 0) - (back ? -1 : 1) * (hit.lateral - offset) * 0.08;
+      const turn = Math.atan2(Math.sin(want - s.bike.heading), Math.cos(want - s.bike.heading));
+      s = stepSlice(road, s, { ...gas, boost: true, left: turn > 0.03, right: turn < -0.03 }, DT);
+      const { door } = gatePose(s.gateOpen, false);
+      for (const side of [-1, 1]) for (let r = 0; r <= LEAF; r += 0.4) {
+        closest = Math.min(closest, Math.hypot(s.bike.x - side * (HINGE - r * Math.cos(door)), s.bike.z - SLICE_GATE.z - r * Math.sin(door)));
+      }
+    }
+    expect(closest, `offset ${offset}`).toBeGreaterThan(0.6);
+  }
 });
