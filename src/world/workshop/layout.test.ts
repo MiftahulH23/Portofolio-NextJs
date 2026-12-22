@@ -1,0 +1,85 @@
+// @vitest-environment node
+import { expect, test } from "vitest";
+import type { BikeInput } from "../bike";
+import { onBridge, rideHeight, shoreDistance } from "./island";
+import { BIG, createLayout } from "./layout";
+import { AREAS } from "./net";
+import { pointAt } from "./road";
+import { createRide, GATE_POSTS, stepRide, type RideState } from "./ride";
+
+const { net, state } = createRide();
+const layout = createLayout(net);
+const { things, reserved, obstacles, solids } = layout;
+
+test("no stretch of road looks empty", () => {
+  for (const road of [net.loop, net.bridge]) for (let s = 0; s < road.length; s += 10) {
+    const { pos } = pointAt(road, s);
+    if (onBridge(net, pos.x, pos.z)) continue;
+    const within = (d: number) => things.filter((t) => Math.hypot(t.x - pos.x, t.z - pos.z) < d);
+    expect(within(45).length, `s ${s}`).toBeGreaterThanOrEqual(12);
+    expect(within(70).filter((t) => BIG.has(t.kind)).length, `s ${s}`).toBeGreaterThanOrEqual(1);
+  }
+});
+
+test("nothing solid stands on a road, in the water or on reserved ground", () => {
+  expect(obstacles.circles.length).toBeGreaterThan(300);
+  for (const c of obstacles.circles) {
+    expect(Math.abs(net.nearest(c.x, c.z).lateral) - c.r).toBeGreaterThanOrEqual(8);
+    expect(shoreDistance(c.x, c.z) - c.r).toBeGreaterThan(4);
+  }
+  for (const { owner, circles } of solids) if (owner !== "site") for (const c of circles) for (const g of reserved) {
+    expect(Math.hypot(c.x - g.x, c.z - g.z), owner).toBeGreaterThan(g.r + c.r);
+  }
+});
+
+test("solid things leave at least 2.5 units between them, so no one gets wedged", () => {
+  const all = [...solids.map((s) => s.circles), GATE_POSTS];
+  all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+    for (const p of a) for (const q of b) if (Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r < 2.5) expect.fail(`${p.x.toFixed(1)},${p.z.toFixed(1)} is too close to ${q.x.toFixed(1)},${q.z.toFixed(1)}`);
+  }));
+});
+
+test("areas 2 to 6 each have a sign beside the road and room for their machine", () => {
+  const signs = things.filter((t) => t.kind === "sign");
+  expect(signs.map((s) => s.tint)).toEqual([1, 2, 3, 4, 5]);
+  expect(reserved).toHaveLength(5);
+  AREAS.slice(1).forEach((a, i) => {
+    expect(Math.hypot(signs[i].x - a.x, signs[i].z - a.z)).toBeLessThan(20);
+    expect(reserved[i].r).toBeGreaterThanOrEqual(14);
+    expect(Math.hypot(reserved[i].x - a.x, reserved[i].z - a.z)).toBeLessThan(45);
+  });
+});
+
+test("the same seed gives the same island", () => {
+  expect(createLayout(net).things).toEqual(things);
+});
+
+test("every open spot on the island connects to the road", () => {
+  const N = 390, at = (i: number) => i - N / 2, cell = (i: number, j: number) => i * N + j;
+  // A bike (radius 0.6) with a little to spare.
+  const free = new Uint8Array(N * N);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) free[cell(i, j)] = shoreDistance(at(i), at(j)) >= 3 ? 1 : 0;
+  for (const c of [...obstacles.circles, ...GATE_POSTS]) {
+    const reach = c.r + 0.75;
+    for (let i = Math.floor(c.x - reach + N / 2); i <= c.x + reach + N / 2 + 1; i++) for (let j = Math.floor(c.z - reach + N / 2); j <= c.z + reach + N / 2 + 1; j++) {
+      if (Math.hypot(at(i) - c.x, at(j) - c.z) < reach) free[cell(i, j)] = 0;
+    }
+  }
+  const queue = [cell(Math.round(state.bike.x + N / 2), Math.round(state.bike.z + N / 2))];
+  free[queue[0]] = 2;
+  while (queue.length) {
+    const k = queue.pop()!;
+    for (const next of [k - 1, k + 1, k - N, k + N]) if (free[next] === 1) queue.push((free[next] = 2, next));
+  }
+  const cut = Array.from(free.keys()).filter((k) => free[k] === 1).map((k) => `${at(Math.floor(k / N))},${at(k % N)}`);
+  expect(cut).toEqual([]);
+});
+
+test("head-on against a tree, gas and a turn get the rider past it", () => {
+  const t = things.find((x) => x.kind === "round" && things.every((o) => o === x || Math.hypot(o.x - x.x, o.z - x.z) > 7 || o.kind === "tuft" || o.kind === "bush" || o.kind === "flowers"))!;
+  const gas: BikeInput = { gas: true, brake: false, left: false, right: false, boost: false };
+  let s: RideState = { ...state, bike: { ...state.bike, x: t.x - 6, z: t.z, heading: Math.PI / 2 }, y: rideHeight(net, t.x - 6, t.z) };
+  for (let i = 0; i < 180; i++) s = stepRide(net, obstacles, s, gas, 1 / 60);
+  for (let i = 0; i < 240; i++) s = stepRide(net, obstacles, s, { ...gas, left: i < 60 }, 1 / 60);
+  expect(Math.hypot(s.bike.x - t.x, s.bike.z - t.z)).toBeGreaterThan(5);
+});

@@ -28,7 +28,7 @@ export const START = { x: 112, z: -74, heading: 0 } as const;
 const GRASS_POWER = 0.6;
 /** A fast rider is seen from further off (extra distance per unit of speed), so the doors are clear in time. */
 const GATE_FORESIGHT = 0.4;
-/** Speed left when pushing straight at the water or a rail: too slow to matter, enough to steer away. */
+/** Speed left when pushing straight at the water, a rail or a tree: too slow to matter, enough to steer away. */
 const HELD_SPEED = 2.5;
 /** Most the rider's power may change per second, so grass and slopes slow the bike without a jolt. */
 const POWER_RATE = 0.8;
@@ -60,6 +60,14 @@ function leaves(open: number): Circle[] {
   return out;
 }
 
+/** Puts the bike where something pushed it. Only the part of its speed that went against the push is lost, so it slides along. */
+function pushed(bike: BikeState, x: number, z: number): BikeState {
+  const push = Math.hypot(x - bike.x, z - bike.z);
+  if (push < 1e-9) return bike;
+  const f = forward(bike.heading), headOn = Math.abs((f.x * (x - bike.x) + f.z * (z - bike.z)) / push), speed = Math.abs(bike.v);
+  return { ...bike, x, z, v: Math.sign(bike.v) * Math.min(speed, Math.max(HELD_SPEED, speed * (1 - 0.65 * headOn))) };
+}
+
 /** Moves a spot out of the water, straight up the shore. */
 function ashore(net: RoadNet, x: number, z: number) {
   if (onBridge(net, x, z)) return { x, z };
@@ -84,15 +92,12 @@ function railed(net: RoadNet, x: number, z: number, wasOnDeck: boolean) {
   return { x: hit.pos.x + hit.tan.z * side * to, z: hit.pos.z - hit.tan.x * side * to };
 }
 
-/** Keeps the bike on the island. Only the part of its speed that points outward is lost, so it slides along the edge. */
+/** Keeps the bike on the island. */
 function holdOnLand(net: RoadNet, from: BikeState, bike: BikeState): BikeState {
   const deck = Math.abs(net.nearestOn("bridge", from.x, from.z).lateral) < ROAD_WIDTH_HALF;
   let { x, z } = bike;
   for (let i = 0; i < 4; i++) ({ x, z } = ashore(net, ...pair(railed(net, x, z, deck))));
-  const push = Math.hypot(x - bike.x, z - bike.z);
-  if (push < 1e-9) return bike;
-  const f = forward(bike.heading), headOn = Math.abs((f.x * (x - bike.x) + f.z * (z - bike.z)) / push), speed = Math.abs(bike.v);
-  return { ...bike, x, z, v: Math.sign(bike.v) * Math.min(speed, Math.max(HELD_SPEED, speed * (1 - 0.65 * headOn))) };
+  return pushed(bike, x, z);
 }
 const pair = (p: { x: number; z: number }): [number, number] => [p.x, p.z];
 
@@ -115,7 +120,7 @@ export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input
 
   const solid = away < GATE_NEAR ? [...GATE_POSTS, ...leaves(gateOpen), ...obstacles.circles] : obstacles.circles;
   const c = resolveCollisions(bike.x, bike.z, obstacles.rects, solid, ANYWHERE);
-  if (c.hit) bike = { ...bike, x: c.x, z: c.z, v: bike.v * 0.35 };
+  if (c.hit) bike = pushed(bike, c.x, c.z);
   bike = holdOnLand(net, s.bike, bike);
 
   const slope = -Math.atan(slopeUnder(net, bike));
