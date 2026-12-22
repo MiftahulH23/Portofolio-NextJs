@@ -8,7 +8,7 @@ import { ModelBoundary } from "./ModelBoundary";
 import type { RideRef } from "./ride-ref";
 
 /** Its model is fetched within the first distance and shown within the second; further off the stand-in does. */
-const FETCH = 140, SHOW = 110;
+const FETCH = 120, SHOW = 82;
 
 /** Puts an area's machine on its ground. `children` load the model, and may suspend or fail. */
 export function Machine({ ride, area, standIn, children }: { ride: RideRef; area: AreaKey; standIn: ReactNode; children: ReactNode }) {

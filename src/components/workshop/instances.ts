@@ -7,29 +7,6 @@ export function nodeOf(model: Group, name: string): Object3D {
   return found;
 }
 
-/** Draws a node of a model many times at once. `put` moves one copy; the caller disposes the meshes. */
-export function copies(model: Group, name: string, count: number, material?: Material) {
-  const node = nodeOf(model, name);
-  model.updateMatrixWorld(true);
-  const back = node.matrixWorld.clone().invert(), m = new Matrix4();
-  const parts: { mesh: InstancedMesh; own: Matrix4 }[] = [];
-  node.traverse((o) => {
-    if (!(o instanceof Mesh)) return;
-    const mesh = new InstancedMesh(o.geometry, material ?? o.material, count);
-    mesh.castShadow = mesh.receiveShadow = true;
-    parts.push({ mesh, own: new Matrix4().multiplyMatrices(back, o.matrixWorld) });
-  });
-  return {
-    meshes: parts.map((p) => p.mesh),
-    put(i: number, at: Matrix4) {
-      for (const { mesh, own } of parts) {
-        mesh.setMatrixAt(i, m.multiplyMatrices(at, own));
-        mesh.instanceMatrix.needsUpdate = true;
-      }
-    },
-  };
-}
-
 /** A part of a model with its paint written into the vertices, so that everything of one kind can share a draw call. */
 function painted(mesh: Mesh, place: Matrix4): BufferGeometry {
   const source = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry, g = new BufferGeometry(), v = new Vector3();
@@ -52,23 +29,28 @@ function painted(mesh: Mesh, place: Matrix4): BufferGeometry {
 
 const METAL = new Set(["brass", "steel", "patina"]);
 
-/** One or two meshes that draw a whole node: its paintwork and its metal. The caller disposes geometry and material. */
-export function bake(model: Group, name: string, count = 1) {
-  const node = nodeOf(model, name), kinds: [BufferGeometry[], BufferGeometry[]] = [[], []];
-  model.updateMatrixWorld(true);
-  const back = node.matrixWorld.clone().invert();
-  node.traverse((o) => {
-    if (o instanceof Mesh) kinds[METAL.has((o.material as Material).name) ? 1 : 0].push(painted(o, new Matrix4().multiplyMatrices(back, o.matrixWorld)));
-  });
-  const all: { dispose(): void }[] = [], meshes: InstancedMesh[] = [];
-  kinds.forEach((parts, metal) => {
-    if (!parts.length) return;
+/** The paintwork and the metal of these meshes, each as one geometry with its material, measured from `node`. */
+function merged(node: Object3D, meshes: readonly Mesh[]) {
+  const kinds: [BufferGeometry[], BufferGeometry[]] = [[], []], back = node.matrixWorld.clone().invert();
+  for (const o of meshes) kinds[METAL.has((o.material as Material).name) ? 1 : 0].push(painted(o, new Matrix4().multiplyMatrices(back, o.matrixWorld)));
+  return kinds.flatMap((parts, metal) => {
+    if (!parts.length) return [];
     const geometry = mergeGeometries(parts), material = new MeshStandardMaterial({ vertexColors: true, metalness: metal ? 0.4 : 0.08, roughness: metal ? 0.35 : 0.45 });
     parts.forEach((p) => p.dispose());
+    return [{ geometry, material }];
+  });
+}
+
+/** One or two meshes that draw a whole node: its paintwork and its metal. The caller disposes geometry and material. */
+export function bake(model: Group, name: string, count = 1) {
+  const node = nodeOf(model, name), found: Mesh[] = [];
+  model.updateMatrixWorld(true);
+  node.traverse((o) => o instanceof Mesh && found.push(o));
+  const all: { dispose(): void }[] = [], meshes = merged(node, found).map(({ geometry, material }) => {
     const mesh = new InstancedMesh(geometry, material, count);
     mesh.castShadow = mesh.receiveShadow = true;
-    meshes.push(mesh);
     all.push(geometry, material, mesh);
+    return mesh;
   });
   return {
     meshes, all,
@@ -79,4 +61,29 @@ export function bake(model: Group, name: string, count = 1) {
       }
     },
   };
+}
+
+/** A copy of the model with one or two meshes in place of the many of each named part, which stay free to move. The caller disposes `all`. */
+export function fuse(source: Group, names: readonly string[]): { model: Group; all: { dispose(): void }[] } {
+  const model = source.clone(true);
+  model.updateMatrixWorld(true);
+  // A name the model lacks is left for its rig to complain about, if it needs the part.
+  const parts = names.flatMap((name) => model.getObjectByName(name) ?? []).map((node) => ({ node, own: [] as Mesh[] }));
+  model.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    let on: Object3D | null = o;
+    while (on && !names.includes(on.name)) on = on.parent;
+    parts.find((p) => p.node === on)?.own.push(o);
+  });
+  const all = parts.flatMap(({ node, own }) => {
+    const made = merged(node, own);
+    own.forEach((m) => m.removeFromParent());
+    for (const { geometry, material } of made) {
+      const mesh = new Mesh(geometry, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      node.add(mesh);
+    }
+    return made.flatMap(({ geometry, material }) => [geometry, material]);
+  });
+  return { model, all };
 }

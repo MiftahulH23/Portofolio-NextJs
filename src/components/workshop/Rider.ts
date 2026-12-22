@@ -32,18 +32,18 @@ export function legPose(crank: number, side: -1 | 1) {
 /** A tapered limb with round ends, running up from the origin. */
 function limb(from: number, to: number, length: number) {
   const points: Vector2[] = [];
-  for (let i = 0; i <= 5; i++) points.push(new Vector2(from * Math.sin((i / 5) * (Math.PI / 2)), -from * Math.cos((i / 5) * (Math.PI / 2))));
-  for (let i = 0; i <= 5; i++) points.push(new Vector2(to * Math.cos((i / 5) * (Math.PI / 2)), length + to * Math.sin((i / 5) * (Math.PI / 2))));
-  return new LatheGeometry(points, 14);
+  for (let i = 0; i <= 4; i++) points.push(new Vector2(from * Math.sin((i / 4) * (Math.PI / 2)), -from * Math.cos((i / 4) * (Math.PI / 2))));
+  for (let i = 0; i <= 4; i++) points.push(new Vector2(to * Math.cos((i / 4) * (Math.PI / 2)), length + to * Math.sin((i / 4) * (Math.PI / 2))));
+  return new LatheGeometry(points, 10);
 }
 
 function torso() {
   const b = new Batch();
-  const body = new LatheGeometry([[0, -0.1], [0.12, -0.09], [0.185, -0.02], [0.19, 0.08], [0.17, 0.2], [0.185, 0.36], [0.2, 0.46], [0.16, 0.56], [0.07, 0.62], [0, 0.63]].map(([x, y]) => new Vector2(x, y)), 20);
-  const bib = new LatheGeometry([[0.19, -0.1], [0.202, -0.02], [0.205, 0.08], [0.185, 0.2], [0.194, 0.3]].map(([x, y]) => new Vector2(x, y)), 20);
+  const body = new LatheGeometry([[0, -0.1], [0.12, -0.09], [0.185, -0.02], [0.19, 0.08], [0.17, 0.2], [0.185, 0.36], [0.2, 0.46], [0.16, 0.56], [0.07, 0.62], [0, 0.63]].map(([x, y]) => new Vector2(x, y)), 14);
+  const bib = new LatheGeometry([[0.19, -0.1], [0.202, -0.02], [0.205, 0.08], [0.185, 0.2], [0.194, 0.3]].map(([x, y]) => new Vector2(x, y)), 14);
   const tilt: [number, number, number] = [0.3, 0, 0];
   b.add(body, SHIRT, { turn: tilt, scale: [1.05, 1, 0.8] }).add(bib, OVERALLS, { turn: tilt, scale: [1.05, 1, 0.82] });
-  b.add(new SphereGeometry(0.2, 18, 12), OVERALLS, { at: [0, -0.03, -0.02], scale: [1.05, 0.72, 0.95] });
+  b.add(new SphereGeometry(0.2, 14, 8), OVERALLS, { at: [0, -0.03, -0.02], scale: [1.05, 0.72, 0.95] });
   b.from({ turn: tilt });
   for (const x of [-0.1, 0.1]) {
     b.add(new CapsuleGeometry(0.022, 0.2, 4, 8), OVERALLS, { at: [x, 0.4, 0.137], turn: [-0.04, 0, x * 0.5], scale: [1.3, 1, 0.6] });
@@ -51,25 +51,25 @@ function torso() {
   }
   // Backpack with a rolled blueprint on top
   b.from({ at: [0, 0.32, -0.12], turn: tilt });
-  b.add(new CapsuleGeometry(0.13, 0.17, 6, 14), LEATHER, { scale: [1.15, 1, 0.75] }).add(new CapsuleGeometry(0.075, 0.09, 5, 12), 0x8f5a37, { at: [0, -0.07, -0.085], turn: [0, 0, Math.PI / 2] });
+  b.add(new CapsuleGeometry(0.13, 0.17, 4, 12), LEATHER, { scale: [1.15, 1, 0.75] }).add(new CapsuleGeometry(0.075, 0.09, 3, 10), 0x8f5a37, { at: [0, -0.07, -0.085], turn: [0, 0, Math.PI / 2] });
   b.add(new CapsuleGeometry(0.042, 0.34, 4, 12), OVERALLS, { at: [0, 0.225, -0.02], turn: [0, 0, Math.PI / 2] }).add(new SphereGeometry(0.018, 8, 6), PALETTE.brass.color, { at: [0, -0.03, -0.165] });
   // Neck, scarf and head
   b.from({ at: [0, 0.68, 0.23] });
-  b.add(new CapsuleGeometry(0.06, 0.1, 4, 12), SKIN, { at: [0, -0.02, -0.02] }).add(new TorusGeometry(0.078, 0.036, 8, 18), PALETTE.paint_red.color, { at: [0, -0.045, -0.02], turn: [Math.PI / 2 + 0.2, 0, 0] });
-  b.add(new SphereGeometry(0.15, 22, 16), SKIN, { at: [0, 0.16, 0.01], scale: [0.94, 1.08, 1] }).add(new SphereGeometry(0.028, 8, 6), SKIN, { at: [0, 0.135, 0.162] });
+  b.add(new CapsuleGeometry(0.06, 0.1, 4, 12), SKIN, { at: [0, -0.02, -0.02] }).add(new TorusGeometry(0.078, 0.036, 6, 14), PALETTE.paint_red.color, { at: [0, -0.045, -0.02], turn: [Math.PI / 2 + 0.2, 0, 0] });
+  b.add(new SphereGeometry(0.15, 16, 12), SKIN, { at: [0, 0.16, 0.01], scale: [0.94, 1.08, 1] }).add(new SphereGeometry(0.028, 8, 6), SKIN, { at: [0, 0.135, 0.162] });
   for (const x of [-1, 1]) b.add(new SphereGeometry(0.033, 8, 6), SKIN, { at: [x * 0.14, 0.14, 0], scale: [0.6, 1, 0.8] }).add(new SphereGeometry(0.017, 8, 6), HAIR, { at: [x * 0.054, 0.175, 0.146] });
-  b.add(new SphereGeometry(0.153, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), HAIR, { at: [0, 0.155, -0.014], turn: [-0.45, 0, 0] });
-  b.add(new SphereGeometry(0.182, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.47), HELMET, { at: [0, 0.2, -0.005], turn: [-0.08, 0, 0], scale: [0.95, 0.95, 1.08] });
-  b.add(new TorusGeometry(0.18, 0.014, 6, 28), SHIRT, { at: [0, 0.213, -0.005], turn: [Math.PI / 2 - 0.08, 0, 0], scale: [0.95, 1.08, 1] });
-  for (const x of [-0.075, 0, 0.075]) b.add(new TorusGeometry(0.176, 0.013, 6, 18, Math.PI), SHIRT, { at: [x, 0.2, -0.005], turn: [0, Math.PI / 2, 0], scale: [1.08, 0.95 - Math.abs(x) * 1.1, 1] });
+  b.add(new SphereGeometry(0.153, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), HAIR, { at: [0, 0.155, -0.014], turn: [-0.45, 0, 0] });
+  b.add(new SphereGeometry(0.182, 20, 9, 0, Math.PI * 2, 0, Math.PI * 0.47), HELMET, { at: [0, 0.2, -0.005], turn: [-0.08, 0, 0], scale: [0.95, 0.95, 1.08] });
+  b.add(new TorusGeometry(0.18, 0.014, 5, 20), SHIRT, { at: [0, 0.213, -0.005], turn: [Math.PI / 2 - 0.08, 0, 0], scale: [0.95, 1.08, 1] });
+  for (const x of [-0.075, 0, 0.075]) b.add(new TorusGeometry(0.176, 0.013, 5, 12, Math.PI), SHIRT, { at: [x, 0.2, -0.005], turn: [0, Math.PI / 2, 0], scale: [1.08, 0.95 - Math.abs(x) * 1.1, 1] });
   return b.build();
 }
 
 function shoe() {
   const b = new Batch();
-  b.add(new CapsuleGeometry(0.05, 0.15, 6, 12), LEATHER, { at: [0, 0.065, 0.045], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 0.95] });
-  b.add(new CapsuleGeometry(0.053, 0.155, 4, 12), SHIRT, { at: [0, 0.026, 0.045], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 0.32] });
-  return b.add(new SphereGeometry(0.055, 12, 8), LEATHER, { at: [0, 0.1, -0.025] }).build();
+  b.add(new CapsuleGeometry(0.05, 0.15, 3, 10), LEATHER, { at: [0, 0.065, 0.045], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 0.95] });
+  b.add(new CapsuleGeometry(0.053, 0.155, 3, 10), SHIRT, { at: [0, 0.026, 0.045], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 0.32] });
+  return b.add(new SphereGeometry(0.055, 9, 6), LEATHER, { at: [0, 0.1, -0.025] }).build();
 }
 
 const direction = new Vector3();
@@ -94,8 +94,11 @@ export function createRider() {
     shoe: part(shoe()),
     sleeve: part(new Batch().add(limb(0.066, 0.05, ARM), SHIRT)),
     forearm: part(new Batch().add(limb(0.045, 0.034, ARM), SKIN)),
-    glove: part(new Batch().add(new SphereGeometry(0.052, 12, 10), LEATHER, { scale: [1.15, 0.9, 1] })),
+    glove: part(new Batch().add(new SphereGeometry(0.052, 9, 7), LEATHER, { scale: [1.15, 0.9, 1] })),
   }));
+
+  // Hidden in the shadow of the arms and the handlebar.
+  for (const s of sides) s.glove.castShadow = false;
 
   function pose(crank: number, v: number, gas: boolean, steer = 0) {
     const lean = Math.min(0.2, Math.max(0, v) * 0.007), lift = gas ? Math.abs(Math.sin(crank)) * 0.012 : 0;

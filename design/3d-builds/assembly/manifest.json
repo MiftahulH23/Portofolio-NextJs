@@ -53,7 +53,7 @@
       "file": "carving.stl",
       "node": "station",
       "material": "brass",
-      "maxTriangles": 2400
+      "maxTriangles": 1500
     },
     {
       "file": "board.stl",
@@ -80,7 +80,8 @@
     {
       "file": "belt_trim.stl",
       "node": "belt",
-      "material": "brass"
+      "material": "brass",
+      "maxTriangles": 120
     },
     {
       "file": "roller.stl",

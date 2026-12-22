@@ -8,6 +8,7 @@ import { pointAt } from "@/world/workshop/road";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { Batch } from "./Batch";
 import { surface } from "./materials";
+import { tiles } from "./tiles";
 import { BRASS, CREAM, DARK_WOOD, GREEN, RED, STEEL } from "./shapes";
 import type { RideRef } from "./ride-ref";
 
@@ -86,9 +87,9 @@ function bridge(net: RoadNet, maxSides: number) {
 
 export function Bridge({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const high = tier === "high";
-  const geometry = useMemo(() => bridge(ride.net, high ? 14 : 7), [ride.net, high]);
+  const parts = useMemo(() => tiles(bridge(ride.net, high ? 14 : 7), 5), [ride.net, high]);
   const material = useMemo(() => surface(tier, 0.6, { vertexColors: true }), [tier]);
-  useDisposeOnChange(useMemo(() => [geometry], [geometry]));
+  useDisposeOnChange(parts);
   useDisposeOnChange(useMemo(() => [material], [material]));
-  return <mesh geometry={geometry} material={material} castShadow receiveShadow />;
+  return parts.map((g, i) => <mesh key={i} geometry={g} material={material} castShadow receiveShadow />);
 }

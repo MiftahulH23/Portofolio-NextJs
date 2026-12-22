@@ -8,6 +8,7 @@ import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { applyBikePose, createBikeModel } from "../world/models/bike";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
+import { fuse } from "./instances";
 import { ModelBoundary } from "./ModelBoundary";
 import { createRider } from "./Rider";
 import { type RideRef, stand } from "./ride-ref";
@@ -17,7 +18,8 @@ import { useModel } from "./useModel";
 const URL = "/models/bike.glb";
 const WHEEL_RADIUS = 0.46, STEER = 0.35, MAX_DT = 1 / 30;
 
-function assemble(model: Group) {
+function assemble(source: Group) {
+  const { model, all } = fuse(source, ["frame", "fork", "wheel_front", "wheel_rear", "crank"]);
   const node = (name: string) => {
     const found = model.getObjectByName(name);
     if (!found) throw new Error(`bike model has no "${name}"`);
@@ -25,6 +27,7 @@ function assemble(model: Group) {
   };
   const fork = node("fork"), front = node("wheel_front"), rear = node("wheel_rear"), crank = node("crank");
   return {
+    model, all,
     pose(bike: BikeState, dt: number) {
       fork.rotation.y = bike.steer * STEER;
       front.rotation.x += (bike.v * dt) / WHEEL_RADIUS;
@@ -37,6 +40,7 @@ function assemble(model: Group) {
 function DetailedBike({ ride }: { ride: RideRef }) {
   const model = useModel(URL);
   const bike = useMemo(() => assemble(model), [model]);
+  useDisposeOnChange(bike.all);
   const rider = useMemo(() => createRider(), []);
   useDisposeOnChange(useMemo(() => [rider], [rider]));
   const group = useRef<Group>(null);
@@ -48,7 +52,7 @@ function DetailedBike({ ride }: { ride: RideRef }) {
   });
   return (
     <group ref={group}>
-      <primitive object={model} />
+      <primitive object={bike.model} />
       <primitive object={rider.group} />
     </group>
   );

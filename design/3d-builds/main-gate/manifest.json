@@ -1,6 +1,6 @@
 {
   "name": "main-gate",
-  "maxTriangles": 25000,
+  "maxTriangles": 15000,
   "maxBytes": 409600,
   "nodes": [
     {

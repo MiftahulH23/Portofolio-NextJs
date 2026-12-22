@@ -12,7 +12,7 @@ import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
-import { copies, nodeOf } from "../instances";
+import { bake, nodeOf } from "../instances";
 import { Machine } from "../Machine";
 import { PALETTE } from "../materials";
 import type { RideRef } from "../ride-ref";
@@ -99,8 +99,8 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
   const still = usePrefersReducedMotion(), fontsReady = useFontsReady();
   const model = useModel("/models/lantern-tower.glb");
   const m = useMemo(() => {
-    const storeys = copies(model, "storey", rings.length), arms = copies(model, "bracket", rings.length * BRACKETS);
-    const hoops = copies(model, "ring", rings.length), plates = copies(model, "plate", rings.reduce((n, r) => n + r.plates.length, 0));
+    const storeys = bake(model, "storey", rings.length), arms = bake(model, "bracket", rings.length * BRACKETS);
+    const hoops = bake(model, "ring", rings.length), plates = bake(model, "plate", rings.reduce((n, r) => n + r.plates.length, 0));
     rings.forEach((r, i) => {
       const y = FOOT + i * TOWER.storey, wide = r.radius / TOWER.ring;
       storeys.put(i, at(0, y, 0).scale(new Vector3(r.width, 1, r.width)));
@@ -114,9 +114,9 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
     lamp.traverse((o) => {
       if (o instanceof Mesh) [o.material, o.castShadow] = [glow, false];
     });
-    return { fixed: [storeys, arms, hoops].flatMap((c) => c.meshes), plates, glow, lamp, foot: nodeOf(model, "foot"), head: nodeOf(model, "head") };
+    return { fixed: [storeys, arms, hoops].flatMap((c) => c.meshes), all: [glow, ...[storeys, arms, hoops, plates].flatMap((c) => c.all)], plates, glow, lamp, foot: nodeOf(model, "foot"), head: nodeOf(model, "head") };
   }, [model, rings]);
-  useDisposeOnChange(useMemo(() => [m.glow, ...m.fixed, ...m.plates.meshes], [m]));
+  useDisposeOnChange(m.all);
   const text = useMemo(() => (fontsReady ? lettering(rings, canvasFonts().display) : null), [fontsReady, rings]);
   useDisposeOnChange(useMemo(() => text?.all ?? null, [text]));
 

@@ -13,7 +13,7 @@ import { ModelBoundary } from "../ModelBoundary";
 import type { RideRef } from "../ride-ref";
 import { useModel } from "../useModel";
 
-const FETCH = 150, SHOW = 120, DROPS = 26;
+const FETCH = 120, SHOW = 82, DROPS = 26;
 const CREAM = 0xefe3c8, WOOD = 0xc08c50, PATINA = 0x5f9f8c, GREEN = 0x2f7d5b;
 
 function Detailed({ ride }: { ride: RideRef }) {

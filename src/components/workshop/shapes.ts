@@ -220,8 +220,8 @@ function sign(b: Batch, area: number) {
 const LEAVES = [0x5f9150, 0x77a552, 0x4d8259, 0x93ad4e, 0xb9a23f], PETALS = [0xd9503f, 0xf0c04a, 0xf3e8dc, 0xc06a9a, 0x6f8fd0];
 const round: Draw = (b, tint, fine) => {
   const c = LEAVES[tint % 5], detail = fine ? 1 : 0;
-  b.cylinder(DARK_WOOD, [0.2, 0.34, 3], [0, 0.9, 0], undefined, 6).ball(c, 1.75, [0, 3.6, 0], [1, 0.92, 1], detail).ball(c, 1.2, [1, 2.9, 0.4], [1, 1, 1], detail).ball(c, 1.1, [-0.9, 3.1, -0.5], [1, 1, 1], 0);
-  if (fine) b.ball(LEAVES[(tint + 1) % 4], 1, [0.1, 4.8, 0.2], [1, 1, 1], 1);
+  b.cylinder(DARK_WOOD, [0.2, 0.34, 3], [0, 0.9, 0], undefined, 6).ball(c, 1.75, [0, 3.6, 0], [1, 0.92, 1], detail).ball(c, 1.2, [1, 2.9, 0.4], [1, 1, 1], 0).ball(c, 1.1, [-0.9, 3.1, -0.5], [1, 1, 1], 0);
+  if (fine) b.ball(LEAVES[(tint + 1) % 4], 1, [0.1, 4.8, 0.2], [1, 1, 1], 0);
 };
 const pine: Draw = (b, tint) => {
   const c = LEAVES[(tint % 2) * 2];

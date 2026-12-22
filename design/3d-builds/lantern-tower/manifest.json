@@ -65,13 +65,13 @@
       "file": "foot.stl",
       "node": "foot",
       "material": "paint_cream",
-      "maxTriangles": 900
+      "maxTriangles": 600
     },
     {
       "file": "doors.stl",
       "node": "foot",
       "material": "paint_green",
-      "maxTriangles": 2000
+      "maxTriangles": 700
     },
     {
       "file": "storey_wall.stl",
@@ -89,7 +89,7 @@
       "file": "storey_brass.stl",
       "node": "storey",
       "material": "brass",
-      "maxTriangles": 1200
+      "maxTriangles": 850
     },
     {
       "file": "bracket.stl",
@@ -101,7 +101,7 @@
       "file": "ring.stl",
       "node": "ring",
       "material": "brass",
-      "maxTriangles": 420
+      "maxTriangles": 320
     },
     {
       "file": "plate.stl",
@@ -113,13 +113,13 @@
       "file": "plate_frame.stl",
       "node": "plate",
       "material": "brass",
-      "maxTriangles": 180
+      "maxTriangles": 110
     },
     {
       "file": "lantern_room.stl",
       "node": "head",
       "material": "paint_cream",
-      "maxTriangles": 1500
+      "maxTriangles": 800
     },
     {
       "file": "lamp.stl",
@@ -131,13 +131,13 @@
       "file": "dome.stl",
       "node": "head",
       "material": "patina",
-      "maxTriangles": 1000
+      "maxTriangles": 600
     },
     {
       "file": "spire.stl",
       "node": "head",
       "material": "brass",
-      "maxTriangles": 1500
+      "maxTriangles": 850
     }
   ]
 }

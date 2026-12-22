@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { BoxGeometry, Color, Group, Matrix4, Mesh, MeshStandardMaterial } from "three";
+import { BoxGeometry, Color, Group, Matrix4, Mesh, MeshStandardMaterial, type Object3D } from "three";
 import { expect, test } from "vitest";
-import { bake } from "./instances";
+import { bake, fuse } from "./instances";
 
 test("baking a node keeps every part's place and colour, in one mesh for paint and one for metal", () => {
   const model = new Group(), node = new Group();
@@ -29,4 +29,31 @@ test("baking a node keeps every part's place and colour, in one mesh for paint a
   const at = new Matrix4();
   meshes[1].getMatrixAt(2, at);
   expect(at.elements[12]).toBe(7);
+});
+
+test("fusing a model leaves at most two meshes on each part, and the parts still move on their own", () => {
+  const model = new Group(), fork = new Group(), wheel = new Group();
+  fork.name = "fork";
+  wheel.name = "wheel";
+  wheel.position.set(0, 0, 3);
+  const box = (on: Group, name: string) => on.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ name, color: 0x884422 })));
+  for (const name of ["paint_red", "rubber", "brass"]) box(fork, name);
+  for (const name of ["paint_red", "rubber"]) box(wheel, name);
+  fork.add(wheel);
+  model.add(fork);
+  const own = (g: Object3D) => g.children.filter((c) => c instanceof Mesh);
+  // React may do this twice with the same model, so the second time must find it untouched.
+  for (let time = 0; time < 2; time++) {
+    const made = fuse(model, ["fork", "wheel"]), fused = made.model.getObjectByName("fork")!, turning = made.model.getObjectByName("wheel")!;
+    expect(own(fused)).toHaveLength(2);
+    expect(own(turning)).toHaveLength(1);
+    expect(turning.parent).toBe(fused);
+    const tyre = own(turning)[0] as Mesh;
+    tyre.geometry.computeBoundingBox();
+    // Measured from the wheel's own middle, so it still turns around it.
+    expect(tyre.geometry.boundingBox!.max.z).toBeCloseTo(0.5);
+    expect(new Color().fromBufferAttribute(tyre.geometry.getAttribute("color"), 0).getHex()).toBe(0x884422);
+    expect(made.all).toHaveLength(6);
+  }
+  expect(own(fork)).toHaveLength(3);
 });

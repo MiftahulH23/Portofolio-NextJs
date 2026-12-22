@@ -39,7 +39,7 @@ function chooser(places: Matrix4[], meshes: InstancedMesh[], from: number, to: n
 
 function Plain({ places, from = 0, to = Infinity }: { places: Matrix4[]; from?: number; to?: number }) {
   const m = useMemo(() => {
-    const b = new Batch(8);
+    const b = new Batch(6);
     DRAW.lamp(b, 0, false);
     const geometry = b.build(), material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), mesh = new InstancedMesh(geometry, material, places.length);
     mesh.frustumCulled = false;

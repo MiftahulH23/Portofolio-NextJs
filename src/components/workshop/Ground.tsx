@@ -11,9 +11,9 @@ import type { RoadNet } from "@/world/workshop/net";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { surface, workshopMaterial } from "./materials";
 import { ribbon } from "./ribbon";
+import { AREA, tiles } from "./tiles";
 import type { RideRef } from "./ride-ref";
 
-const AREA = 400;
 /** How far the land is lowered under the paving, so the two never flicker through each other. */
 const SINK = 0.24;
 
@@ -44,7 +44,7 @@ function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
     if (tri.some((k) => pos.getY(k) > WATER_LEVEL - 1.6)) kept.push(...tri);
   }
   g.setIndex(kept);
-  return g;
+  return tiles(g, 4);
 }
 
 function pavingTexture() {
@@ -85,25 +85,25 @@ function roads(net: RoadNet) {
   // The bridge road tucks just under the loop where they meet.
   const side = ribbon(net.bridge, [[edge, -0.02], [-edge, -0.02]], (x, z) => clearOf("loop", 3)(x, z) && onLand(x, z));
   const kerbs = [kerb("loop", edge - 0.05), kerb("loop", -edge - 0.27), kerb("bridge", edge - 0.05), kerb("bridge", -edge - 0.27)];
-  return { paving: mergeGeometries([ribbon(net.loop, [[edge, 0], [-edge, 0]]), side]), kerbs: toCreasedNormals(mergeGeometries(kerbs), 0.5) };
+  return { paving: mergeGeometries([ribbon(net.loop, [[edge, 0], [-edge, 0]]), side]), kerbs: tiles(toCreasedNormals(mergeGeometries(kerbs), 0.5), 3) };
 }
 
 export function Ground({ ride, tier }: { ride: RideRef; tier: Tier }) {
-  const { net, layout } = ride, cell = tier === "high" ? 3 : 4.5;
+  const { net, layout } = ride, cell = tier === "high" ? 3 : 5;
   const land = useMemo(() => terrain(net, layout, cell), [net, layout, cell]);
   const m = useMemo(() => {
     const map = pavingTexture();
     return { ...roads(net), map };
   }, [net]);
-  useDisposeOnChange(useMemo(() => [land], [land]));
+  useDisposeOnChange(land);
   const paint = useMemo(() => ({ grass: surface(tier, 0.95, { vertexColors: true }), stone: surface(tier, 0.82, { map: m.map }) }), [tier, m]);
-  useDisposeOnChange(useMemo(() => Object.values(m), [m]));
+  useDisposeOnChange(useMemo(() => [m.paving, m.map, ...m.kerbs], [m]));
   useDisposeOnChange(useMemo(() => Object.values(paint), [paint]));
   return (
     <>
-      <mesh renderOrder={2} geometry={land} material={paint.grass} receiveShadow />
+      {land.map((g, i) => <mesh key={i} renderOrder={2} geometry={g} material={paint.grass} receiveShadow />)}
       <mesh renderOrder={1} geometry={m.paving} material={paint.stone} receiveShadow />
-      <mesh geometry={m.kerbs} material={workshopMaterial("wood")} receiveShadow />
+      {m.kerbs.map((g, i) => <mesh key={i} geometry={g} material={workshopMaterial("wood")} receiveShadow />)}
     </>
   );
 }

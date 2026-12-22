@@ -23,7 +23,7 @@ test("a machine's model is only asked for once the rider comes near", () => {
   look(200);
   expect(screen.queryByText("model")).toBeNull();
   expect(screen.getByText("outline")).toBeInTheDocument();
-  look(130);
+  look(115);
   expect(screen.getByText("model")).toBeInTheDocument();
 });
 

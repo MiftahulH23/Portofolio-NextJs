@@ -10,7 +10,7 @@ import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
-import { copies } from "../instances";
+import { bake } from "../instances";
 import { Machine } from "../Machine";
 import type { RideRef } from "../ride-ref";
 import { useModel } from "../useModel";
@@ -70,21 +70,22 @@ function Detailed({ ride, line }: { ride: RideRef; line: Line }) {
   const still = usePrefersReducedMotion(), fontsReady = useFontsReady(), model = useModel("/models/assembly.glb");
   const m = useMemo(() => {
     const { length, scale, stations } = line, metres = Math.round(length), stretch = length / metres;
-    const houses = copies(model, "station", stations.length), arms = copies(model, "station_arm", stations.length);
-    const belt = copies(model, "belt", metres), rollers = copies(model, "roller", metres * ROLLERS);
+    const houses = bake(model, "station", stations.length), arms = bake(model, "station_arm", stations.length);
+    const belt = bake(model, "belt", metres), rollers = bake(model, "roller", metres * ROLLERS);
     const wide = new Vector3(scale, 1, 1);
     stations.forEach((s, i) => houses.put(i, at(s.x).scale(wide)));
     for (let i = 0; i < metres; i++) belt.put(i, at((i + 0.5) * stretch - length / 2).scale(new Vector3(stretch, 1, 1)));
-    for (const mesh of [...rollers.meshes, ...belt.meshes.slice(2)]) mesh.castShadow = false;
+    for (const mesh of rollers.meshes) mesh.castShadow = false;
     const load = boxes(line);
     const run = (metre: number) => {
       const spin = new Matrix4().makeRotationZ(-metre / 0.1);
       for (let i = 0; i < metres * ROLLERS; i++) rollers.put(i, at(((i + 0.5) * stretch) / ROLLERS - length / 2, AXLE).multiply(spin));
       load.put(metre / length).forEach((down, i) => arms.put(i, at(stations[i].x, -down * (PRESS - load.high(i + 1))).scale(new Vector3(scale, 1, scale))));
     };
-    return { meshes: [houses, arms, belt, rollers].flatMap((c) => c.meshes), load, run };
+    const parts = [houses, arms, belt, rollers];
+    return { meshes: parts.flatMap((c) => c.meshes), all: [...parts.flatMap((c) => c.all), ...load.all], load, run };
   }, [model, line]);
-  useDisposeOnChange(useMemo(() => [...m.meshes, ...m.load.all], [m]));
+  useDisposeOnChange(m.all);
   const text = useMemo(() => {
     if (!fontsReady) return null;
     const { display, mono } = canvasFonts();

@@ -12,6 +12,7 @@ import { canvasFonts, useFontsReady } from "../world/fonts";
 import { fit } from "../world/painters/draw";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { workshopMaterial } from "./materials";
+import { fuse } from "./instances";
 import { ModelBoundary } from "./ModelBoundary";
 import type { RideRef } from "./ride-ref";
 import { useModel } from "./useModel";
@@ -51,25 +52,28 @@ function boardMaterial(number: string, name: string, family: string) {
   return { material, dispose: () => (map.dispose(), material.dispose()) };
 }
 
-function rig(model: Group) {
+function rig(source: Group) {
+  const { model, all } = fuse(source, ["frame", "door_left", "door_right", ...GEARS]);
   const node = (name: string) => {
     const found = model.getObjectByName(name);
     if (!found) throw new Error(`gate model has no "${name}"`);
     return found;
   };
   const left = node("door_left"), right = node("door_right"), gears = GEARS.map(node);
-  return (open: number, reduce: boolean) => {
+  const pose = (open: number, reduce: boolean) => {
     const { door, gear } = gatePose(open, reduce);
     left.rotation.y = -door;
     right.rotation.y = door;
     gears.forEach((g, i) => (g.rotation.z = gearAngle(i, gear)));
   };
+  return { pose, model, all };
 }
 
 function DetailedGate({ ride }: { ride: RideRef }) {
   const reduce = usePrefersReducedMotion();
-  const model = useModel(URL);
-  const pose = useMemo(() => rig(model), [model]);
+  const source = useModel(URL);
+  const { pose, model, all } = useMemo(() => rig(source), [source]);
+  useDisposeOnChange(all);
   const detailed = useRef<Group>(null), simple = useRef<Group>(null);
   useFrame(({ camera }) => {
     pose(ride.state.gateOpen, reduce);
