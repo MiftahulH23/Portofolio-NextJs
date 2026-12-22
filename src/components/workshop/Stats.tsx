@@ -23,7 +23,7 @@ export function Stats({ tier, onReport }: { tier: Tier; onReport: (text: string)
     t.frames++;
     t.seconds += dt;
     if (t.seconds < 1) return;
-    onReport(`${Math.round(t.frames / t.seconds)} fps · ${calls} draw calls · ${Math.round(triangles / 1000)}k triangles · ${tier} · ${gl.getPixelRatio()}x`);
+    onReport(`${Math.round(t.frames / t.seconds)} fps · ${calls} draw calls · ${Math.round(triangles / 1000)}k triangles · ${tier} · ${gl.getPixelRatio().toFixed(2)}x`);
     since.current = { frames: 0, seconds: 0 };
   }, -2);
   return null;

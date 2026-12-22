@@ -57,10 +57,10 @@ export function Daylight({ slice, tier }: { slice: SliceRef; tier: Tier }) {
     <>
       <fog attach="fog" args={[HAZE, 110, 460]} />
       <group ref={sky}>
-        <mesh geometry={m.dome}>
+        <mesh renderOrder={5} geometry={m.dome}>
           <meshBasicMaterial vertexColors side={BackSide} fog={false} toneMapped={false} depthWrite={false} />
         </mesh>
-        <mesh geometry={m.clouds} material={m.white} />
+        <mesh renderOrder={4} geometry={m.clouds} material={m.white} />
       </group>
       <hemisphereLight args={[0xcfe6f2, 0xb9a56c, 0.55]} />
       <directionalLight

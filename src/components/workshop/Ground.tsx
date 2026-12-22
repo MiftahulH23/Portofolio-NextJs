@@ -98,10 +98,10 @@ export function Ground({ slice }: { slice: SliceRef }) {
   return (
     <>
       <mesh geometry={m.land} material={m.grass} receiveShadow />
-      <mesh geometry={m.paving} material={m.stone} receiveShadow />
+      <mesh renderOrder={1} geometry={m.paving} material={m.stone} receiveShadow />
       <mesh geometry={m.left} material={workshopMaterial("wood")} castShadow receiveShadow />
       <mesh geometry={m.right} material={workshopMaterial("wood")} castShadow receiveShadow />
-      <mesh position={[AREA.x, SEA_LEVEL, AREA.z]} rotation-x={-Math.PI / 2}>
+      <mesh renderOrder={3} position={[AREA.x, SEA_LEVEL, AREA.z]} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[560, 48]} />
         <meshStandardMaterial color={0x5fa9b8} roughness={0.35} metalness={0.05} />
       </mesh>
