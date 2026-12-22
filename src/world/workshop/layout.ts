@@ -1,5 +1,6 @@
 import type { Circle } from "../city";
 import { between, mulberry32, pick, type Rand } from "../random";
+import { type Board, BOARD, placeBoards } from "./boards";
 import { type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
 import { type AreaKey, AREAS, beside, type RoadId, type RoadNet } from "./net";
 import { pointAt } from "./road";
@@ -14,11 +15,12 @@ export interface Thing { kind: ThingKind; x: number; z: number; turn: number; sc
 export interface Fence { road: RoadId; from: number; to: number; side: 1 | -1 }
 export interface Layout {
   things: Thing[];
+  boards: Board[];
   fences: Fence[];
   /** Kept free for the machines of areas 2 to 6. */
   reserved: readonly MachineGround[];
   /** What stops the bike, grouped by the thing it belongs to. */
-  solids: { owner: "site" | "machine" | "fence" | ThingKind; circles: Circle[] }[];
+  solids: { owner: "site" | "machine" | "board" | "fence" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
   /** The part of the obstacles that can hide the rider from the camera. */
   tall: Circle[];
@@ -29,6 +31,9 @@ const TALL: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "w
 /** Buildings and other landmarks that fill the view. */
 export const BIG: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "waterTower", "crane"]);
 export const FENCE_OFFSET = 9, FENCE_POST = 3;
+
+/** How far from its middle a tall thing hides what is behind it, at scale 1. */
+const HIDES: Partial<Record<ThingKind, number>> = { round: 2.2, pine: 1.9, house: 5, factory: 13, waterTower: 3.8, windmill: 3.4 };
 
 /** Solid circles as [to the left, forward, radius] at scale 1. Kinds without an entry can be ridden through. */
 const row = (half: number, r: number, n: number): [number, number, number][] => Array.from({ length: n }, (_, i) => [-half + (2 * half * i) / (n - 1), 0, r]);
@@ -80,7 +85,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     tall.push(...circles);
   });
 
-  const fits = (t: Thing, circles: Circle[], onSite: boolean) => {
+  const fits = (t: { x: number; z: number }, circles: Circle[], onSite: boolean) => {
     const soft = circles.length === 0;
     if (!onSite && reserved.some((g) => Math.hypot(t.x - g.x, t.z - g.z) < g.r + (soft ? 0 : 0.5))) return false;
     if (Math.hypot(t.x - MAIN_GATE.x, t.z - MAIN_GATE.z) < 12) return false;
@@ -92,9 +97,18 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
       (onSite || reserved.every((g) => Math.hypot(c.x - g.x, c.z - g.z) > g.r + c.r)) &&
       taken.every((o) => Math.hypot(c.x - o.x, c.z - o.z) - c.r - o.r > GAP));
   };
+  /** Lines of sight from the road to both edges of each board, as [x, z, dx, dz]. */
+  const sights: [number, number, number, number][] = [];
+  const hidesBoard = (t: Thing) => {
+    const reach = (HIDES[t.kind] ?? 0) * t.scale;
+    return reach > 0 && sights.some(([x, z, dx, dz]) => {
+      const k = Math.min(1, Math.max(0, ((t.x - x) * dx + (t.z - z) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(x + dx * k - t.x, z + dz * k - t.z) < reach;
+    });
+  };
   const put = (t: Thing, onSite = false) => {
     const circles = circlesOf(t);
-    if (!fits(t, circles, onSite)) return false;
+    if (!fits(t, circles, onSite) || hidesBoard(t)) return false;
     things.push(t);
     if (circles.length) solids.push({ owner: onSite ? "site" : t.kind, circles });
     taken.push(...circles);
@@ -120,6 +134,24 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     }
     throw new Error(`no room for the sign of ${a.key}`);
   });
+
+  const boards = placeBoards(net, (b) => {
+    const half = BOARD[b.form].w / 2 - 0.1, n = Math.ceil((half * 2) / 0.7), fx = Math.sin(b.turn), fz = Math.cos(b.turn);
+    const circles = row(half, 0.4, n).map(([a, , rad]) => ({ x: b.x + fz * a, z: b.z - fx * a, r: rad }));
+    if (!fits(b, circles, false)) return false;
+    solids.push({ owner: "board", circles });
+    taken.push(...circles);
+    tall.push(...circles);
+    return true;
+  });
+
+  for (const b of boards) {
+    const { s } = net.nearestOn("loop", b.x, b.z), half = BOARD[b.form].w / 2;
+    for (const d of [-32, -20, -12, 12, 20, 32]) for (const side of [-half, half]) {
+      const { x, z } = pointAt(net.loop, s + d).pos;
+      sights.push([x, z, b.x + Math.cos(b.turn) * side - x, b.z - Math.sin(b.turn) * side - z]);
+    }
+  }
 
   const lap = net.loop.length;
   for (const at of [0.045, 0.6]) along("factory", lap * at, 20, 27);
@@ -173,7 +205,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  return { things, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+  return { things, boards, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */

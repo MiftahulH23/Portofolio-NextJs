@@ -13,6 +13,7 @@ import type { RideState } from "@/world/workshop/ride";
 import { getAudio } from "../world/audio";
 import { useKeyboardInput } from "../world/useKeyboardInput";
 import { AreaSigns } from "./AreaSigns";
+import { Boards } from "./Boards";
 import { Bridge } from "./Bridge";
 import { ContextWatch } from "./ContextWatch";
 import { Daylight } from "./Daylight";
@@ -95,6 +96,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <Bridge ride={ride} tier={tier} />
         <Scenery ride={ride} tier={tier} />
         <AreaSigns ride={ride} />
+        <Boards ride={ride} />
         <MainGate ride={ride} />
         <LanternTower ride={ride} />
         <AssemblyLine ride={ride} />

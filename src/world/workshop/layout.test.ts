@@ -79,7 +79,8 @@ test("every open spot on the island connects to the road", () => {
 });
 
 test("head-on against a tree, gas and a turn get the rider past it", () => {
-  const t = things.find((x) => x.kind === "round" && things.every((o) => o === x || Math.hypot(o.x - x.x, o.z - x.z) > 7 || o.kind === "tuft" || o.kind === "bush" || o.kind === "flowers"))!;
+  // One that stands by itself: nothing else solid within 5 of its trunk.
+  const t = things.find((x) => x.kind === "round" && solids.every(({ circles }) => circles.every((c) => (c.x === x.x && c.z === x.z) || Math.hypot(c.x - x.x, c.z - x.z) - c.r > 5)))!;
   const gas: BikeInput = { gas: true, brake: false, left: false, right: false, boost: false };
   let s: RideState = { ...state, bike: { ...state.bike, x: t.x - 6, z: t.z, heading: Math.PI / 2 }, y: rideHeight(net, t.x - 6, t.z) };
   for (let i = 0; i < 180; i++) s = stepRide(net, obstacles, s, gas, 1 / 60);
