@@ -1,0 +1,9 @@
+partdown 2
+part "Lemon slice" {
+  material "1018 steel"
+  color "#e0a526"
+  made by "fabrication"
+  sketch a on xz(560) { lemon = circle(r: 360, center: [300, 2060]) }
+  lemon = extrude(a, 70)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

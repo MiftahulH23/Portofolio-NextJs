@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { en } from "@/content/en";
-import { assemblyLine, boxAt, lanternTower, machineSolids, PLATE, STATION, TOWER } from "./machines";
+import { assemblyLine, BOOTH, boxAt, lanternTower, machineSolids, PLATE, projectMachines, STATION, TOWER } from "./machines";
 
 const groups = (...sizes: number[]) => sizes.map((n, g) => ({ group: `G${g}`, items: Array.from({ length: n }, (_, i) => `${g}-${i}`) }));
 
@@ -73,4 +73,30 @@ test("the assembly line stops the bike along its whole length", () => {
   const { experience } = machineSolids(en), { length } = assemblyLine(en.experience);
   for (let x = -length / 2; x <= length / 2; x += 0.25) for (const z of [-1, 0, 1]) expect(experience!.some((c) => Math.hypot(c.x - x, c.z - z) <= c.r)).toBe(true);
   for (const c of experience!) expect(Math.hypot(c.x, c.z) + c.r).toBeLessThan(15);
+});
+
+const works = (n: number) => Array.from({ length: n }, (_, i) => ({ ...en.projects[0], slug: `p${i}`, title: `T${i}` }));
+
+test("each project has its own machine", () => {
+  expect(projectMachines(en.projects).map((m) => [m.slug, m.kind])).toEqual([["sipresma", "awards"], ["lps", "sorter"], ["indogrosir-scm", "shelves"], ["esteh-scm", "tea"]]);
+  expect(projectMachines(en.projects).map((m) => m.title)).toEqual(en.projects.map((p) => p.title));
+});
+
+test("an unknown project still gets a machine", () => {
+  expect(projectMachines(works(1))[0].kind).toBe("shelves");
+});
+
+test.each([1, 2, 3, 4, 5, 6])("%i projects fit on level ground without touching, all turned to the road", (n) => {
+  const list = projectMachines(works(n));
+  expect(list).toHaveLength(n);
+  list.forEach((m, i) => {
+    expect(Math.hypot(m.x, m.z) + BOOTH).toBeLessThanOrEqual(12.2);
+    expect(Math.cos(m.turn)).toBeGreaterThan(0.55);
+    for (const o of list.slice(0, i)) expect(Math.hypot(m.x - o.x, m.z - o.z)).toBeGreaterThan(BOOTH * 2);
+  });
+});
+
+test("project machines stop the bike", () => {
+  const { projects } = machineSolids(en);
+  for (const m of projectMachines(en.projects)) expect(projects!.some((c) => c.x === m.x && c.z === m.z && c.r >= BOOTH)).toBe(true);
 });

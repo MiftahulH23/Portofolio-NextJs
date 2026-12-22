@@ -1,0 +1,9 @@
+partdown 2
+part "Ice and lemon" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by "fabrication"
+  sketch a on xy(1620) { ice = rect(330, 330, center: [-290, -230]) + rect(300, 300, center: [270, -300]) + turn(rect(320, 320, center: [260, 270]), 20 deg) }
+  ice = extrude(a, 330)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

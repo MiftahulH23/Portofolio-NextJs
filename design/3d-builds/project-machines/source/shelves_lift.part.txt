@@ -1,0 +1,11 @@
+partdown 2
+part "Lift platform with a parcel" {
+  material "1018 steel"
+  color "#e0a526"
+  made by "fabrication"
+  sketch a on xy(-90) { a = rect(1060, 900, center: [0, -780]) }
+  deck = extrude(a, 90)
+  sketch b on xy(-10) { b = rect(620, 560, center: [0, -800]) }
+  parcel = extrude(b, 520)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

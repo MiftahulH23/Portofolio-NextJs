@@ -1,0 +1,13 @@
+partdown 2
+part "Ribbons and stars" {
+  material "1018 steel"
+  color "#b8432f"
+  made by "fabrication"
+  sketch a on xz(1000) { a = polygon([[-60, 700], [60, 700], [210, 1010], [70, 1010], [0, 860], [-70, 1010], [-210, 1010]]) }
+  ribbon = extrude(a, 40)
+  ribbons = spin(ribbon, count: 8, about: z)
+  sketch b on xz(1040) { b = polygon([[0, 670], [35, 568], [143, 566], [57, 501], [88, 399], [0, 460], [-88, 399], [-57, 501], [-143, 566], [-35, 568]]) }
+  star = extrude(b, 40)
+  stars = spin(star, count: 8, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

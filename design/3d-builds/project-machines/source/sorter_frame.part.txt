@@ -1,0 +1,14 @@
+partdown 2
+part "Sorter stand" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by "fabrication"
+  sketch a on yz(1080) { leg = polygon([[-650, 340], [-450, 340], [-210, 2300], [-390, 2300]]) + polygon([[50, 340], [-150, 340], [-390, 2300], [-210, 2300]]) + ngon(10, across: 420, center: [-300, 2450]) }
+  leg = extrude(a, 140)
+  sketch b on yz(-1220) { leg = polygon([[-650, 340], [-450, 340], [-210, 2300], [-390, 2300]]) + polygon([[50, 340], [-150, 340], [-390, 2300], [-210, 2300]]) + ngon(10, across: 420, center: [-300, 2450]) }
+  leg_b = extrude(b, 140)
+  // First bin: green
+  sketch c on xz(1000) { bin = polygon([[-1520, 1250], [-680, 1250], [-760, 340], [-1440, 340]]) }
+  bin = extrude(c, 760)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,13 +1,16 @@
 import { Color, MeshLambertMaterial, MeshStandardMaterial, type Texture } from "three";
 import type { Tier } from "@/world/store";
 
-export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "brass" | "patina" | "glass" | "lamp" | "steel" | "wood" | "rubber";
+export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "paint_blue" | "clear" | "tea" | "brass" | "patina" | "glass" | "lamp" | "steel" | "wood" | "rubber";
 
-export const PALETTE: Record<MaterialName, { color: number; metalness: number; roughness: number }> = {
+export const PALETTE: Record<MaterialName, { color: number; metalness: number; roughness: number; transparent?: boolean; opacity?: number; depthWrite?: boolean }> = {
   paint_red: { color: 0xb8432f, metalness: 0.1, roughness: 0.38 },
   paint_cream: { color: 0xefe3c8, metalness: 0.05, roughness: 0.45 },
   paint_green: { color: 0x2f7d5b, metalness: 0.1, roughness: 0.42 },
   paint_mustard: { color: 0xe0a526, metalness: 0.1, roughness: 0.42 },
+  paint_blue: { color: 0x2f6fa3, metalness: 0.1, roughness: 0.42 },
+  clear: { color: 0xdff3f2, metalness: 0, roughness: 0.08, transparent: true, opacity: 0.3, depthWrite: false },
+  tea: { color: 0xb4561a, metalness: 0, roughness: 0.2 },
   brass: { color: 0xdca63a, metalness: 0.45, roughness: 0.32 },
   patina: { color: 0x5f9f8c, metalness: 0.2, roughness: 0.5 },
   glass: { color: 0x3f7386, metalness: 0.3, roughness: 0.15 },

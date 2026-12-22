@@ -1,0 +1,19 @@
+partdown 2
+part "Turning drum" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  // Hoops and slats of a sieve drum, turning about its long axis
+  sketch a on yz(-960) { hoop = circle(r: 780) - circle(r: 700) }
+  hoop = extrude(a, 90)
+  hoops = repeat(hoop, count: 4, by: [610, 0, 0])
+  sketch b on yz(-950) { slats = spin(rect(50, 90, center: [740, 0]), count: 16) }
+  slats = extrude(b, 1900)
+  sketch c on yz(-1180) { spokes = ngon(8, across: 150) }
+  axle = extrude(c, 2360)
+  sketch d on yz(-950) { spokes = spin(rect(720, 60, center: [360, 0]), count: 4) }
+  spokes = extrude(d, 60)
+  sketch e on yz(890) { spokes = spin(rect(720, 60, center: [360, 0]), count: 4) }
+  spokes_b = extrude(e, 60)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

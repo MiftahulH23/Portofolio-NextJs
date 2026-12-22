@@ -1,0 +1,277 @@
+{
+  "name": "project-machines",
+  "maxTriangles": 12000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "booth",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "awards",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "awards_press",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "awards_table",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sorter",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "sorter_drum",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "shelves",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "shelves_mast",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "shelves_lift",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "tea",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "tea_kettle",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "tea_glass",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "tea_liquid",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "booth_stone.stl",
+      "node": "booth",
+      "material": "paint_cream"
+    },
+    {
+      "file": "booth_board.stl",
+      "node": "booth",
+      "material": "paint_green"
+    },
+    {
+      "file": "booth_roof.stl",
+      "node": "booth",
+      "material": "patina",
+      "maxTriangles": 200
+    },
+    {
+      "file": "booth_carving.stl",
+      "node": "booth",
+      "material": "brass",
+      "maxTriangles": 1300
+    },
+    {
+      "file": "awards_frame.stl",
+      "node": "awards",
+      "material": "paint_green",
+      "maxTriangles": 420
+    },
+    {
+      "file": "awards_press.stl",
+      "node": "awards_press",
+      "material": "brass",
+      "maxTriangles": 260
+    },
+    {
+      "file": "awards_table.stl",
+      "node": "awards_table",
+      "material": "brass",
+      "maxTriangles": 700
+    },
+    {
+      "file": "awards_ribbon.stl",
+      "node": "awards_table",
+      "material": "paint_red",
+      "maxTriangles": 560
+    },
+    {
+      "file": "sorter_frame.stl",
+      "node": "sorter",
+      "material": "paint_green"
+    },
+    {
+      "file": "sorter_bin_b.stl",
+      "node": "sorter",
+      "material": "paint_mustard"
+    },
+    {
+      "file": "sorter_bin_c.stl",
+      "node": "sorter",
+      "material": "paint_blue"
+    },
+    {
+      "file": "sorter_drum.stl",
+      "node": "sorter_drum",
+      "material": "brass",
+      "maxTriangles": 1300
+    },
+    {
+      "file": "shelves_frame.stl",
+      "node": "shelves",
+      "material": "paint_green"
+    },
+    {
+      "file": "shelves_goods.stl",
+      "node": "shelves",
+      "material": "wood"
+    },
+    {
+      "file": "shelves_goods_b.stl",
+      "node": "shelves",
+      "material": "paint_red"
+    },
+    {
+      "file": "shelves_goods_c.stl",
+      "node": "shelves",
+      "material": "paint_blue"
+    },
+    {
+      "file": "shelves_mast.stl",
+      "node": "shelves_mast",
+      "material": "brass"
+    },
+    {
+      "file": "shelves_lift.stl",
+      "node": "shelves_lift",
+      "material": "paint_mustard"
+    },
+    {
+      "file": "tea_stand.stl",
+      "node": "tea",
+      "material": "paint_green",
+      "maxTriangles": 300
+    },
+    {
+      "file": "tea_kettle.stl",
+      "node": "tea_kettle",
+      "material": "brass",
+      "maxTriangles": 900
+    },
+    {
+      "file": "tea_glass.stl",
+      "node": "tea_glass",
+      "material": "clear",
+      "maxTriangles": 240,
+      "offset": [
+        -560,
+        -350,
+        450
+      ]
+    },
+    {
+      "file": "tea_liquid.stl",
+      "node": "tea_liquid",
+      "material": "tea",
+      "maxTriangles": 160,
+      "offset": [
+        -560,
+        -350,
+        450
+      ]
+    },
+    {
+      "file": "tea_ice.stl",
+      "node": "tea",
+      "material": "paint_cream",
+      "maxTriangles": 60,
+      "offset": [
+        -560,
+        -350,
+        450
+      ]
+    },
+    {
+      "file": "tea_lemon.stl",
+      "node": "tea",
+      "material": "paint_mustard",
+      "maxTriangles": 140,
+      "offset": [
+        -560,
+        -350,
+        450
+      ]
+    },
+    {
+      "file": "tea_straw.stl",
+      "node": "tea",
+      "material": "paint_red",
+      "maxTriangles": 60,
+      "offset": [
+        -560,
+        -350,
+        450
+      ]
+    }
+  ]
+}

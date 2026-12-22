@@ -1,0 +1,15 @@
+partdown 2
+part "Round step and columns" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by "fabrication"
+  sketch a on xy(-250) { a = ngon(24, across: 4900) }
+  low_step = extrude(a, 430)
+  sketch b on xy { b = ngon(24, across: 4400) }
+  high_step = extrude(b, 350)
+  sketch c on xy(340) { c = repeat(ngon(8, across: 230), at: [[-1950, 1250], [1950, 1250]]) }
+  columns = extrude(c, 5000)
+  sketch d on xy(340) { d = repeat(rect(400, 400), at: [[-1950, 1250], [1950, 1250]]) }
+  feet = extrude(d, 260)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

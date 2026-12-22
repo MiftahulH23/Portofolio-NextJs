@@ -1,0 +1,9 @@
+partdown 2
+part "Goods" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#c08c50"
+  made by "fabrication"
+  sketch a on xz(-160) { a = rect(700, 620, center: [-1150, 1215]) + rect(420, 480, center: [230, 1145]) + rect(640, 700, center: [1180, 2355]) + rect(520, 460, center: [-1200, 3335]) + rect(560, 620, center: [30, 3415]) }
+  crates = extrude(a, 560, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

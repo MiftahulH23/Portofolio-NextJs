@@ -1,0 +1,20 @@
+partdown 2
+part "Carving" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  // Selembayung at both ends of the ridge
+  sketch a on yz(2300) { horn = path([1020, 5900], line([1160, 5900]), arc([1580, 6820], through: [1450, 6300]), line([1700, 7100]), arc([1440, 6820], through: [1530, 6980]), arc([1020, 5900], through: [1290, 6360]))
+    pair = horn + mirror(horn, across: y, at: 1250) }
+  horns = extrude(a, 100)
+  sketch b on yz(-2400) { horn = path([1020, 5900], line([1160, 5900]), arc([1580, 6820], through: [1450, 6300]), line([1700, 7100]), arc([1440, 6820], through: [1530, 6980]), arc([1020, 5900], through: [1290, 6360]))
+    pair = horn + mirror(horn, across: y, at: 1250) }
+  horns_b = extrude(b, 100)
+  sketch c on xz(-1280) { shoots = repeat(polygon([[-130, 0], [130, 0], [90, 100], [38, 210], [0, 400], [-38, 210], [-90, 100]]), at: row(from: [-1850, 6260], to: [1850, 6260], count: 10)) + rect(4400, 70, center: [0, 6280]) }
+  shoots = extrude(c, 60)
+  sketch d on xz(-540) { fringe = repeat(polygon([[-85, 20], [85, 20], [70, -50], [34, -90], [22, -140], [0, -230], [-22, -140], [-34, -90], [-70, -50]]), at: row(from: [-2250, 5310], to: [2250, 5310], count: 19)) + rect(4700, 70, center: [0, 5335]) }
+  fringe = extrude(d, 50)
+  sketch e on xz(-1180) { rim = rect(3960, 1060, center: [0, 4640], corner: 80) - rect(3830, 930, center: [0, 4640], corner: 40) }
+  rim = extrude(e, 50)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

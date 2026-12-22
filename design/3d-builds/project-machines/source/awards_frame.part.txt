@@ -1,0 +1,12 @@
+partdown 2
+part "Medal press frame" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by "fabrication"
+  // One curved arm holds the ram over the table
+  sketch a on yz(-280) { arm = path([350, 340], line([1000, 340]), line([1000, 3000]), arc([300, 3750], through: [830, 3560]), line([-560, 3750]), line([-560, 3330]), line([100, 3330]), arc([480, 2900], through: [370, 3210])) }
+  arm = extrude(a, 560)
+  sketch b on xz { b = polygon([[0, 340], [820, 340], [820, 460], [520, 620], [420, 900], [0, 900]]) }
+  foot = revolve(b, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

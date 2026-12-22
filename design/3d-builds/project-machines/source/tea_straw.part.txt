@@ -1,0 +1,9 @@
+partdown 2
+part "Straw" {
+  material "1018 steel"
+  color "#b8432f"
+  made by "fabrication"
+  sketch a on xz(-40) { straw = stroke([[-120, 300], [-420, 2500], [-760, 2720]], width: 90) }
+  straw = extrude(a, 80)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

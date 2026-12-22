@@ -1,4 +1,4 @@
-import type { Experience, PortfolioContent, SkillGroup } from "@/content/types";
+import type { Experience, PortfolioContent, Project, SkillGroup } from "@/content/types";
 import type { Circle } from "../city";
 import type { AreaKey } from "./net";
 
@@ -43,6 +43,22 @@ export function boxAt({ length, stations }: Line, progress: number): { x: number
   return { x, tiers: stations.filter((s) => s.x <= x).length };
 }
 
+export type MachineKind = "awards" | "sorter" | "shelves" | "tea";
+/** What each project is about, as a machine: student awards, waste sorting, a stockroom, iced tea. */
+const KINDS: Readonly<Record<string, MachineKind>> = { sipresma: "awards", lps: "sorter", "indogrosir-scm": "shelves", "esteh-scm": "tea" };
+/** Radius of the round step each project machine stands on. */
+export const BOOTH = 2.5;
+export interface ProjectMachine { slug: string; title: string; kind: MachineKind; x: number; z: number; turn: number }
+
+/** Machines on a shallow bow that opens toward the road, in the order of the projects. */
+export function projectMachines(projects: readonly Project[]): ProjectMachine[] {
+  const bow = 9, step = 2 * Math.asin((BOOTH + 0.2) / bow);
+  return projects.map(({ slug, title }, i) => {
+    const a = (i - (projects.length - 1) / 2) * step;
+    return { slug, title, kind: KINDS[slug] ?? "shelves", x: bow * Math.sin(a), z: 3 - bow * Math.cos(a), turn: -a * 0.55 };
+  });
+}
+
 export type MachineContent = Pick<PortfolioContent, "skills" | "experience" | "projects" | "education">;
 
 /** Circles in a row, close enough together that nothing slips between them. */
@@ -54,5 +70,6 @@ const wall = (length: number, r: number): Circle[] => {
 /** What stops the bike at each machine, measured from the middle of its ground. */
 export const machineSolids = (content: MachineContent): Partial<Record<AreaKey, Circle[]>> => ({
   skills: [{ x: 0, z: 0, r: 4.4 }],
+  projects: projectMachines(content.projects).map(({ x, z }) => ({ x, z, r: BOOTH + 0.1 })),
   experience: wall(assemblyLine(content.experience).length, 2.3),
 });

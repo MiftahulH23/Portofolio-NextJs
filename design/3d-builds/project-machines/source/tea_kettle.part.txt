@@ -1,0 +1,14 @@
+partdown 2
+part "Brass kettle" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  // Its origin is the hinge it tips around
+  sketch a on xz { body = path([0, -480], line([420, -480]), arc([620, -60], through: [600, -300]), arc([330, 330], through: [540, 180]), line([330, 390]), line([120, 450]), line([70, 520]), arc([0, 620], through: [70, 590])) }
+  body = revolve(a, axis: y)
+  sketch b on xz(-70) { spout = polygon([[-480, -260], [-400, 60], [-860, 330], [-1010, 330], [-1000, 250], [-880, 220]]) }
+  spout = extrude(b, 140)
+  sketch c on xz(-45) { handle = stroke([-300, 300], arc([300, 300], through: [0, 940]), width: 80) }
+  handle = extrude(c, 90)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

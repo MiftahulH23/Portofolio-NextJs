@@ -1,0 +1,9 @@
+partdown 2
+part "Goods in blue" {
+  material "1018 steel"
+  color "#2f6fa3"
+  made by "fabrication"
+  sketch a on xz(-180) { a = rect(620, 480, center: [0, 2245]) + rect(380, 300, center: [-1160, 2715]) + rect(340, 620, center: [1420, 3415]) }
+  boxes = extrude(a, 520, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

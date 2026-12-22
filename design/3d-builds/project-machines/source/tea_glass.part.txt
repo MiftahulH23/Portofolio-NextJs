@@ -1,0 +1,9 @@
+partdown 2
+part "Glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#bfe0e2"
+  made by "fabrication"
+  sketch a on xz { glass = polygon([[0, 0], [600, 0], [820, 2100], [760, 2100], [550, 100], [0, 100]]) }
+  glass = revolve(a, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

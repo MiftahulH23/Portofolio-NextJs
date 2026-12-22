@@ -1,0 +1,9 @@
+partdown 2
+part "Third bin" {
+  material "1018 steel"
+  color "#2f6fa3"
+  made by "fabrication"
+  sketch c on xz(1000) { bin = polygon([[1520, 1250], [680, 1250], [760, 340], [1440, 340]]) }
+  bin = extrude(c, 760)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

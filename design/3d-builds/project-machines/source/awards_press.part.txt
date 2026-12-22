@@ -1,0 +1,9 @@
+partdown 2
+part "Ram" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch a on xz { a = polygon([[0, 0], [430, 0], [470, 60], [470, 200], [170, 330], [130, 420], [130, 1900], [230, 1900], [230, 2060], [0, 2060]]) }
+  ram = revolve(a, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

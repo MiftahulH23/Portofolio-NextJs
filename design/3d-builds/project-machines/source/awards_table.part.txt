@@ -1,0 +1,12 @@
+partdown 2
+part "Table with medals" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch a on xz { a = polygon([[0, 0], [1120, 0], [1180, 50], [1180, 130], [450, 130], [450, 230], [0, 230]]) }
+  table = revolve(a, axis: y)
+  sketch b on xz(980) { b = circle(r: 230, center: [0, 520]) + rect(70, 260, center: [0, 200]) }
+  medal = extrude(b, 70)
+  medals = spin(medal, count: 8, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

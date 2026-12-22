@@ -6,7 +6,7 @@ import { getBounds } from "@gltf-transform/functions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { expect, test } from "vitest";
 
-const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "brass", "patina", "glass", "lamp", "steel", "wood", "rubber"];
+const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "paint_blue", "clear", "tea", "brass", "patina", "glass", "lamp", "steel", "wood", "rubber"];
 type V3 = [number, number, number];
 interface Contract { name: string; nodes: Record<string, V3>; min: V3; max: V3 }
 
@@ -36,6 +36,12 @@ const MODELS: Contract[] = [
     min: [5.3, 8, 4.4],
     max: [5.7, 8.5, 4.8],
   },
+  {
+    name: "project-machines",
+    nodes: { booth: [0, 0, 0], awards: [0, 0, 0], awards_press: [0, 0, 0], awards_table: [0, 0, 0], sorter: [0, 0, 0], sorter_drum: [0, 0, 0], shelves: [0, 0, 0], shelves_mast: [0, 0, 0], shelves_lift: [0, 0, 0], tea: [0, 0, 0], tea_kettle: [0, 0, 0], tea_glass: [0, 0, 0], tea_liquid: [0, 0, 0] },
+    min: [4.6, 7.5, 4.6],
+    max: [5, 8.6, 5],
+  },
 ];
 
 test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }) => {
@@ -58,7 +64,7 @@ test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }
     expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
   }
   // A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
-  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35 }[name] ?? 0.02);
+  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1 }[name] ?? 0.02);
   for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
 });
 

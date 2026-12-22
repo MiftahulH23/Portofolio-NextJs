@@ -1,0 +1,9 @@
+partdown 2
+part "Tea" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#b4581c"
+  made by "fabrication"
+  sketch a on xz { tea = polygon([[0, 105], [545, 105], [725, 1780], [0, 1780]]) }
+  tea = revolve(a, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

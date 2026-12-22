@@ -20,6 +20,7 @@ import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
 import { AssemblyLine } from "./machines/AssemblyLine";
 import { LanternTower } from "./machines/LanternTower";
+import { ProjectMachines } from "./machines/ProjectMachines";
 import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
 import { Water } from "./Water";
@@ -95,6 +96,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <MainGate ride={ride} />
         <LanternTower ride={ride} />
         <AssemblyLine ride={ride} />
+        <ProjectMachines ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
         {stats !== null && <Stats tier={tier} onReport={setStats} />}

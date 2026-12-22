@@ -1,0 +1,9 @@
+partdown 2
+part "Curved roof" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#5f9f8c"
+  made by "fabrication"
+  sketch a on yz(-2350) { roof = path([500, 5300], line([2000, 5300]), line([2000, 5380]), arc([1420, 5760], through: [1650, 5520]), line([1280, 6300]), line([1220, 6300]), line([1080, 5760]), arc([500, 5380], through: [850, 5520])) }
+  roof = extrude(a, 4700)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
