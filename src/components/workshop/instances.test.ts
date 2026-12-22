@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { BoxGeometry, Color, Group, Matrix4, Mesh, MeshStandardMaterial, type Object3D } from "three";
+import { BoxGeometry, Color, Group, Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from "three";
 import { expect, test } from "vitest";
 import { bake, fuse } from "./instances";
 
@@ -25,7 +25,11 @@ test("baking a node keeps every part's place and colour, in one mesh for paint a
   const colors = meshes[0].geometry.getAttribute("color");
   expect(new Color().fromBufferAttribute(colors, 0).getHex()).toBe(0xff0000);
   expect(new Color().fromBufferAttribute(colors, colors.count - 1).getHex()).toBe(0x00ff00);
+  // Drawn once before it is put in place, as on a slow connection: it must not be judged by its old spot later.
+  meshes[1].computeBoundingSphere();
   put(2, new Matrix4().makeTranslation(7, 0, 0));
+  if (!meshes[1].boundingSphere) meshes[1].computeBoundingSphere();
+  expect(meshes[1].boundingSphere!.containsPoint(new Vector3(7, 0, 0))).toBe(true);
   const at = new Matrix4();
   meshes[1].getMatrixAt(2, at);
   expect(at.elements[12]).toBe(7);

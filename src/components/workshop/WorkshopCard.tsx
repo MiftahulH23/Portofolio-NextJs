@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useId, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { ChevronUp, X } from "lucide-react";
 import { motion } from "motion/react";
 import { GateContent, gateTitle } from "@/components/hud/gate-content";
@@ -12,6 +12,7 @@ import { hex } from "@/world/palette";
 import { workshopStore } from "@/world/workshop/areas";
 import { AREAS, type AreaKey } from "@/world/workshop/net";
 import { AREA_COLORS } from "./shapes";
+import { cardLift, liftFor } from "./card-lift";
 import { useWorkshop } from "./useWorkshop";
 
 /** The shared card content is written for dark panels; on paper its inks turn around. */
@@ -39,9 +40,24 @@ function Card({ area, index, place }: { area: AreaKey; index: number; place: str
   const lang = useLanguage(), hud = lang.ui.world.hud, reduce = usePrefersReducedMotion();
   const titleId = useId(), bodyId = useId();
   const [open, setOpen] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Offsets rather than the drawn box, which is still sliding in.
+    const measure = () => {
+      const { offsetLeft: left, offsetWidth, offsetTop: top } = card.current!;
+      cardLift.now = window.matchMedia("(pointer: coarse)").matches ? liftFor({ left, right: left + offsetWidth, top }, window.innerWidth, window.innerHeight) : 0;
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      cardLift.now = 0;
+    };
+  }, [open]);
   const color = hex(AREA_COLORS[index]);
   return (
     <motion.aside
+      ref={card}
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
@@ -51,7 +67,7 @@ function Card({ area, index, place }: { area: AreaKey; index: number; place: str
       transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
       className={cn(
         "fixed right-[18px] top-[18px] z-30 flex max-h-[calc(100dvh-120px)] w-[min(400px,calc(100%-32px))] flex-col rounded-xl border-l-8 border-[var(--gate)] bg-[#fff5e0] text-[#2b2320] shadow-[0_10px_30px_rgba(43,35,32,.3)]",
-        "[@media(pointer:coarse)]:inset-x-3 [@media(pointer:coarse)]:bottom-[calc(92px+env(safe-area-inset-bottom))] [@media(pointer:coarse)]:top-auto [@media(pointer:coarse)]:max-h-[44dvh] [@media(pointer:coarse)]:w-auto",
+        "[@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:bottom-[calc(92px+env(safe-area-inset-bottom))] [@media(pointer:coarse)]:top-auto [@media(pointer:coarse)]:max-h-[44dvh] [@media(pointer:coarse)]:w-[min(400px,calc(100%-24px))] [@media(pointer:coarse)_and_(orientation:landscape)]:w-[min(400px,calc(50%-64px))]",
       )}
     >
       <header className="flex shrink-0 items-start gap-1 py-3 pl-5 pr-2 [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:py-1.5 [@media(pointer:coarse)]:pl-3.5">

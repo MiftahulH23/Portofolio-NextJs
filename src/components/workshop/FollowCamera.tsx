@@ -6,6 +6,7 @@ import { type PerspectiveCamera, Vector3 } from "three";
 import { forward } from "@/world/bike";
 import { rideHeight, WATER_LEVEL } from "@/world/workshop/island";
 import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle } from "@/world/workshop/orbit";
+import { cardLift } from "./card-lift";
 import type { RideRef } from "./ride-ref";
 
 const CLEARANCE = 1.2;
@@ -62,7 +63,7 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
   const orbit = useRef(createOrbit());
   useEffect(() => listenForDrag(canvas, orbit.current), [canvas]);
   const want = useRef(new Vector3()), look = useRef(new Vector3()), lookNow = useRef(new Vector3());
-  const first = useRef(true);
+  const first = useRef(true), lift = useRef(0);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const { bike: b, y, pitch } = ride.state;
@@ -82,6 +83,9 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     lookNow.current.lerp(look.current, 1 - Math.exp(-dt * 8));
     camera.position.setY(Math.max(camera.position.y, Math.max(WATER_LEVEL, rideHeight(ride.net, camera.position.x, camera.position.z)) + CLEARANCE));
     camera.lookAt(lookNow.current);
+    lift.current += (cardLift.now - lift.current) * Math.min(1, dt * 6);
+    if (lift.current > 0.001) camera.setViewOffset(size.width, size.height, 0, lift.current * size.height, size.width, size.height);
+    else if (camera.view?.enabled) camera.clearViewOffset();
     easeFov(camera, (size.width < size.height ? 74 : 62) + v * 0.38, dt);
   });
   return null;

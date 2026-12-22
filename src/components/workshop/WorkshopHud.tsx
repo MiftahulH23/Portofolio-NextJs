@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { fmt } from "@/lib/format";
 import { kmh } from "@/world/bike";
 import { hex } from "@/world/palette";
@@ -43,6 +44,8 @@ const plate = "rounded-xl bg-[#fff5e0]/95 text-[#2b2320] shadow-[0_4px_14px_rgba
 export function WorkshopHud({ ride }: { ride: RideRef }) {
   const { ui } = useLanguage();
   const visited = useWorkshop((s) => s.visited.length);
+  // With reduced motion the machines stay still, so there is no show to promise.
+  const still = usePrefersReducedMotion();
   const { speed, near, bell } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
   return (
     <>
@@ -51,7 +54,7 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
           <span aria-hidden="true" style={{ background: hex(AREA_COLORS[near.index]) }} className="grid size-7 place-items-center rounded-full text-sm text-[#fff5e0]">{near.index + 1}</span>
           <span>{fmt(w.near, { name, m: near.distance })}</span>
         </p>
-        {bell && (
+        {bell && !still && (
           <p className={`${plate} max-w-[min(100%,60vw)] px-3.5 py-1.5 text-sm font-semibold`}>
             <span className="[@media(pointer:coarse)]:hidden">{w.bellKey}</span>
             <span className="hidden [@media(pointer:coarse)]:inline">{w.bellTouch}</span>

@@ -5,9 +5,13 @@ import { AREAS } from "@/world/workshop/net";
 import { createRideRef, ring, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
+const env = vi.hoisted(() => ({ reduce: false }));
+vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => env.reduce }));
+
 let frames: FrameRequestCallback[] = [], now = 0;
 beforeEach(() => {
   frames = [];
+  env.reduce = false;
   localStorage.clear();
   vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f));
   vi.stubGlobal("cancelAnimationFrame", () => {});
@@ -62,4 +66,12 @@ test("near a machine the bell is suggested, until it has been rung there", () =>
   expect(hint()).toBeNull();
   teleport(ride, 0, 60, 0);
   expect(ring(ride)).toBe(false);
+});
+
+test("with reduced motion no show is promised, as the machines stay still", () => {
+  env.reduce = true;
+  const ride = show();
+  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  tick();
+  expect(screen.queryByText(/^Press Space/)).toBeNull();
 });

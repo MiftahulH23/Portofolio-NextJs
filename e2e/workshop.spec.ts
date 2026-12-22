@@ -163,6 +163,28 @@ test.describe("phone", () => {
   });
 });
 
+test.describe("phone held sideways", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+
+  test("the card stays beside the bike and clear of the map and the buttons", async ({ page }) => {
+    await start(page);
+    await rideInto(page, "projects");
+    const card = page.getByRole("dialog");
+    await page.waitForTimeout(500);
+    const clear = async () => {
+      const c = (await card.boundingBox())!, ride = (await page.getByRole("button", { name: "Ride" }).boundingBox())!;
+      // The bike rides in the middle of the screen; the map ends 110 pixels from the top.
+      expect(c.x).toBeGreaterThan(844 / 2 + 40);
+      expect(c.y).toBeGreaterThan(110);
+      expect(c.y + c.height).toBeLessThanOrEqual(ride.y);
+    };
+    await clear();
+    await card.getByRole("button", { expanded: false }).click();
+    await expect(card.getByText("Student Achievement Information System")).toBeVisible();
+    await clear();
+  });
+});
+
 test("the preview is not indexed", async ({ request }) => {
   expect(await (await request.get("/bengkel")).text()).toMatch(/<meta name="robots" content="noindex, nofollow"/);
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("bengkel");

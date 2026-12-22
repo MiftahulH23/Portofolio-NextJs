@@ -58,6 +58,8 @@ export function bake(model: Group, name: string, count = 1) {
       for (const mesh of meshes) {
         mesh.setMatrixAt(i, at);
         mesh.instanceMatrix.needsUpdate = true;
+        // Measured again when next drawn, or it would be left out of view by where it used to be.
+        mesh.boundingSphere = null;
       }
     },
   };

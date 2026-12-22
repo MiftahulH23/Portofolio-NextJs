@@ -1,4 +1,4 @@
-import { CapsuleGeometry, Group, LatheGeometry, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "three";
+import { CapsuleGeometry, Group, InstancedMesh, LatheGeometry, Mesh, MeshStandardMaterial, type Object3D, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "three";
 import { Batch } from "./Batch";
 import { PALETTE } from "./materials";
 
@@ -73,32 +73,37 @@ function shoe() {
 }
 
 const direction = new Vector3();
-function aim(part: Mesh, from: Vector3, to: Vector3) {
+function aim(part: Object3D, from: Vector3, to: Vector3) {
   part.position.copy(from);
   part.quaternion.setFromUnitVectors(UP, direction.subVectors(to, from).normalize());
 }
 
 export function createRider() {
   const group = new Group(), material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
-  const part = (b: Batch | ReturnType<typeof torso>) => {
-    const m = new Mesh(b instanceof Batch ? b.build() : b, material);
-    m.castShadow = m.receiveShadow = true;
-    group.add(m);
-    return m;
+  const upper = new Mesh(torso(), material);
+  upper.castShadow = upper.receiveShadow = true;
+  group.add(upper);
+  // Left and right are drawn together; these stand-ins only hold where each one is.
+  const pairs = {
+    thigh: new Batch().add(limb(0.098, 0.07, LEG), OVERALLS).build(),
+    shin: new Batch().add(limb(0.07, 0.048, LEG - 0.09), OVERALLS).build(),
+    shoe: shoe(),
+    sleeve: new Batch().add(limb(0.066, 0.05, ARM), SHIRT).build(),
+    forearm: new Batch().add(limb(0.045, 0.034, ARM), SKIN).build(),
+    glove: new Batch().add(new SphereGeometry(0.052, 9, 7), LEATHER, { scale: [1.15, 0.9, 1] }).build(),
   };
-  const upper = part(torso());
-  const sides = ([-1, 1] as const).map((side) => ({
-    side,
-    thigh: part(new Batch().add(limb(0.098, 0.07, LEG), OVERALLS)),
-    shin: part(new Batch().add(limb(0.07, 0.048, LEG - 0.09), OVERALLS)),
-    shoe: part(shoe()),
-    sleeve: part(new Batch().add(limb(0.066, 0.05, ARM), SHIRT)),
-    forearm: part(new Batch().add(limb(0.045, 0.034, ARM), SKIN)),
-    glove: part(new Batch().add(new SphereGeometry(0.052, 9, 7), LEATHER, { scale: [1.15, 0.9, 1] })),
-  }));
-
-  // Hidden in the shadow of the arms and the handlebar.
-  for (const s of sides) s.glove.castShadow = false;
+  type Part = keyof typeof pairs;
+  const drawn = (Object.keys(pairs) as Part[]).map((name) => {
+    const mesh = new InstancedMesh(pairs[name], material, 2);
+    // Gloves are hidden in the shadow of the arms and the handlebar.
+    mesh.castShadow = name !== "glove";
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return { name, mesh };
+  });
+  const joints = () => ({ thigh: new Group(), shin: new Group(), shoe: new Group(), sleeve: new Group(), forearm: new Group(), glove: new Group() });
+  const sides = ([-1, 1] as const).map((side) => ({ side, ...joints() }));
 
   function pose(crank: number, v: number, gas: boolean, steer = 0) {
     const lean = Math.min(0.2, Math.max(0, v) * 0.007), lift = gas ? Math.abs(Math.sin(crank)) * 0.012 : 0;
@@ -118,6 +123,13 @@ export function createRider() {
       aim(s.forearm, elbow, grip);
       s.glove.position.copy(grip);
     }
+    for (const { name, mesh } of drawn) {
+      sides.forEach((s, i) => {
+        s[name].updateMatrix();
+        mesh.setMatrixAt(i, s[name].matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   }
   pose(0, 0, false);
   return {
@@ -125,6 +137,7 @@ export function createRider() {
     pose,
     dispose() {
       group.children.forEach((m) => (m as Mesh).geometry.dispose());
+      drawn.forEach(({ mesh }) => mesh.dispose());
       material.dispose();
     },
   };
