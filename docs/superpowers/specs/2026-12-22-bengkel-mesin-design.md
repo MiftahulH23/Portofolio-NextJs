@@ -1,0 +1,209 @@
+# Portfolio Interaktif — "Bengkel Mesin"
+
+- **Tanggal:** 2026-12-22
+- **Status:** Draf, menunggu persetujuan
+- **Menggantikan:** tampilan dan peta "Kota Neon" (`2026-10-15-kota-neon-design.md`). Kota Neon tetap tayang sampai pengganti ini siap.
+
+Tanda **[usulan]** berarti keputusan perancang yang belum dibahas satu per satu dengan Miftahul dan boleh dikoreksi.
+
+## 1. Tujuan
+
+Halaman `/` menjadi pulau bengkel yang cerah, seperti mainan mekanik. Pengunjung bersepeda di jalan berkelok yang naik-turun, melewati enam area, dan mesin di tiap area hidup saat didekati.
+
+**Yang diminta Miftahul**
+- 3D yang lebih bagus dan lebih detail daripada sekarang.
+- Memakai Claude 3D Builds untuk benda mekanis.
+- Konsep baru, bukan kota neon: Bengkel Mesin.
+- Peta yang variatif, bukan kotak-kotak: berkelok dengan tanjakan dan turunan.
+- Ada mini game: Hidupkan Mesin Utama dan Balap Uji Coba.
+
+**Alasan yang diasumsikan:** recruiter dan klien langsung terkesan, lalu mengingat portofolionya. Tema mesin juga menggambarkan pekerjaan membangun sistem.
+
+**Kriteria sukses**
+- Tidak ada benda utama yang terlihat seperti kotak polos dari jarak kamera normal.
+- Keenam area bisa dibedakan dari siluetnya, tanpa membaca papan nama.
+- Laptop kelas menengah ≥ 55 fps, HP kelas menengah ≥ 30 fps (sama dengan target lama).
+- LCP `/` ≤ 2,5 detik di Lighthouse mobile. Kode dan model 3D tidak dimuat sebelum diperlukan.
+- `lint`, `test`, `build`, dan `test:e2e` lulus.
+
+**Bukan tujuan:** multiplayer, papan skor online, fisika rigid-body penuh, siklus siang-malam, editor peta, mini game Kurir Surat (boleh menyusul), perubahan isi portofolio.
+
+**Yang harus dihindari**
+- Recruiter harus bermain dulu untuk melihat informasi.
+- Suasana steampunk gelap dan serba cokelat.
+- Pengunjung tersesat atau terjebak.
+- Dunia yang indah tetapi berat di HP.
+
+## 2. Pendekatan yang dipertimbangkan
+
+**Konsep**
+
+| Pilihan | Pertimbangan |
+|---|---|
+| **Bengkel Mesin (dipilih)** | Paling cocok dengan 3D Builds dan tema membangun sistem |
+| Riau Mini | Personal, tetapi ketepatan detail budaya Melayu dianggap merepotkan |
+| Kepulauan Melayang | Dramatis, tetapi temanya umum |
+
+**Bentuk peta**
+
+| Pilihan | Pertimbangan |
+|---|---|
+| A. Berkelok, datar | Paling cepat, pemandangan kurang dramatis |
+| **B. Berkelok, naik-turun (dipilih)** | Ada titik pandang; gerak sepeda dan kamera harus mengenal ketinggian |
+| C. Medan terbuka tanpa jalan | Bebas, tetapi mudah tersesat dan kereta kehilangan jalur |
+
+**Pembuatan model**
+
+| Pilihan | Pertimbangan |
+|---|---|
+| Semua lewat kode | Ringan, tetapi benda mekanis sulit terlihat meyakinkan |
+| Semua lewat 3D Builds | Boros kuota, berat, dan tidak cocok untuk medan serta efek cahaya |
+| **Gabungan (dipilih)** | Benda mekanis dari 3D Builds; medan, bangunan, cahaya, dan pengendara lewat kode |
+
+## 3. Dunia
+
+### 3.1 Gaya visual [usulan]
+- Siang yang hangat, bayangan lembut, langit krem ke biru muda.
+- Bahan: logam bercat, kayu terang, kuningan, sedikit karet. Baut, engsel, dan sambungan terlihat.
+- Palet: krem, merah bata, hijau zamrud, kuning mustard, biru blueprint. Tiap gerbang memiliki satu warna penanda yang cukup kontras untuk teks HUD.
+- Bloom dilepas, atau hanya dipakai tipis pada lampu.
+
+### 3.2 Peta
+Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas. Tidak ada jalan buntu dan tidak ada jalan bertumpuk, sehingga setiap titik (x, z) hanya punya satu ketinggian.
+
+```
+            [3 Jalur Perakitan]
+           ╭──────~~~──────╮
+ [2 Menara │               ╰──╮
+  Gigi] ───╯   ( danau +      │ [4 Lapangan
+     │       mesin utama )    │  Uji Mesin]
+     ╰──╮    ╭───jembatan─────╯
+        ├────╯        ╰───╮
+ [1 Gerbang]              ├── [6 Menara Pos]
+   MULAI ╰──[5 Ruang Gambar]──╯
+```
+
+- Luas kira-kira sama dengan sekarang (sekitar 300×300 unit), jadi satu putaran memakan sekitar 1–2 menit. [usulan]
+- Beda tinggi 0–14 unit, kemiringan jalan maksimum 10%. Titik tertinggi ada di Jalur Perakitan dan menjadi titik pandang ke seluruh pulau. [usulan]
+- Pengendara boleh keluar jalan ke rumput, tetapi lebih lambat. Tepi danau dan tepi pulau menahan sepeda, jadi tidak bisa jatuh. [usulan]
+
+### 3.3 Enam area
+
+| # | Area | Isi kartu (tetap) | Mesin yang hidup saat didekati |
+|---|---|---|---|
+| 1 | Gerbang Utama | Profil | Gerbang terbuka oleh roda gigi |
+| 2 | Menara Gigi | Keahlian | Gigi bertuliskan teknologi, saling memutar |
+| 3 | Jalur Perakitan | Pengalaman | Konveyor, satu stasiun per pekerjaan |
+| 4 | Lapangan Uji Mesin | Proyek | Empat mesin, satu per proyek |
+| 5 | Ruang Gambar | Pendidikan | Meja gambar raksasa menggambar blueprint |
+| 6 | Menara Pos | Kontak | Surat meluncur lewat tabung |
+
+- Jumlah gigi, stasiun, dan mesin mengikuti `src/content`. Tidak ada fakta yang dikarang.
+- Gerbang tetap membuka kartu setiap kali dilewati, dalam urutan apa pun.
+- Papan informasi tetap delapan buah, dua sisi, dengan isi yang sama. Tampilannya menjadi papan bengkel bercat dan blueprint.
+
+### 3.4 Penghuni
+- **Kereta barang kecil** menggantikan mobil dan berjalan di lajur kiri. Perilaku berhenti, mengklakson, dan lepas dari kemacetan dipertahankan.
+- **Robot putar** menggantikan pejalan kaki, berjalan di jalur dekat area, dan berhenti bila sepeda mendekat.
+- Pesan "Utamakan pejalan kaki" dan sejenisnya disesuaikan dengan penghuni baru.
+
+### 3.5 Gerak
+- Kontrol dan rasa berkendara di jalan datar tidak berubah.
+- Sepeda mengikuti tinggi dan kemiringan jalan. Tanjakan mengurangi laju tertinggi hingga 20%, turunan menambah hingga 15%. Sepeda tidak pernah berhenti di tanjakan selama gas ditekan. [usulan]
+- Kamera mengikuti ketinggian dengan halus dan tidak menembus tanah.
+
+## 4. Mini game
+
+Keduanya opsional. Informasi portofolio tidak pernah terkunci. Tidak ada tombol gerak baru dan tidak ada game over.
+
+### 4.1 Hidupkan Mesin Utama
+- Enam roda gigi, satu di sekitar tiap area: terlihat dari jalan, tetapi perlu sedikit menyimpang. Gigi diambil dengan melewatinya.
+- HUD menampilkan `n/6`. Gigi yang belum diambil tampil samar di minimap setelah area itu dikunjungi. [usulan]
+- Tiap gigi yang diambil terpasang di mesin raksasa di tengah danau. Setelah enam, mesin hidup, kincir berputar, dan pulau merayakannya sekitar lima detik. Tidak ada dialog yang menghalangi.
+- Dialog "Penjelajahan selesai" tetap muncul setelah enam gerbang dikunjungi, dan kini juga menampilkan jumlah gigi. "Ulangi dari awal" mengosongkan gigi.
+- Perolehan gigi bertahan selama tab terbuka, sama seperti gerbang yang dikunjungi sekarang.
+
+### 4.2 Balap Uji Coba
+- Lintasan sekitar 10 ring di Lapangan Uji Mesin, lama sekitar 30–45 detik. Lintasan tidak melewati gerbang dan tidak dilalui kereta. [usulan]
+- Waktu mulai saat ring pertama dilewati. Ring harus berurutan, dan ring berikutnya disorot.
+- Selama balapan, panah penunjuk mengarah ke ring berikutnya. HUD menampilkan waktu, ring, dan tombol "Berhenti".
+- Balapan juga berhenti bila pengendara menjauh lebih dari 60 unit dari lintasan. Esc menutup kartu lebih dulu; bila tidak ada kartu, Esc menghentikan balapan. [usulan]
+- Di akhir tampil waktu dan rekor pribadi. Rekor disimpan di `localStorage`; bila tidak tersedia, cukup di memori. "Ulangi dari awal" tidak menghapus rekor.
+
+## 5. Model dari 3D Builds
+
+| Sumber | Benda |
+|---|---|
+| 3D Builds | Sepeda, kereta barang, lampu jalan, gerbang, kincir air, mesin utama, roda gigi, mesin tiap area, robot |
+| Kode | Medan, jalan, air, jembatan, bangunan latar, tanaman, papan informasi, pengendara, cahaya, partikel |
+
+Robot masuk 3D Builds karena bagiannya kaku; geraknya tetap lewat kode. [usulan]
+
+**Alur:** desain di 3D Builds → ekspor → konversi ke GLB → penyederhanaan dan kompresi → `public/models/`.
+- 3D Builds mengekspor STL, 3MF, dan STEP. GLB tidak disebut di dokumentasinya, jadi konversi memakai skrip di repo yang bisa dijalankan ulang.
+- Bagian yang bergerak (roda, engkol, gigi) harus tetap terpisah, bernama, dan punya titik putar yang benar.
+- Warna dan bahan diberikan di website, bukan mengandalkan hasil ekspor.
+- File sumber desain disimpan di repo supaya model bisa diubah lagi. Artifact 3D Builds dibuat privat.
+- Pemakaian 3D Builds memotong kuota paket Miftahul, jadi model dibuat bertahap, bukan sekaligus.
+
+**Bila alur ini gagal di tahap 1** (terlalu berat, rusak, atau hasilnya kurang bagus), bentuk benda dibuat lewat kode dengan gaya yang sama. Rancangan lainnya tidak berubah.
+
+## 6. Batasan teknis
+
+- Tetap memakai Next.js, React Three Fiber, drei, dan three yang sudah ada.
+- Logika dunia tetap TypeScript murni di `src/world/`, tanpa React dan three, dan dites di Node.
+- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 300 ribu segitiga dan ≤ 150 draw call di tier tinggi; ≤ 120 ribu segitiga di tier rendah.
+- Bayangan dinamis hanya di tier tinggi. Tier rendah memakai bayangan sederhana di bawah benda.
+- Penurunan tier otomatis, layar gagal WebGL, dan layar context hilang dipertahankan. Model yang gagal dimuat tidak boleh menghentikan dunia: pakai bentuk pengganti sederhana.
+
+**Bagian kode yang terdampak**
+
+| Bagian | Perubahan |
+|---|---|
+| `city.ts`, `graph.ts` | Diganti jaringan jalan berbentuk kurva dengan ketinggian |
+| `traffic.ts`, `pedestrians.ts` | Mengikuti kurva, bukan sisi blok |
+| `bike.ts`, `collision.ts`, `CameraRig.tsx` | Ditambah ketinggian, kemiringan, dan batas danau/pulau |
+| `gates.ts`, `billboards.ts` | Posisi, arah, ketinggian, dan warna baru |
+| `minimap.ts`, `Minimap.tsx` | Menggambar kurva, danau, roda gigi, dan ring |
+| `store.ts`, `runtime.ts`, HUD | Ditambah status roda gigi dan balapan |
+| `components/world/*` | Tampilan dibuat ulang |
+| `ui.ts` | Teks EN dan ID untuk area, mini game, dan layar pembuka |
+| `/ringkas` | Tata letak gelap tetap; warna aksen mengikuti warna gerbang baru |
+
+Gambar pembuka `public/world/intro-bg.jpg` dan skrip screenshot dibuat ulang untuk dunia baru.
+
+## 7. Aksesibilitas
+- Semua informasi tetap tersedia di `/ringkas`, dan tautannya ada di layar pembuka serta HUD.
+- Reduced-motion: mesin dan perayaan tidak bergerak berlebihan, tanpa getaran kamera. Kedua mini game tetap bisa diselesaikan.
+- Pengambilan gigi, ring, dan hasil balapan diumumkan ke pembaca layar tanpa berulang-ulang. Status tidak hanya dibedakan lewat warna.
+- Kontras teks HUD ≥ 4,5:1, termasuk di atas latar yang kini terang.
+
+## 8. Pengujian
+- **Unit:**
+  - Jaringan jalan tersambung tanpa jalan buntu, dan kemiringannya ≤ 10%.
+  - Ketinggian kontinu di sepanjang jalan dan sambungan.
+  - Sepeda sanggup menanjak di semua jalan dan tidak bisa masuk danau atau keluar pulau.
+  - Kereta tidak macet permanen.
+  - Tiap gigi hanya dihitung sekali; mesin hidup tepat pada gigi keenam.
+  - Balapan: urutan ring, berhenti, keluar lintasan, dan rekor hanya berubah bila lebih cepat.
+- **Komponen:** HUD mini game, dialog selesai, serta kelengkapan teks EN/ID.
+- **E2E:** layar pembuka dirender server, dunia berjalan, gerbang membuka kartu berulang kali, satu gigi bisa diambil, balapan bisa dimulai dan dihentikan, dan kontrol sentuh tampil tanpa scroll horizontal.
+- **Visual:** screenshot tiap area di desktop dan HP, serta pengukuran fps di kedua tier.
+
+## 9. Tahapan
+
+1. **Contoh kecil:** sepeda dari 3D Builds, area Gerbang Utama, dan sepotong jalan menanjak. Miftahul menilai gaya dan kelancarannya **sebelum tahap berikutnya dimulai**.
+2. Peta berkelok, ketinggian, kamera, dan minimap.
+3. Enam area, mesinnya, dan papan informasi.
+4. Kereta barang dan robot.
+5. Mini game.
+6. Layar pembuka, warna versi ringkas, aksesibilitas, dan pengujian akhir.
+
+Pekerjaan dilakukan di branch terpisah. `main` langsung tayang ke produksi, jadi tidak ada push atau merge tanpa izin Miftahul.
+
+## 10. Diserahkan kepada pembangun
+- Koordinat pasti jalan, area, gigi, ring, dan papan.
+- Cara menghitung ketinggian medan dan format data kurva.
+- Alat konversi serta kompresi model.
+- Detail bentuk tiap mesin, selama cocok dengan gaya di 3.1.
+- Nada audio baru (sintetis, tanpa file, mengikuti tombol mute yang ada).
