@@ -1,7 +1,9 @@
 import type { Object3D } from "three";
+import { en } from "@/content/en";
 import { BIKE, type BikeInput } from "@/world/bike";
 import { asleep, createAreaTracker, type Life, stepLife, workshopStore } from "@/world/workshop/areas";
 import { rideHeight } from "@/world/workshop/island";
+import { machineSolids } from "@/world/workshop/machines";
 import { createLayout, type Layout } from "@/world/workshop/layout";
 import type { RoadNet } from "@/world/workshop/net";
 import { createRide, type RideState, stepRide } from "@/world/workshop/ride";
@@ -11,7 +13,7 @@ export interface RideRef { net: RoadNet; layout: Layout; state: RideState; life:
 
 export function createRideRef(): RideRef {
   const { net, state } = createRide();
-  return { net, state, layout: createLayout(net), life: asleep(), tracker: createAreaTracker() };
+  return { net, state, layout: createLayout(net, machineSolids(en)), life: asleep(), tracker: createAreaTracker() };
 }
 
 export function advance(ride: RideRef, input: BikeInput, dt: number) {

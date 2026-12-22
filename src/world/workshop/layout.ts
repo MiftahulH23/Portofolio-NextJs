@@ -1,7 +1,7 @@
 import type { Circle } from "../city";
 import { between, mulberry32, pick, type Rand } from "../random";
-import { onBridge, shoreDistance } from "./island";
-import { AREAS, type RoadId, type RoadNet } from "./net";
+import { type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
+import { type AreaKey, AREAS, beside, type RoadId, type RoadNet } from "./net";
 import { pointAt } from "./road";
 import { GATE_POSTS, MAIN_GATE, type Obstacles } from "./ride";
 
@@ -15,10 +15,10 @@ export interface Fence { road: RoadId; from: number; to: number; side: 1 | -1 }
 export interface Layout {
   things: Thing[];
   fences: Fence[];
-  /** Kept free for the machines of areas 2 to 6; a building site until then. */
-  reserved: Circle[];
+  /** Kept free for the machines of areas 2 to 6. */
+  reserved: readonly MachineGround[];
   /** What stops the bike, grouped by the thing it belongs to. */
-  solids: { owner: "site" | "fence" | ThingKind; circles: Circle[] }[];
+  solids: { owner: "site" | "machine" | "fence" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
   /** The part of the obstacles that can hide the rider from the camera. */
   tall: Circle[];
@@ -44,24 +44,6 @@ function circlesOf(t: Thing): Circle[] {
   return (SOLID[t.kind] ?? []).map(([a, b, r]) => ({ x: t.x + (fz * a + fx * b) * t.scale, z: t.z + (-fx * a + fz * b) * t.scale, r: r * t.scale }));
 }
 
-/** Where riders look at it from: a spot beside a road, turned to face it. */
-function beside(net: RoadNet, id: RoadId, s: number, side: number) {
-  const { pos, tan } = pointAt(net[id], s);
-  return { x: pos.x + tan.z * side, z: pos.z - tan.x * side, turn: Math.atan2(-tan.z * Math.sign(side), tan.x * Math.sign(side)) };
-}
-
-/** A clear circle next to each area, on the lake side where it fits. */
-function machineGround(net: RoadNet): Circle[] {
-  return AREAS.slice(1).map((a) => {
-    const { s } = net.nearestOn("loop", a.x, a.z);
-    for (let r = 22; r >= 14; r--) for (const side of [-1, 1]) for (const shift of [0, 8, -8, 16, -16]) {
-      const { x, z } = beside(net, "loop", s + shift, side * (r + 8.5));
-      if (shoreDistance(x, z) > r + 4.6 && Math.abs(net.nearest(x, z).lateral) > r + 7.8) return { x, z, r };
-    }
-    throw new Error(`no room for a machine at ${a.key}`);
-  });
-}
-
 /** Short fences on the outside of the high road, with gaps to ride through. */
 function highFences(net: RoadNet): Fence[] {
   const out: Fence[] = [], RUN = 12, EVERY = 24;
@@ -74,9 +56,10 @@ const fenceCircles = (net: RoadNet, f: Fence): Circle[] =>
   Array.from({ length: Math.floor((f.to - f.from) / 0.75) + 1 }, (_, i) => ({ ...spot(beside(net, f.road, f.from + i * 0.75, f.side * FENCE_OFFSET)), r: 0.12 }));
 const spot = ({ x, z }: { x: number; z: number }) => ({ x, z });
 
-export function createLayout(net: RoadNet, seed = 7): Layout {
+/** `machines` are what stops the bike at each machine, from the middle of its ground; an area without one is a building site. */
+export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Circle[]>> = {}, seed = 7): Layout {
   const r = mulberry32(seed);
-  const reserved = machineGround(net), fences = highFences(net);
+  const reserved = machineGrounds(net), fences = highFences(net);
   const things: Thing[] = [];
   const solids: Layout["solids"] = [];
   const taken: Circle[] = [...GATE_POSTS], tall: Circle[] = [];
@@ -87,6 +70,15 @@ export function createLayout(net: RoadNet, seed = 7): Layout {
     solids.push({ owner: "fence", circles });
     taken.push(...circles);
   }
+
+  AREAS.slice(1).forEach(({ key }, i) => {
+    const own = machines[key], { x, z, turn } = reserved[i], fx = Math.sin(turn), fz = Math.cos(turn);
+    if (!own) return;
+    const circles = own.map((c) => ({ x: x + fz * c.x + fx * c.z, z: z - fx * c.x + fz * c.z, r: c.r }));
+    solids.push({ owner: "machine", circles });
+    taken.push(...circles);
+    tall.push(...circles);
+  });
 
   const fits = (t: Thing, circles: Circle[], onSite: boolean) => {
     const soft = circles.length === 0;
@@ -138,6 +130,15 @@ export function createLayout(net: RoadNet, seed = 7): Layout {
 
   reserved.forEach((g, i) => {
     const at = (a: number, d: number, turn = a) => ({ x: g.x + Math.cos(a) * d, z: g.z + Math.sin(a) * d, turn });
+    if (machines[AREAS[i + 1].key]) {
+      // The yard round a finished machine: its stores and somewhere to sit and watch.
+      for (let k = 0; k < 16; k++) {
+        const kind = (["bench", "crates", "lamp", "pipes", "cart", "bench", "logs", "crates"] as const)[k % 8], a = i + k * 0.79;
+        put(make(kind, at(a, g.r * between(r, 0.62, 0.9), kind === "bench" ? -Math.PI / 2 - a : r() * 6)), true);
+      }
+      for (let k = 0; k < 40; k++) put(make((["flowers", "bush", "tuft", "flowers"] as const)[k % 4], at(r() * 6.28, g.r * between(r, 0.5, 0.98), r() * 6), between(r, 0.7, 1.2)), true);
+      return;
+    }
     put(make("crane", at(i * 1.7, g.r * 0.3), 1), true);
     for (let k = 0; k < 14; k++) {
       const kind = (["scaffold", "crates", "pipes", "logs"] as const)[k % 4];

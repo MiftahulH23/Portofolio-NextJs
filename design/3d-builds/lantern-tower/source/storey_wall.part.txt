@@ -1,0 +1,20 @@
+partdown 2
+part "Storey wall" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by saw then "masonry"
+  sketch wall_plan on xy { wall = ngon(8, across: 3400, turn: 22.5 deg) }
+  wall = extrude(wall_plan, 3400)
+  // Moulded band where the next storey begins
+  sketch band_plan on xy(3130) { band = ngon(8, across: 3760, turn: 22.5 deg) }
+  band = extrude(band_plan, 150)
+  sketch lip_plan on xy(3280) { lip = ngon(8, across: 3960, turn: 22.5 deg) }
+  lip = extrude(lip_plan, 120)
+  sketch sill_plan on xy(0) { sill = ngon(8, across: 3560, turn: 22.5 deg) }
+  sill = extrude(sill_plan, 160)
+  // Tall arched window niches
+  sketch arch_plan on xz(1700) { arch = path([-360, 480], line([360, 480]), line([360, 2150]), arc([-360, 2150], through: [0, 2510])) }
+  niche = cut(arch_plan, depth: 220)
+  niches = spin(niche, count: 4, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

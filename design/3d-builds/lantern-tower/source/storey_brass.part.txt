@@ -1,0 +1,23 @@
+partdown 2
+part "Storey brass" {
+  material "360 brass"
+  color "#dca63a"
+  made by cast then machine
+  // Window frames and bars
+  sketch frame_plan on xz(1540) {
+    outer = path([-360, 480], line([360, 480]), line([360, 2150]), arc([-360, 2150], through: [0, 2510]))
+    inner = path([-300, 540], line([300, 540]), line([300, 2150]), arc([-300, 2150], through: [0, 2450]))
+    bars = rect(46, 1960, center: [0, 1500]) + rect(660, 46, center: [0, 1080]) + rect(660, 46, center: [0, 1640]) + rect(660, 46, center: [0, 2160])
+    trim = (outer - inner) + bars
+  }
+  window = extrude(frame_plan, 70)
+  windows = spin(window, count: 4, about: z)
+  // Slender beads down the eight corners
+  sketch bead_plan on xy(160) { beads = spin(ngon(6, across: 130, center: [1815, 0]), count: 8, step: 45 deg) }
+  bead_turned = extrude(bead_plan, 2970)
+  // Pucuk rebung: bamboo shoots standing round the foot of each storey
+  sketch shoot_plan on xz(1690) { shoots = repeat(polygon([[-88, 0], [88, 0], [64, 70], [26, 150], [0, 290], [-26, 150], [-64, 70]]), at: row(from: [-528, 160], to: [528, 160], count: 7)) }
+  shoots = extrude(shoot_plan, 40)
+  all_shoots = spin(shoots, count: 8, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

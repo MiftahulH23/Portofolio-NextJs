@@ -1,0 +1,9 @@
+partdown 2
+part "Hanging name plate" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch board_plan on xz(-30) { board = rect(1640, 560, center: [0, -510], corner: [60, 60, 150, 150]) }
+  board = extrude(board_plan, 60)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

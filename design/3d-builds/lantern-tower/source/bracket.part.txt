@@ -1,0 +1,15 @@
+partdown 2
+part "Ring bracket" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by bend then weld then coat
+  // One curved arm that carries the ring; eight stand round each storey
+  sketch arm_plan on xz(30) {
+    strut = stroke([[1000, 2900], [2990, 2900]], width: 64)
+    arm = stroke([1000, 2260], spline([[1700, 2330], [2350, 2560], [2900, 2900]]), width: 64)
+    curl = circle(r: 170, center: [2050, 2700]) - circle(r: 110, center: [2050, 2700])
+    drop = move(polygon([[-85, 10], [85, 10], [70, -50], [34, -90], [22, -140], [0, -230], [-22, -140], [-34, -90], [-70, -50]]), by: [2960, 2870])
+  }
+  arm = extrude(arm_plan, 60, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

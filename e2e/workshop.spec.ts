@@ -28,7 +28,7 @@ test("the preview rides through the gate and climbs", async ({ page }) => {
   await page.keyboard.down("KeyW");
   await expect.poll(async () => (await state(page)).y, { timeout: 10_000 }).toBeGreaterThan(before + 0.5);
   await page.keyboard.up("KeyW");
-  expect(Object.fromEntries(models)).toEqual({ "/models/bike.glb": 200, "/models/main-gate.glb": 200 });
+  expect(Object.fromEntries(models)).toEqual({ "/models/bike.glb": 200, "/models/lantern-tower.glb": 200, "/models/main-gate.glb": 200 });
   expect(errors).toEqual([]);
 });
 

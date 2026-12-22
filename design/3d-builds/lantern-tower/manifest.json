@@ -1,0 +1,143 @@
+{
+  "name": "lantern-tower",
+  "maxTriangles": 12000,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "foot",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "storey",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bracket",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "ring",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "plate",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "head",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lamp",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "foot.stl",
+      "node": "foot",
+      "material": "paint_cream",
+      "maxTriangles": 900
+    },
+    {
+      "file": "doors.stl",
+      "node": "foot",
+      "material": "paint_green",
+      "maxTriangles": 2000
+    },
+    {
+      "file": "storey_wall.stl",
+      "node": "storey",
+      "material": "paint_cream",
+      "maxTriangles": 500
+    },
+    {
+      "file": "storey_glass.stl",
+      "node": "storey",
+      "material": "glass",
+      "maxTriangles": 160
+    },
+    {
+      "file": "storey_brass.stl",
+      "node": "storey",
+      "material": "brass",
+      "maxTriangles": 1200
+    },
+    {
+      "file": "bracket.stl",
+      "node": "bracket",
+      "material": "paint_green",
+      "maxTriangles": 220
+    },
+    {
+      "file": "ring.stl",
+      "node": "ring",
+      "material": "brass",
+      "maxTriangles": 420
+    },
+    {
+      "file": "plate.stl",
+      "node": "plate",
+      "material": "paint_cream",
+      "maxTriangles": 60
+    },
+    {
+      "file": "plate_frame.stl",
+      "node": "plate",
+      "material": "brass",
+      "maxTriangles": 180
+    },
+    {
+      "file": "lantern_room.stl",
+      "node": "head",
+      "material": "paint_cream",
+      "maxTriangles": 1500
+    },
+    {
+      "file": "lamp.stl",
+      "node": "lamp",
+      "material": "lamp",
+      "maxTriangles": 200
+    },
+    {
+      "file": "dome.stl",
+      "node": "head",
+      "material": "patina",
+      "maxTriangles": 1000
+    },
+    {
+      "file": "spire.stl",
+      "node": "head",
+      "material": "brass",
+      "maxTriangles": 1500
+    }
+  ]
+}

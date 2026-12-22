@@ -8,7 +8,7 @@ import { mergeGeometries, mergeVertices, toCreasedNormals } from "three/examples
 
 /**
  * @typedef {{ name: string, parent?: string, pivot: number[] }} ModelNode
- * @typedef {{ file: string, node: string, material: string, offset?: number[] }} ModelPart
+ * @typedef {{ file: string, node: string, material: string, offset?: number[], maxTriangles?: number }} ModelPart
  * @typedef {{ name: string, maxTriangles: number, maxBytes: number, nodes: ModelNode[], parts: ModelPart[] }} Manifest
  */
 
@@ -65,7 +65,7 @@ export async function buildGlb(manifest, readStl) {
   const parts = await Promise.all(
     manifest.parts.map(async (p) => ({ ...p, geometry: loadPart(await readStl(p.file), nodeSpecs.get(p.node).pivot, p.offset) })),
   );
-  const cap = triangleCap(parts.map((p) => triangleCount(p.geometry)), manifest.maxTriangles);
+  const cap = triangleCap(parts.map((p) => Math.min(triangleCount(p.geometry), p.maxTriangles ?? Infinity)), manifest.maxTriangles);
 
   const doc = new Document();
   const buffer = doc.createBuffer();
@@ -86,8 +86,8 @@ export async function buildGlb(manifest, readStl) {
     for (const name of new Set(own.map((p) => p.material))) {
       const shapes = own
         .filter((p) => p.material === name)
-        .map(({ geometry }) => {
-          const small = simplify(geometry, cap);
+        .map(({ geometry, maxTriangles = Infinity }) => {
+          const small = simplify(geometry, Math.min(cap, maxTriangles));
           return toCreasedNormals(small, CREASE);
         });
       const g = mergeVertices(mergeGeometries(shapes), 1e-5);

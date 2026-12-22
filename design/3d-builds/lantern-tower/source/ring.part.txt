@@ -1,0 +1,9 @@
+partdown 2
+part "Name ring" {
+  material "360 brass"
+  color "#dca63a"
+  made by bend then weld then "polishing"
+  sketch ring_plan on xz { band = rect(70, 110, center: [3000, 2950]) + rect(120, 36, center: [3000, 3005]) }
+  ring = revolve(ring_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "Steps and foot" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by saw then "masonry"
+  // Three round steps up to the doors
+  sketch step_a on xy { a = ngon(32, across: 8400) }
+  low_step = extrude(step_a, 220)
+  sketch step_b on xy { b = ngon(32, across: 7500) }
+  mid_step = extrude(step_b, 440)
+  sketch step_c on xy { c = ngon(32, across: 6600) }
+  high_step = extrude(step_c, 660)
+  // Eight-sided foot with a moulded top
+  sketch foot_plan on xy { foot = ngon(8, across: 4300, turn: 22.5 deg) }
+  foot = extrude(foot_plan, 3300)
+  sketch mould_plan on xy(3000) { mould = ngon(8, across: 4700, turn: 22.5 deg) }
+  mould = extrude(mould_plan, 220)
+  // Arched doorways
+  sketch arch_plan on xz(2150) { arch = path([-620, 660], line([620, 660]), line([620, 2050]), arc([-620, 2050], through: [0, 2670])) }
+  doorway = cut(arch_plan, depth: 260)
+  doorways = spin(doorway, count: 4, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Balustrade and spire" {
+  material "360 brass"
+  color "#dca63a"
+  made by turn then "polishing"
+  sketch rail_plan on xz { rail = rect(70, 60, center: [1720, 1020]) + rect(50, 36, center: [1720, 420]) }
+  rail = revolve(rail_plan, axis: y)
+  sketch baluster_plan on xy(320) { balusters = spin(ngon(6, across: 46, center: [1720, 0]), count: 24) }
+  balusters = extrude(baluster_plan, 700)
+  // Spire that ends in a flower bud
+  sketch spire_plan on xz { spire = polygon([[0, 4460], [150, 4460], [70, 4620], [190, 4760], [190, 4860], [60, 5000], [50, 5120], [170, 5330], [150, 5480], [50, 5720], [0, 6050]]) }
+  spire = revolve(spire_plan, axis: y)
+  // Lebah bergayut round the dome's edge
+  sketch fringe_plan on xz(1390) { fringe = move(polygon([[-85, 10], [85, 10], [70, -50], [34, -90], [22, -140], [0, -230], [-22, -140], [-34, -90], [-70, -50]]), by: [0, 2480]) }
+  fringe = extrude(fringe_plan, 40)
+  all_fringe = spin(fringe, count: 32, about: z)
+  sketch hoop_plan on xz { hoop = rect(50, 50, center: [1410, 2475]) }
+  hoop = revolve(hoop_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,12 +1,12 @@
 // @vitest-environment node
-import { readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { getBounds } from "@gltf-transform/functions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { expect, test } from "vitest";
 
-const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "brass", "steel", "wood", "rubber"];
+const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "brass", "patina", "glass", "lamp", "steel", "wood", "rubber"];
 type V3 = [number, number, number];
 interface Contract { name: string; nodes: Record<string, V3>; min: V3; max: V3 }
 
@@ -23,6 +23,12 @@ const MODELS: Contract[] = [
     nodes: { frame: [0, 0, 0], door_left: [-6.5, 0, 0], door_right: [6.5, 0, 0], gear_1: [-3.36, 7.2, -0.56], gear_2: [-0.96, 7.2, -0.56], gear_3: [0.96, 7.2, -0.56], gear_4: [3.36, 7.2, -0.56] },
     min: [14, 8, 1],
     max: [19, 12, 3],
+  },
+  {
+    name: "lantern-tower",
+    nodes: { foot: [0, 0, 0], storey: [0, 0, 0], bracket: [0, 0, 0], ring: [0, 0, 0], plate: [0, 0, 0], head: [0, 0, 0], lamp: [0, 0, 0] },
+    min: [8, 5.5, 8],
+    max: [8.6, 7, 8.6],
   },
 ];
 
@@ -45,6 +51,12 @@ test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }
     expect(box.max[a] - box.min[a]).toBeGreaterThanOrEqual(min[a]);
     expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
   }
-  expect(Math.abs(box.min[1])).toBeLessThan(0.02);
+  // A tower's plate hangs below its own origin.
+  expect(Math.abs(box.min[1])).toBeLessThan(name === "lantern-tower" ? 1 : 0.02);
   for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
+});
+
+test("all models together stay within 3 MB", async () => {
+  const sizes = await Promise.all((await readdir("public/models")).map(async (f) => (await stat(`public/models/${f}`)).size));
+  expect(sizes.reduce((a, b) => a + b)).toBeLessThanOrEqual(3 * 1024 * 1024);
 });

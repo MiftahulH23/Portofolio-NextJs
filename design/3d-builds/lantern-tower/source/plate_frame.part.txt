@@ -1,0 +1,11 @@
+partdown 2
+part "Plate frame and hooks" {
+  material "360 brass"
+  color "#dca63a"
+  made by bend then braze
+  sketch rim_plan on xz(-40) { rim = rect(1700, 620, center: [0, -510], corner: [70, 70, 170, 170]) - rect(1600, 520, center: [0, -510], corner: [50, 50, 130, 130]) }
+  rim = extrude(rim_plan, 80)
+  sketch hook_plan on xz(-20) { hooks = repeat(rect(36, 260, center: [0, 0]), at: [[-560, -90], [560, -90]]) }
+  hooks = extrude(hook_plan, 40)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

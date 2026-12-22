@@ -1,15 +1,17 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
+import { en } from "@/content/en";
 import type { BikeInput } from "../bike";
 import { onBridge, rideHeight, shoreDistance } from "./island";
 import { BIG, createLayout } from "./layout";
 import { AREAS } from "./net";
+import { machineSolids } from "./machines";
 import { roomBehind } from "./orbit";
 import { pointAt } from "./road";
 import { createRide, GATE_POSTS, stepRide, type RideState } from "./ride";
 
 const { net, state } = createRide();
-const layout = createLayout(net);
+const layout = createLayout(net, machineSolids(en));
 const { things, reserved, obstacles, solids } = layout;
 
 test("no stretch of road looks empty", () => {
@@ -28,7 +30,7 @@ test("nothing solid stands on a road, in the water or on reserved ground", () =>
     expect(Math.abs(net.nearest(c.x, c.z).lateral) - c.r).toBeGreaterThanOrEqual(8);
     expect(shoreDistance(c.x, c.z) - c.r).toBeGreaterThan(4);
   }
-  for (const { owner, circles } of solids) if (owner !== "site") for (const c of circles) for (const g of reserved) {
+  for (const { owner, circles } of solids) if (owner !== "site" && owner !== "machine") for (const c of circles) for (const g of reserved) {
     expect(Math.hypot(c.x - g.x, c.z - g.z), owner).toBeGreaterThan(g.r + c.r);
   }
 });
@@ -52,7 +54,7 @@ test("areas 2 to 6 each have a sign beside the road and room for their machine",
 });
 
 test("the same seed gives the same island", () => {
-  expect(createLayout(net).things).toEqual(things);
+  expect(createLayout(net, machineSolids(en)).things).toEqual(things);
 });
 
 test("every open spot on the island connects to the road", () => {
@@ -94,4 +96,21 @@ test("riding on the grass along the road, the camera keeps its distance", () => 
     if (roomBehind({ x, z }, { x: x - tan.x * 7.5, z: z - tan.z * 7.5 }, layout.tall) < 0.7) close++;
   }
   expect(close / all).toBeLessThan(0.05);
+});
+
+test("an area with a machine has no building site left, but is still furnished", () => {
+  const bare = createLayout(net), g = reserved[0], on = (l: typeof layout) => l.things.filter((t) => Math.hypot(t.x - g.x, t.z - g.z) < g.r);
+  expect(on(bare).some((t) => t.kind === "crane")).toBe(true);
+  expect(on(layout).some((t) => ["crane", "scaffold", "barrier"].includes(t.kind))).toBe(false);
+  expect(on(layout).length).toBeGreaterThanOrEqual(14);
+  expect(solids.filter((s) => s.owner === "machine")).toHaveLength(Object.keys(machineSolids(en)).length);
+});
+
+test("machines stand on level ground, facing the road", () => {
+  for (const g of reserved) {
+    const heights = Array.from({ length: 60 }, (_, i) => rideHeight(net, g.x + ((i % 5) * 3) * Math.cos(i), g.z + ((i % 5) * 3) * Math.sin(i)));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(0.05);
+    const road = net.nearestOn("loop", g.x, g.z).pos, d = Math.hypot(road.x - g.x, road.z - g.z);
+    expect((Math.sin(g.turn) * (road.x - g.x) + Math.cos(g.turn) * (road.z - g.z)) / d).toBeGreaterThan(0.85);
+  }
 });

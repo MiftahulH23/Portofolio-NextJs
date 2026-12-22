@@ -1,5 +1,5 @@
 import type { GateKey } from "../gates";
-import { createRoad, hitAt, nearestOnRoad, project, type RoadHit, type RoadPath, type Vec3 } from "./road";
+import { createRoad, hitAt, nearestOnRoad, pointAt, project, type RoadHit, type RoadPath, type Vec3 } from "./road";
 
 export type RoadId = "loop" | "bridge";
 export interface NetHit extends RoadHit { road: RoadId }
@@ -32,6 +32,12 @@ export const AREAS: readonly { key: AreaKey; index: number; x: number; z: number
   const p = onLoop(x, z);
   return { key, index, x: p.x, z: p.z };
 });
+
+/** A spot `side` units to the left of a road, turned to face it. */
+export function beside(net: RoadNet, id: RoadId, s: number, side: number) {
+  const { pos, tan } = pointAt(net[id], s);
+  return { x: pos.x + tan.z * side, z: pos.z - tan.x * side, turn: Math.atan2(-tan.z * Math.sign(side), tan.x * Math.sign(side)) };
+}
 
 const CHUNK = 12;
 

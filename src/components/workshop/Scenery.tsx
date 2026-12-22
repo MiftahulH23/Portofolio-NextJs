@@ -18,7 +18,7 @@ import { CREAM, DRAW, RED, sails, SAILS_AT, WOOD } from "./shapes";
 /** The island is drawn in squares this wide, so what is out of view costs nothing. */
 const REGION = 72;
 /** Regions whose middle is further off than this are drawn in their simple version. */
-const NEAR = 105, NEAR_LOW = 62;
+const NEAR = 95, NEAR_LOW = 62;
 const SIDES = [6, 8, Infinity];
 const SOFT = new Set(["bush", "flowers", "tuft"]);
 

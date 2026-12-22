@@ -1,0 +1,9 @@
+partdown 2
+part "Lamp" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffd98a"
+  made by "glassblowing"
+  sketch lamp_plan on xz { lamp = path([0, 750], line([430, 750]), line([620, 1200]), line([620, 1700]), line([400, 2260]), line([0, 2260])) }
+  lamp = revolve(lamp_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

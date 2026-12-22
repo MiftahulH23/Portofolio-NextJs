@@ -1,0 +1,13 @@
+partdown 2
+part "Dome" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#5f9f8c"
+  made by form then solder
+  // Bell-shaped dome, eight ribs
+  sketch dome_plan on xz { dome = path([0, 2480], line([1420, 2480]), line([1420, 2560]), line([1250, 2620]), arc([700, 3560], through: [1130, 3150]), line([420, 3760]), arc([110, 4500], through: [200, 4060]), line([0, 4500])) }
+  dome = revolve(dome_plan, axis: y)
+  sketch rib_plan on xz(25) { rib = path([1060, 2600], line([1300, 2600]), arc([740, 3570], through: [1180, 3170]), line([600, 3500])) }
+  rib = extrude(rib_plan, 50, down: true)
+  ribs = spin(rib, count: 8, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

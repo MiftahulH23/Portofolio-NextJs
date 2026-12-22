@@ -1,5 +1,5 @@
 import type { RoadHit } from "./road";
-import type { RoadNet } from "./net";
+import { AREAS, beside, type RoadNet } from "./net";
 
 export const ROAD_WIDTH_HALF = 6;
 export const WATER_LEVEL = -0.9;
@@ -54,8 +54,44 @@ function hills(net: RoadNet, x: number, z: number) {
 
 const rolling = (x: number, z: number) => 0.9 * Math.sin(x * 0.07 + 1) * Math.cos(z * 0.06) + 0.5 * Math.sin(x * 0.13 - z * 0.11);
 
+/** A clear, level circle for the machine of an area; `turn` faces the road, and a little toward riders who come up it. */
+export interface MachineGround { x: number; z: number; r: number; y: number; turn: number }
+/** Level this far from the middle, then easing into the hills around it. */
+const LEVEL = 12.2;
+const grounds = new WeakMap<RoadNet, readonly MachineGround[]>();
+
+/** The grounds of areas 2 to 6, in that order. */
+export function machineGrounds(net: RoadNet): readonly MachineGround[] {
+  let list = grounds.get(net);
+  if (!list) grounds.set(net, (list = AREAS.slice(1).map((a) => findGround(net, a.x, a.z))));
+  return list;
+}
+
+function findGround(net: RoadNet, ax: number, az: number): MachineGround {
+  const { s } = net.nearestOn("loop", ax, az);
+  for (let r = 22; r >= 14; r--) for (const side of [-1, 1]) for (const shift of [0, 8, -8, 16, -16]) {
+    const { x, z, turn } = beside(net, "loop", s + shift, side * (r + 8.5));
+    if (shoreDistance(x, z) <= r + 4.6 || Math.abs(net.nearest(x, z).lateral) <= r + 7.8) continue;
+    const ring = Array.from({ length: 16 }, (_, i) => wildHeight(net, x + 17 * Math.cos((i * Math.PI) / 8), z + 17 * Math.sin((i * Math.PI) / 8)));
+    // Nearer the low side than the high one: the land falls off faster toward the lake than it climbs.
+    const low = Math.min(...ring), y = low + 0.3 * (Math.max(...ring) - low);
+    return { x, z, r, y, turn: turn + 0.35 * side };
+  }
+  throw new Error(`no room for a machine near ${ax}, ${az}`);
+}
+
 /** The land itself, and the bed of the lake and the sea. */
 export function groundHeight(net: RoadNet, x: number, z: number): number {
+  const wild = wildHeight(net, x, z);
+  for (const g of machineGrounds(net)) {
+    const d = Math.hypot(x - g.x, z - g.z);
+    if (d < g.r) return g.y + (wild - g.y) * smoothstep(LEVEL, g.r, d);
+  }
+  return wild;
+}
+
+/** The land before the machines' grounds were levelled. */
+function wildHeight(net: RoadNet, x: number, z: number): number {
   const shore = shoreDistance(x, z);
   if (shore <= 0) return WATER_LEVEL - Math.min(WATER_DEPTH, -shore * 0.14);
   const a = net.nearestOn("loop", x, z), b = net.nearestOn("bridge", x, z);

@@ -114,3 +114,9 @@ test("a dense part does not eat into the detail of a simple one", async () => {
   expect(await count(both.glb)).toBe(alone.triangles);
   expect(both.triangles).toBeLessThanOrEqual(2000);
 });
+
+test("a part that is drawn many times can have its own, lower limit", async () => {
+  const sizes = async (part: object) => (await buildGlb({ ...manifest, parts: [...manifest.parts, { file: "ball.stl", node: "fork", material: "wood", ...part }] }, read)).triangles;
+  expect(await sizes({})).toBeGreaterThan(3000);
+  expect(await sizes({ maxTriangles: 200 })).toBeLessThanOrEqual(212);
+});

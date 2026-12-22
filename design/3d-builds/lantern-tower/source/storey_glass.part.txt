@@ -1,0 +1,10 @@
+partdown 2
+part "Storey glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#3f7386"
+  made by "glazing"
+  sketch pane_plan on xz(1500) { pane = path([-370, 470], line([370, 470]), line([370, 2150]), arc([-370, 2150], through: [0, 2520])) }
+  pane = extrude(pane_plan, 40)
+  panes = spin(pane, count: 4, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
