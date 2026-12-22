@@ -30,6 +30,8 @@ const GRASS_POWER = 0.6;
 const GATE_FORESIGHT = 0.4;
 /** Speed left when pushing straight at the water, a rail or a tree: too slow to matter, enough to steer away. */
 const HELD_SPEED = 2.5;
+/** Meeting an edge at less than this (sine of the angle) counts as a glancing touch, which turns the bike this fast. */
+const GLANCING = 0.8, GUIDE_RATE = 3;
 /** Most the rider's power may change per second, so grass and slopes slow the bike without a jolt. */
 const POWER_RATE = 0.8;
 const HALF_WHEELBASE = 0.62;
@@ -60,12 +62,18 @@ function leaves(open: number): Circle[] {
   return out;
 }
 
-/** Puts the bike where something pushed it. Only the part of its speed that went against the push is lost, so it slides along. */
-function pushed(bike: BikeState, x: number, z: number): BikeState {
-  const push = Math.hypot(x - bike.x, z - bike.z);
+/**
+ * Puts the bike where something pushed it. Only the part of its speed that went against the push is lost, and a glancing
+ * touch turns the bike along the edge, so rails and shores guide a rider rather than stop them.
+ */
+function pushed(bike: BikeState, x: number, z: number, dt: number): BikeState {
+  const px = x - bike.x, pz = z - bike.z, push = Math.hypot(px, pz);
   if (push < 1e-9) return bike;
-  const f = forward(bike.heading), headOn = Math.abs((f.x * (x - bike.x) + f.z * (z - bike.z)) / push), speed = Math.abs(bike.v);
-  return { ...bike, x, z, v: Math.sign(bike.v) * Math.min(speed, Math.max(HELD_SPEED, speed * (1 - 0.65 * headOn))) };
+  const f = forward(bike.heading), into = (f.x * px + f.z * pz) / push, headOn = Math.abs(into), speed = Math.abs(bike.v);
+  // How the bike's nose moves against the push as it turns left.
+  const swing = (f.z * px - f.x * pz) / push;
+  const turn = headOn < GLANCING ? -Math.sign(into * swing) * Math.min(Math.asin(headOn), GUIDE_RATE * dt) : 0;
+  return { ...bike, x, z, heading: bike.heading + turn, v: Math.sign(bike.v) * Math.min(speed, Math.max(HELD_SPEED, speed * (1 - 0.65 * headOn))) };
 }
 
 /** Moves a spot out of the water, straight up the shore. */
@@ -85,19 +93,20 @@ function ashore(net: RoadNet, x: number, z: number) {
 
 /** The bridge's rails hold riders on the deck, and keep those on the beach beside it. */
 function railed(net: RoadNet, x: number, z: number, wasOnDeck: boolean) {
-  const hit = net.nearestOn("bridge", x, z), side = Math.sign(hit.lateral) || 1, off = Math.abs(hit.lateral);
+  const hit = net.nearestOn("bridge", x, z), off = Math.abs(hit.lateral);
   if (off >= RAIL_OUTSIDE || !overWater(hit)) return { x, z };
   const to = wasOnDeck ? Math.min(off, RAIL_INSIDE) : RAIL_OUTSIDE;
   if (to === off) return { x, z };
-  return { x: hit.pos.x + hit.tan.z * side * to, z: hit.pos.z - hit.tan.x * side * to };
+  // Straight away from the road's middle, never along it, which would feel like a bump.
+  return { x: hit.pos.x + ((x - hit.pos.x) * to) / off, z: hit.pos.z + ((z - hit.pos.z) * to) / off };
 }
 
 /** Keeps the bike on the island. */
-function holdOnLand(net: RoadNet, from: BikeState, bike: BikeState): BikeState {
+function holdOnLand(net: RoadNet, from: BikeState, bike: BikeState, dt: number): BikeState {
   const deck = Math.abs(net.nearestOn("bridge", from.x, from.z).lateral) < ROAD_WIDTH_HALF;
   let { x, z } = bike;
   for (let i = 0; i < 4; i++) ({ x, z } = ashore(net, ...pair(railed(net, x, z, deck))));
-  return pushed(bike, x, z);
+  return pushed(bike, x, z, dt);
 }
 const pair = (p: { x: number; z: number }): [number, number] => [p.x, p.z];
 
@@ -120,8 +129,8 @@ export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input
 
   const solid = away < GATE_NEAR ? [...GATE_POSTS, ...leaves(gateOpen), ...obstacles.circles] : obstacles.circles;
   const c = resolveCollisions(bike.x, bike.z, obstacles.rects, solid, ANYWHERE);
-  if (c.hit) bike = pushed(bike, c.x, c.z);
-  bike = holdOnLand(net, s.bike, bike);
+  if (c.hit) bike = pushed(bike, c.x, c.z, dt);
+  bike = holdOnLand(net, s.bike, bike, dt);
 
   const slope = -Math.atan(slopeUnder(net, bike));
   return { bike, y: rideHeight(net, bike.x, bike.z), pitch: s.pitch + (slope - s.pitch) * Math.min(1, dt * PITCH_RATE), power, gateOpen, gateWanted };

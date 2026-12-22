@@ -230,3 +230,13 @@ test("beside the raised road, both wheels stay on the ground", () => {
     }
   }
 });
+
+test("grazing the bridge rail guides the bike along instead of stopping it", () => {
+  for (const side of [-1, 1]) {
+    let s = onRoad("bridge", net.bridge.length / 2 - 30, false, side * 4.5, 16);
+    s = { ...s, bike: { ...s.bike, heading: s.bike.heading + side * 0.3 } };
+    const end = run(s, gas, 3);
+    expect(end.bike.v).toBeGreaterThan(10);
+    expect(onBridge(net, end.bike.x, end.bike.z)).not.toBeNull();
+  }
+});
