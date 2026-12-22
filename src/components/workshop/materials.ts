@@ -1,0 +1,24 @@
+import { MeshStandardMaterial } from "three";
+
+export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "brass" | "steel" | "wood" | "rubber";
+
+export const PALETTE: Record<MaterialName, { color: number; metalness: number; roughness: number }> = {
+  paint_red: { color: 0xb8432f, metalness: 0.1, roughness: 0.38 },
+  paint_cream: { color: 0xefe3c8, metalness: 0.05, roughness: 0.45 },
+  paint_green: { color: 0x2f7d5b, metalness: 0.1, roughness: 0.42 },
+  paint_mustard: { color: 0xe0a526, metalness: 0.1, roughness: 0.42 },
+  brass: { color: 0xd3a13c, metalness: 0.9, roughness: 0.3 },
+  steel: { color: 0xb9c0c4, metalness: 0.85, roughness: 0.34 },
+  wood: { color: 0xc08c50, metalness: 0, roughness: 0.75 },
+  rubber: { color: 0x3a3331, metalness: 0, roughness: 0.85 },
+};
+
+const cache = new Map<string, MeshStandardMaterial>();
+
+/** One shared instance per name; never dispose it. */
+export function workshopMaterial(name: string): MeshStandardMaterial {
+  const key = Object.hasOwn(PALETTE, name) ? (name as MaterialName) : "paint_cream";
+  let material = cache.get(key);
+  if (!material) cache.set(key, (material = new MeshStandardMaterial({ name: key, ...PALETTE[key] })));
+  return material;
+}

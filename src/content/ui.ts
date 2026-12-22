@@ -122,6 +122,14 @@ export const uiEn = {
     screenshotAlt: "Screenshot of {title}",
   },
   world: {
+    workshop: {
+      title: "Workshop preview",
+      start: "Start riding",
+      loading: "Loading the workshop…",
+      noWebgl: "This device can't show the 3D preview.",
+      failed: "The preview couldn't load.",
+      retry: "Try again",
+    },
     intro: {
       aria: "Introduction",
       role: "Full-stack web developer in Riau, Indonesia",
@@ -349,6 +357,14 @@ export const uiId: UiStrings = {
     screenshotAlt: "Tangkapan layar {title}",
   },
   world: {
+    workshop: {
+      title: "Pratinjau bengkel",
+      start: "Mulai bersepeda",
+      loading: "Memuat bengkel…",
+      noWebgl: "Perangkat ini tidak bisa menampilkan pratinjau 3D.",
+      failed: "Pratinjau gagal dimuat.",
+      retry: "Coba lagi",
+    },
     intro: {
       aria: "Pendahuluan",
       role: "Full-stack web developer di Riau, Indonesia",
