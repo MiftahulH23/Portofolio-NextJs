@@ -134,6 +134,8 @@ export const uiEn = {
       nearLabel: "Nearest area",
       area: "Area {n}, {name}",
       visited: "{n} of {total} areas visited",
+      bellKey: "Press Space to ring the bell and see what happens",
+      bellTouch: "Ring the bell and see what happens",
     },
     intro: {
       aria: "Introduction",
@@ -374,6 +376,8 @@ export const uiId: UiStrings = {
       nearLabel: "Area terdekat",
       area: "Area {n}, {name}",
       visited: "{n} dari {total} area sudah dikunjungi",
+      bellKey: "Tekan Spasi untuk membunyikan bel, dan lihat yang terjadi",
+      bellTouch: "Bunyikan bel, dan lihat yang terjadi",
     },
     intro: {
       aria: "Pendahuluan",

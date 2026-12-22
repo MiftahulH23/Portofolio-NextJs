@@ -3,7 +3,6 @@
 import { type ComponentType, useCallback, useState } from "react";
 import { getAudio } from "@/components/world/audio";
 import { ContextLost } from "@/components/hud/ContextLost";
-import { TouchControls } from "@/components/hud/TouchControls";
 import { WorldErrorBoundary } from "@/components/hud/WorldErrorBoundary";
 import { useLanguage } from "@/context/LanguageContext";
 import { useWebGLSupport } from "@/hooks/useWebGLSupport";
@@ -47,7 +46,6 @@ export function WorkshopPreview() {
         <WorldErrorBoundary onError={() => setPhase("failed")}>
           <Scene onBell={bell} onLost={onLost} />
         </WorldErrorBoundary>
-        <TouchControls onBell={bell} />
         {lost && <ContextLost />}
       </>
     );

@@ -1,27 +1,38 @@
 import type { Object3D } from "three";
 import { en } from "@/content/en";
 import { BIKE, type BikeInput } from "@/world/bike";
-import { asleep, createAreaTracker, type Life, stepLife, workshopStore } from "@/world/workshop/areas";
+import { asleep, createAreaTracker, hears, type Life, stepLife, stepShow, workshopStore } from "@/world/workshop/areas";
 import { rideHeight } from "@/world/workshop/island";
 import { machineSolids } from "@/world/workshop/machines";
 import { createLayout, type Layout } from "@/world/workshop/layout";
-import type { RoadNet } from "@/world/workshop/net";
+import type { AreaKey, RoadNet } from "@/world/workshop/net";
 import { createRide, type RideState, stepRide } from "@/world/workshop/ride";
 
 /** Mutable on purpose: advanced once per frame, and only read by the renderers. */
-export interface RideRef { net: RoadNet; layout: Layout; state: RideState; life: Life; tracker: ReturnType<typeof createAreaTracker> }
+export interface RideRef { net: RoadNet; layout: Layout; state: RideState; life: Life; show: Life; played: Set<AreaKey>; tracker: ReturnType<typeof createAreaTracker> }
 
 export function createRideRef(): RideRef {
   const { net, state } = createRide();
-  return { net, state, layout: createLayout(net, machineSolids(en)), life: asleep(), tracker: createAreaTracker() };
+  return { net, state, layout: createLayout(net, machineSolids(en)), life: asleep(), show: asleep(), played: new Set(), tracker: createAreaTracker() };
 }
 
 export function advance(ride: RideRef, input: BikeInput, dt: number) {
   ride.state = stepRide(ride.net, ride.layout.obstacles, ride.state, input, dt);
   const { x, z } = ride.state.bike;
-  ride.life = stepLife(ride.life, x, z, Math.min(dt, BIKE.maxDt));
+  const step = Math.min(dt, BIKE.maxDt);
+  ride.life = stepLife(ride.life, x, z, step);
+  ride.show = stepShow(ride.show, step);
   const entered = ride.tracker.update(x, z);
   if (entered) workshopStore.enterGate(entered);
+}
+
+/** The bell: starts the show of the machine nearby, and tells whether there is one. A show under way is left to finish. */
+export function ring(ride: RideRef): boolean {
+  const key = hears(ride.state.bike.x, ride.state.bike.z);
+  if (!key) return false;
+  ride.played.add(key);
+  if (!ride.show[key]) ride.show = { ...ride.show, [key]: 1 };
+  return true;
 }
 
 export function teleport(ride: RideRef, x: number, z: number, heading: number) {

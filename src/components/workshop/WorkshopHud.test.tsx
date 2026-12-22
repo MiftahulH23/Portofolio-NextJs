@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AREAS } from "@/world/workshop/net";
-import { createRideRef, teleport } from "./ride-ref";
+import { createRideRef, ring, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
 let frames: FrameRequestCallback[] = [], now = 0;
@@ -48,4 +48,18 @@ test("the area is announced once per change, not every metre", () => {
   teleport(ride, AREAS[5].x, AREAS[5].z, 0);
   tick();
   expect(live).toHaveTextContent("Nearest area: Contact");
+});
+
+test("near a machine the bell is suggested, until it has been rung there", () => {
+  const ride = show(), hint = () => screen.queryByText(/^Press Space/);
+  expect(hint()).toBeNull();
+  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  tick();
+  expect(hint()).toBeInTheDocument();
+  expect(ring(ride)).toBe(true);
+  expect(ride.show.skills).toBe(1);
+  tick();
+  expect(hint()).toBeNull();
+  teleport(ride, 0, 60, 0);
+  expect(ring(ride)).toBe(false);
 });

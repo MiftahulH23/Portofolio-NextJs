@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { type BufferAttribute, type BufferGeometry, CanvasTexture, Mesh, type Group, Matrix4, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from "three";
+import { AdditiveBlending, type BufferAttribute, type BufferGeometry, CanvasTexture, ConeGeometry, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, OctahedronGeometry, type Group, Matrix4, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -21,6 +21,10 @@ import { useModel } from "../useModel";
 
 const FOOT = 3.3, SPEED = 0.16, BRACKETS = 4;
 const CELL = { w: 512, h: 168 }, COLUMNS = 4;
+
+const LANTERNS = 60, SIZE = new Vector3();
+/** Rises fast, holds, and fades: 0 at both ends of a show. */
+const swell = (done: number) => Math.min(1, done * 8, (1 - done) * 4);
 
 type Rings = readonly LanternRing[];
 const at = (x: number, y: number, z: number) => new Matrix4().makeTranslation(x, y, z);
@@ -52,6 +56,43 @@ function lettering(rings: Rings, family: string) {
   map.anisotropy = 8;
   const material = new MeshStandardMaterial({ map, roughness: 0.55 });
   return { geometries, material, all: [map, material, ...geometries] };
+}
+
+/** When the bell rings: small lanterns climb round the tower from its steps, and two beams sweep the yard from the top. */
+function Show({ ride, top }: { ride: RideRef; top: number }) {
+  const m = useMemo(() => {
+    const beam = mergeGeometries([1, -1].map((s) => new ConeGeometry(2.8, 34, 20, 1, true).translate(0, -17, 0).rotateZ(s * 0.95)));
+    const ray = new MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false });
+    const lantern = new OctahedronGeometry(0.3).scale(1, 1.5, 1), glow = new MeshBasicMaterial({ color: 0xffa92e, toneMapped: false });
+    const rising = new InstancedMesh(lantern, glow, LANTERNS);
+    rising.frustumCulled = false;
+    const play = (done: number) => {
+      ray.opacity = 0.11 * swell(done);
+      for (let i = 0; i < LANTERNS; i++) {
+        // Each leaves a little after the one before, climbs in a spiral and shrinks away.
+        const t = Math.min(1, Math.max(0, (done - (i / LANTERNS) * 0.5) / 0.5)), a = i * 2.4 + t * 3, r = 4.6 + (i % 4) * 0.7;
+        rising.setMatrixAt(i, at(Math.sin(a) * r, 0.8 + t * (top + (i % 3) * 2), Math.cos(a) * r).scale(SIZE.setScalar(Math.min(1, 7 * t, 5 * (1 - t)))));
+      }
+      rising.instanceMatrix.needsUpdate = true;
+    };
+    return { beam, ray, rising, play, all: [beam, ray, lantern, glow, rising] };
+  }, [top]);
+  useDisposeOnChange(m.all);
+  const all = useRef<Group>(null), beams = useRef<Mesh>(null);
+  useFrame(() => {
+    const left = ride.show.skills;
+    if (!all.current || !beams.current) return;
+    all.current.visible = left > 0;
+    if (!left) return;
+    beams.current.rotation.y = (1 - left) * Math.PI * 4;
+    m.play(1 - left);
+  });
+  return (
+    <group ref={all} visible={false}>
+      <mesh ref={beams} geometry={m.beam} material={m.ray} position-y={top + 1.5} />
+      <primitive object={m.rising} />
+    </group>
+  );
 }
 
 function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height: number }) {
@@ -91,9 +132,10 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
   useEffect(turn, [turn, text]);
   useFrame((_, dt) => {
     const life = ride.life.skills;
-    m.glow.emissiveIntensity = 0.15 + 1.5 * life;
+    const cheer = ride.show.skills ? swell(1 - ride.show.skills) : 0;
+    m.glow.emissiveIntensity = 0.15 + 1.5 * life + 3 * cheer;
     if (still || !life) return;
-    angle.current += Math.min(dt, 0.1) * life * SPEED;
+    angle.current += Math.min(dt, 0.1) * life * SPEED * (1 + 9 * cheer);
     turn();
   });
   const top = rings[rings.length - 1].width;
@@ -105,6 +147,7 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
         <primitive object={m.head} />
         <primitive object={m.lamp} />
       </group>
+      {!still && <Show ride={ride} top={FOOT + height} />}
       {text && rings.map((r, i) => (
         <group key={i} ref={(g) => void (names.current[i] = g)} position-y={FOOT + r.y}>
           <mesh geometry={text.geometries[i]} material={text.material} />

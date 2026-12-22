@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ACESFilmicToneMapping } from "three";
+import { TouchControls } from "@/components/hud/TouchControls";
 import { useLanguage } from "@/context/LanguageContext";
 import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { workshopStore } from "@/world/workshop/areas";
 import type { RideState } from "@/world/workshop/ride";
+import { getAudio } from "../world/audio";
 import { useKeyboardInput } from "../world/useKeyboardInput";
 import { AreaSigns } from "./AreaSigns";
 import { Bridge } from "./Bridge";
@@ -23,7 +25,7 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, createRideRef, type RideRef, teleport } from "./ride-ref";
+import { advance, createRideRef, type RideRef, ring, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
@@ -57,6 +59,10 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
   const [tier, setTier] = useState<Tier>(touch ? "low" : "high");
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
+  const bell = useCallback(() => {
+    onBell();
+    if (ring(ride)) getAudio().chime();
+  }, [onBell, ride]);
   // Visited areas are kept when leaving the page; an open card is not.
   useEffect(() => () => workshopStore.closeCard(), []);
   return (
@@ -78,7 +84,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
             setTier("low");
           }}
         />
-        <Ride ride={ride} tier={tier} onBell={onBell} />
+        <Ride ride={ride} tier={tier} onBell={bell} />
         <Daylight ride={ride} tier={tier} />
         <Ground ride={ride} tier={tier} />
         <Water />
@@ -93,6 +99,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
       </Canvas>
       <WorkshopHud ride={ride} />
       <WorkshopCard />
+      <TouchControls onBell={bell} />
       {stats !== null && <output className="fixed left-3 top-16 z-30 rounded-md bg-[#2b2320]/85 px-3 py-1.5 font-mono text-xs text-[#fff5e0]">{stats}</output>}
     </>
   );

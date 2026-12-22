@@ -47,5 +47,30 @@ export function stepLife(life: Life, x: number, z: number, dt: number): Life {
   return next;
 }
 
+/** Machines that answer the bicycle bell with a short show. */
+const PLAYABLE: ReadonlySet<AreaKey> = new Set<AreaKey>(["skills"]);
+export const SHOW_SECONDS = 7;
+
+/** The area whose machine hears the bell from here. */
+export function hears(x: number, z: number): AreaKey | null {
+  let best: AreaKey | null = null, reach = WAKE;
+  for (const a of AREAS) {
+    const d = Math.hypot(x - a.x, z - a.z);
+    if (PLAYABLE.has(a.key) && d < reach) [best, reach] = [a.key, d];
+  }
+  return best;
+}
+
+/** What is left of each machine's show: 1 as the bell rings, 0 when it is over. */
+export function stepShow(show: Life, dt: number): Life {
+  let next = show;
+  for (const { key } of AREAS) {
+    if (!show[key]) continue;
+    if (next === show) next = { ...show };
+    next[key] = Math.max(0, show[key] - dt / SHOW_SECONDS);
+  }
+  return next;
+}
+
 /** Visited areas and the open card; Kota Neon keeps its own. */
 export const workshopStore: WorldStore = createWorldStore();

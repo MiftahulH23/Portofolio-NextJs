@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import type { BikeInput } from "../bike";
 import { worldStore } from "../store";
-import { AREA_LINES, asleep, createAreaTracker, stepLife, workshopStore } from "./areas";
+import { AREA_LINES, asleep, createAreaTracker, hears, SHOW_SECONDS, stepLife, stepShow, workshopStore } from "./areas";
 import { AREAS, type AreaKey } from "./net";
 import { createLayout } from "./layout";
 import { createRide, stepRide, type RideState } from "./ride";
@@ -84,4 +84,22 @@ test("visiting areas here leaves the city's visited gates alone", () => {
   expect(workshopStore.getState().visited).toEqual(["skills"]);
   expect(worldStore.getState().visited).toEqual([]);
   expect(worldStore.getState().card).toBeNull();
+});
+
+test("the bell is answered by the machine nearby, and by nobody out of earshot", () => {
+  const { x, z } = AREAS[1];
+  expect(hears(x + 20, z)).toBe("skills");
+  expect(hears(x, z + 44)).toBe("skills");
+  expect(hears(0, 0)).toBeNull();
+  // The main gate already opens by itself, so it has nothing to show.
+  expect(hears(AREAS[0].x, AREAS[0].z)).toBeNull();
+});
+
+test("a show runs its course once and ends exactly at rest", () => {
+  let show = { ...asleep(), skills: 1 };
+  for (let t = 0; t < SHOW_SECONDS / 2; t += 0.05) show = stepShow(show, 0.05);
+  expect(show.skills).toBeCloseTo(0.5, 1);
+  for (let t = 0; t < SHOW_SECONDS; t += 0.05) show = stepShow(show, 0.05);
+  expect(show).toEqual(asleep());
+  expect(stepShow(show, 0.05)).toBe(show);
 });
