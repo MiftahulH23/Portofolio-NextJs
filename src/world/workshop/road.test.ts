@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { createRoad, nearestOnRoad } from "./road";
+import { createRoad, nearestOnRoad, pointAt } from "./road";
 
 const POINTS = [
   { x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 40 }, { x: 20, y: 3, z: 70 }, { x: 60, y: 4, z: 80 },
@@ -43,4 +43,20 @@ test("grade is positive uphill along the path and negative downhill", () => {
   expect(nearestOnRoad(climb, 0, 50).grade).toBeCloseTo(0.1, 2);
   const down = createRoad([{ x: 0, y: 10, z: 0 }, { x: 0, y: 5, z: 50 }, { x: 0, y: 0, z: 100 }]);
   expect(nearestOnRoad(down, 0, 50).grade).toBeCloseTo(-0.1, 2);
+});
+
+test("a closed road joins without a gap, kink or step", () => {
+  const ring = createRoad([{ x: 0, y: 0, z: 0 }, { x: 40, y: 2, z: 0 }, { x: 40, y: 3, z: 40 }, { x: 0, y: 1, z: 40 }], { closed: true });
+  const first = ring.samples[0], last = ring.samples.at(-1)!;
+  expect(last.pos).toEqual(first.pos);
+  const out = ring.samples[1].pos, back = ring.samples.at(-2)!.pos;
+  const turn = Math.atan2(out.x - first.pos.x, out.z - first.pos.z) - Math.atan2(last.pos.x - back.x, last.pos.z - back.z);
+  expect(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))).toBeLessThan(0.1);
+});
+
+test("pointAt walks the road by distance, and around a closed one", () => {
+  expect(pointAt(straight, 40).pos.z).toBeCloseTo(40, 1);
+  expect(pointAt(straight, 999).pos.z).toBeCloseTo(100, 1);
+  const ring = createRoad([{ x: 0, y: 0, z: 0 }, { x: 40, y: 0, z: 0 }, { x: 40, y: 0, z: 40 }, { x: 0, y: 0, z: 40 }], { closed: true });
+  expect(pointAt(ring, ring.length + 5).pos.x).toBeCloseTo(pointAt(ring, 5).pos.x, 6);
 });

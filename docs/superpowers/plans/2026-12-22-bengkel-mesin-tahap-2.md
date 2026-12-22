@@ -200,7 +200,8 @@ export function createLayout(net: RoadNet, seed?: number): Layout;
 
 - `reserved`: lahan kosong radius 22 untuk mesin di area 2–6, di sisi jalan yang menghadap danau. Tahap 3 membangun di sana.
 - Pagar hanya di sisi luar tikungan dan di jalan setinggi ≥ 6, dengan celah tiap 30 unit, supaya pengunjung bebas keluar-masuk rumput.
-- Sekitar 140 pohon, 2 pabrik, 5 gudang kecil, 1 menara air. Geometri dibagi 3×3 wilayah agar yang di luar pandangan tidak digambar.
+- **Pulau harus ramai, bukan tanah kosong (permintaan Miftahul, 2026-12-22).** Dari titik mana pun di jalan, dalam radius 45 unit ada minimal 12 benda, termasuk minimal 1 bangunan atau benda besar dalam radius 70. Isinya: 2 pabrik, sekitar 14 rumah dan bengkel kecil, 2 kincir angin, menara air, dermaga dengan perahu, pipa, tumpukan peti dan kayu, sekitar 220 pohon, semak, batu, dan kebun bunga. Lahan `reserved` diisi pagar proyek, perancah, dan tumpukan bahan sampai tahap 3.
+- Geometri dibagi 3×3 wilayah agar yang di luar pandangan tidak digambar.
 - Penanda area 2–6: tiang bercat dengan nomor dan nama dari `ui.world.gates`, satu warna per area.
 
 - [ ] **Step 1: Tulis test yang gagal.**
@@ -209,6 +210,7 @@ export function createLayout(net: RoadNet, seed?: number): Layout;
 test("nothing solid stands on a road, in water or on reserved ground", () => { /* jarak ke jalan ≥ 8.5 */ });
 test("solid things leave at least 2.5 units between them, so no one gets wedged", () => {});
 test("each area has its sign beside the road", () => {});
+test("no stretch of road looks empty", () => { /* tiap 10 unit: ≥ 12 benda dalam 45, ≥ 1 bangunan atau benda besar dalam 70 */ });
 test("the same seed gives the same island", () => {});
 test("random riding among the obstacles always finds a way out", () => { /* 100 mulai acak: bergerak > 15 unit dalam 20 detik dengan gas + belok acak */ });
 ```
