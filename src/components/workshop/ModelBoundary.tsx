@@ -2,7 +2,7 @@
 
 import { Component, type ReactNode, Suspense } from "react";
 
-/** Shows nothing while a model loads and a stand-in if it can't, so the ride goes on either way. */
+/** Shows a stand-in while a model loads and if it can't, so there is always something to ride. */
 export class ModelBoundary extends Component<{ standIn: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -12,6 +12,6 @@ export class ModelBoundary extends Component<{ standIn: ReactNode; children: Rea
     console.error("[workshop] model failed to load; using the stand-in", error);
   }
   render() {
-    return this.state.failed ? this.props.standIn : <Suspense fallback={null}>{this.props.children}</Suspense>;
+    return this.state.failed ? this.props.standIn : <Suspense fallback={this.props.standIn}>{this.props.children}</Suspense>;
   }
 }

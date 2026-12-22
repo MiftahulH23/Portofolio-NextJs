@@ -19,6 +19,7 @@ import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
 import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
+import { WorkshopHud } from "./WorkshopHud";
 import { advance, createRideRef, type RideRef, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
@@ -26,10 +27,13 @@ declare global {
   interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState } }
 }
 
+/** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
+const keepSmooth = (): [number, number] => [55, 1000];
+
 /** The single per-frame tick; priority -1 runs before every renderer. */
-function Ride({ ride, onBell }: { ride: RideRef; onBell: () => void }) {
+function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () => void }) {
   // The on-screen buttons write to this same input.
-  const input = getRuntime().input;
+  const input = getRuntime(tier).input;
   const handlers = useMemo(() => ({ onBell, onEscape() {} }), [onBell]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
@@ -46,7 +50,8 @@ function Ride({ ride, onBell }: { ride: RideRef; onBell: () => void }) {
 export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void; onLost: () => void }) {
   const { ui } = useLanguage();
   const [ride] = useState<RideRef>(createRideRef);
-  const [tier, setTier] = useState<Tier>(() => (window.matchMedia("(pointer: coarse)").matches ? "low" : "high"));
+  const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [tier, setTier] = useState<Tier>(touch ? "low" : "high");
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
   return (
@@ -56,22 +61,23 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         aria-label={ui.world.workshop.title}
         style={{ position: "fixed", inset: 0 }}
         shadows
-        dpr={tier === "high" ? [1, 2] : [1, lowDpr]}
+        dpr={tier === "high" ? [1, 2] : Math.min(window.devicePixelRatio, lowDpr)}
         gl={{ antialias: true, powerPreference: "high-performance", toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.95 }}
         camera={{ fov: 62, near: 0.1, far: 1000, position: [112, 3, -81] }}
       >
         <ContextWatch onLost={onLost} />
         <PerformanceMonitor
+          bounds={keepSmooth}
           onDecline={() => {
-            setLowDpr(1.25);
+            setLowDpr(touch ? 1.25 : 0.85);
             setTier("low");
           }}
         />
-        <Ride ride={ride} onBell={onBell} />
+        <Ride ride={ride} tier={tier} onBell={onBell} />
         <Daylight ride={ride} tier={tier} />
         <Ground ride={ride} tier={tier} />
         <Water />
-        <Bridge ride={ride} />
+        <Bridge ride={ride} tier={tier} />
         <Scenery ride={ride} tier={tier} />
         <AreaSigns ride={ride} />
         <MainGate ride={ride} />
@@ -79,7 +85,8 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <FollowCamera ride={ride} />
         {stats !== null && <Stats tier={tier} onReport={setStats} />}
       </Canvas>
-      {stats !== null && <output className="fixed left-3 top-3 z-30 rounded-md bg-[#2b2320]/85 px-3 py-1.5 font-mono text-xs text-[#fff5e0]">{stats}</output>}
+      <WorkshopHud ride={ride} />
+      {stats !== null && <output className="fixed left-3 top-16 z-30 rounded-md bg-[#2b2320]/85 px-3 py-1.5 font-mono text-xs text-[#fff5e0]">{stats}</output>}
     </>
   );
 }

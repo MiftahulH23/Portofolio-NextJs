@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { type BufferGeometry, type Group, MeshStandardMaterial } from "three";
+import { type BufferGeometry, type Group, type Material } from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Tier } from "@/world/store";
 import { groundHeight, WATER_LEVEL } from "@/world/workshop/island";
@@ -11,13 +11,15 @@ import type { RoadNet } from "@/world/workshop/net";
 import { pointAt } from "@/world/workshop/road";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { Batch } from "./Batch";
+import { surface } from "./materials";
 import type { RideRef } from "./ride-ref";
 import { CREAM, DRAW, RED, sails, SAILS_AT, WOOD } from "./shapes";
 
 /** The island is drawn in squares this wide, so what is out of view costs nothing. */
 const REGION = 72;
 /** Regions whose middle is further off than this are drawn in their simple version. */
-const NEAR = 105, NEAR_LOW = 80;
+const NEAR = 105, NEAR_LOW = 62;
+const SIDES = [6, 8, Infinity];
 const SOFT = new Set(["bush", "flowers", "tuft"]);
 
 function fence(b: Batch, net: RoadNet, { road, from, to, side }: Fence) {
@@ -44,7 +46,7 @@ function regions({ net, layout }: RideRef, detail: 0 | 1 | 2): Region[] {
   const at = (x: number, z: number) => {
     const key = `${Math.floor(x / REGION)},${Math.floor(z / REGION)}`;
     let b = cells.get(key);
-    if (!b) cells.set(key, (b = new Batch()));
+    if (!b) cells.set(key, (b = new Batch(SIDES[detail])));
     return b;
   };
   layout.things.forEach((t, i) => {
@@ -61,7 +63,7 @@ function regions({ net, layout }: RideRef, detail: 0 | 1 | 2): Region[] {
   });
 }
 
-function Windmills({ ride, material }: { ride: RideRef; material: MeshStandardMaterial }) {
+function Windmills({ ride, material }: { ride: RideRef; material: Material }) {
   const still = usePrefersReducedMotion();
   const mills = ride.layout.things.filter((t) => t.kind === "windmill");
   const wheels = useRef<(Group | null)[]>([]);
@@ -87,7 +89,7 @@ export function Scenery({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const high = tier === "high";
   const near = useMemo(() => regions(ride, high ? 2 : 1), [ride, high]);
   const far = useMemo(() => regions(ride, 0), [ride]);
-  const material = useMemo(() => new MeshStandardMaterial({ vertexColors: true, roughness: 0.62 }), []);
+  const material = useMemo(() => surface(tier, 0.62, { vertexColors: true }), [tier]);
   useDisposeOnChange(useMemo(() => near.map((r) => r.geometry), [near]));
   useDisposeOnChange(useMemo(() => far.map((r) => r.geometry), [far]));
   useDisposeOnChange(useMemo(() => [material], [material]));

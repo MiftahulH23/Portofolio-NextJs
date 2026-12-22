@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, type Group, MeshStandardMaterial, SRGBColorSpace } from "three";
 import { useLanguage } from "@/context/LanguageContext";
@@ -17,6 +17,8 @@ import type { RideRef } from "./ride-ref";
 import { useModel } from "./useModel";
 
 const URL = "/models/main-gate.glb";
+/** Beyond this the gate is a few pixels wide per gear, so its simple version will do. */
+const DETAIL_REACH = 95;
 const GEARS = ["gear_1", "gear_2", "gear_3", "gear_4"];
 
 /** Painted lettering on the cream name board. */
@@ -68,8 +70,24 @@ function DetailedGate({ ride }: { ride: RideRef }) {
   const reduce = usePrefersReducedMotion();
   const model = useModel(URL);
   const pose = useMemo(() => rig(model), [model]);
-  useFrame(() => pose(ride.state.gateOpen, reduce));
-  return <primitive object={model} />;
+  const detailed = useRef<Group>(null), simple = useRef<Group>(null);
+  useFrame(({ camera }) => {
+    pose(ride.state.gateOpen, reduce);
+    if (!detailed.current || !simple.current) return;
+    const near = Math.hypot(camera.position.x - MAIN_GATE.x, camera.position.z - MAIN_GATE.z) < DETAIL_REACH;
+    detailed.current.visible = near;
+    simple.current.visible = !near;
+  });
+  return (
+    <>
+      <group ref={detailed}>
+        <primitive object={model} />
+      </group>
+      <group ref={simple} visible={false}>
+        <SimpleGate />
+      </group>
+    </>
+  );
 }
 
 /** Stands where the real posts do, so it blocks the bike in the same places. */

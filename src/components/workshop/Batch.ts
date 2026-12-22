@@ -14,6 +14,9 @@ export class Batch {
   private parts: BufferGeometry[] = [];
   private base = new Matrix4();
 
+  /** `maxSides` caps how round things get, for what is far away or drawn on slower devices. */
+  constructor(private maxSides = Infinity) {}
+
   /** Later shapes are placed relative to this spot. */
   from(p: Placement) {
     this.base = matrix(p);
@@ -34,9 +37,9 @@ export class Batch {
   }
 
   box = (color: number, size: V3, at: V3, turn?: V3) => this.add(new BoxGeometry(...size), color, { at, turn });
-  cylinder = (color: number, [top, bottom, height]: V3, at: V3, turn?: V3, sides = 16) => this.add(new CylinderGeometry(top, bottom, height, sides), color, { at, turn });
-  cone = (color: number, radius: number, height: number, at: V3, sides = 16) => this.add(new ConeGeometry(radius, height, sides), color, { at });
-  ball = (color: number, radius: number, at: V3, scale: V3 = [1, 1, 1], detail = 2) => this.add(new IcosahedronGeometry(radius, detail), color, { at, scale });
+  cylinder = (color: number, [top, bottom, height]: V3, at: V3, turn?: V3, sides = 16) => this.add(new CylinderGeometry(top, bottom, height, Math.min(sides, this.maxSides)), color, { at, turn });
+  cone = (color: number, radius: number, height: number, at: V3, sides = 16) => this.add(new ConeGeometry(radius, height, Math.min(sides, this.maxSides)), color, { at });
+  ball = (color: number, radius: number, at: V3, scale: V3 = [1, 1, 1], detail = 2) => this.add(new IcosahedronGeometry(radius, this.maxSides < 8 ? 0 : detail), color, { at, scale });
   /** A flat outline in x and y, given depth along z. */
   extrude = (color: number, outline: [number, number][], depth: number, at: V3, turn?: V3) =>
     this.add(new ExtrudeGeometry(new Shape(outline.map(([x, y]) => new Vector2(x, y))), { depth, bevelEnabled: false }), color, { at, turn });

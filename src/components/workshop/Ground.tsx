@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { BufferAttribute, CanvasTexture, Color, Float32BufferAttribute, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from "three";
+import { BufferAttribute, CanvasTexture, Color, Float32BufferAttribute, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mulberry32 } from "@/world/random";
 import type { Tier } from "@/world/store";
@@ -9,7 +9,7 @@ import { groundHeight, overWater, ROAD_WIDTH_HALF, shoreDistance, smoothstep, WA
 import type { Layout } from "@/world/workshop/layout";
 import type { RoadNet } from "@/world/workshop/net";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
-import { workshopMaterial } from "./materials";
+import { surface, workshopMaterial } from "./materials";
 import { ribbon } from "./ribbon";
 import type { RideRef } from "./ride-ref";
 
@@ -93,14 +93,16 @@ export function Ground({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const land = useMemo(() => terrain(net, layout, cell), [net, layout, cell]);
   const m = useMemo(() => {
     const map = pavingTexture();
-    return { ...roads(net), map, grass: new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), stone: new MeshStandardMaterial({ map, roughness: 0.82 }) };
+    return { ...roads(net), map };
   }, [net]);
   useDisposeOnChange(useMemo(() => [land], [land]));
+  const paint = useMemo(() => ({ grass: surface(tier, 0.95, { vertexColors: true }), stone: surface(tier, 0.82, { map: m.map }) }), [tier, m]);
   useDisposeOnChange(useMemo(() => Object.values(m), [m]));
+  useDisposeOnChange(useMemo(() => Object.values(paint), [paint]));
   return (
     <>
-      <mesh renderOrder={2} geometry={land} material={m.grass} receiveShadow />
-      <mesh renderOrder={1} geometry={m.paving} material={m.stone} receiveShadow />
+      <mesh renderOrder={2} geometry={land} material={paint.grass} receiveShadow />
+      <mesh renderOrder={1} geometry={m.paving} material={paint.stone} receiveShadow />
       <mesh geometry={m.kerbs} material={workshopMaterial("wood")} receiveShadow />
     </>
   );

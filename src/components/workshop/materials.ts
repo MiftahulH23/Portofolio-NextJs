@@ -1,4 +1,5 @@
-import { MeshStandardMaterial } from "three";
+import { MeshLambertMaterial, MeshStandardMaterial, type Texture } from "three";
+import type { Tier } from "@/world/store";
 
 export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "brass" | "steel" | "wood" | "rubber";
 
@@ -21,4 +22,9 @@ export function workshopMaterial(name: string): MeshStandardMaterial {
   let material = cache.get(key);
   if (!material) cache.set(key, (material = new MeshStandardMaterial({ name: key, ...PALETTE[key] })));
   return material;
+}
+
+/** For the large painted surfaces. Slower devices get a cheaper kind without reflections; the caller disposes it. */
+export function surface(tier: Tier, roughness: number, look: { vertexColors?: boolean; map?: Texture }) {
+  return tier === "high" ? new MeshStandardMaterial({ ...look, roughness }) : new MeshLambertMaterial(look);
 }

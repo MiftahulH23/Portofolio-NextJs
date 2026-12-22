@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { MeshStandardMaterial } from "three";
+import type { Tier } from "@/world/store";
 import { overWater, ROAD_WIDTH_HALF, WATER_LEVEL } from "@/world/workshop/island";
 import type { RoadNet } from "@/world/workshop/net";
 import { pointAt } from "@/world/workshop/road";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { Batch } from "./Batch";
+import { surface } from "./materials";
 import { BRASS, CREAM, DARK_WOOD, GREEN, RED, STEEL } from "./shapes";
 import type { RideRef } from "./ride-ref";
 
@@ -14,8 +15,8 @@ const PLANK = 0.62, POST = 3.1, SPANS = 3, RISE = 7;
 const PLANKS = [0xc08c50, 0xb58148, 0xc99a5e, 0xad7a42];
 
 /** A timber deck hung from green steel arches, on piers in the lake. */
-function bridge(net: RoadNet) {
-  const b = new Batch(), road = net.bridge;
+function bridge(net: RoadNet, maxSides: number) {
+  const b = new Batch(maxSides), road = net.bridge;
   const deck = road.samples.filter((p) => overWater({ ...pointAt(road, p.s) }));
   const from = deck[0].s - 0.4, to = deck[deck.length - 1].s + 0.4, length = to - from;
   const at = (s: number) => {
@@ -83,8 +84,11 @@ function bridge(net: RoadNet) {
   return b.build();
 }
 
-export function Bridge({ ride }: { ride: RideRef }) {
-  const m = useMemo(() => ({ geometry: bridge(ride.net), material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }) }), [ride.net]);
-  useDisposeOnChange(useMemo(() => Object.values(m), [m]));
-  return <mesh geometry={m.geometry} material={m.material} castShadow receiveShadow />;
+export function Bridge({ ride, tier }: { ride: RideRef; tier: Tier }) {
+  const high = tier === "high";
+  const geometry = useMemo(() => bridge(ride.net, high ? 14 : 7), [ride.net, high]);
+  const material = useMemo(() => surface(tier, 0.6, { vertexColors: true }), [tier]);
+  useDisposeOnChange(useMemo(() => [geometry], [geometry]));
+  useDisposeOnChange(useMemo(() => [material], [material]));
+  return <mesh geometry={geometry} material={material} castShadow receiveShadow />;
 }

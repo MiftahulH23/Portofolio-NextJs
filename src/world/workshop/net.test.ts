@@ -29,10 +29,12 @@ test("both bridge ends meet the loop at the same place and height", () => {
 test("the loop is about 860 units and never comes within 40 of itself", () => {
   expect(loop.length).toBeGreaterThan(830);
   expect(loop.length).toBeLessThan(890);
+  let nearest = Infinity;
   for (const a of loop.samples) for (const b of loop.samples) {
     const along = Math.abs(a.s - b.s);
-    if (Math.min(along, loop.length - along) > 63) expect(Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z)).toBeGreaterThan(40);
+    if (Math.min(along, loop.length - along) > 63) nearest = Math.min(nearest, Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z));
   }
+  expect(nearest).toBeGreaterThan(40);
 });
 
 test("the quick search agrees with a full search", () => {

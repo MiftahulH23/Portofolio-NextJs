@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Group } from "three";
+import { type Group, Light, type Material, Mesh, Sprite } from "three";
 import type { BikeState } from "@/world/bike";
 import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
@@ -54,8 +54,26 @@ function DetailedBike({ ride }: { ride: RideRef }) {
   );
 }
 
+/** The city's bike without its headlight and glow: by day they do nothing but slow the first seconds down. */
+function plainBike() {
+  const model = createBikeModel();
+  model.group.traverse((o) => {
+    if (o instanceof Light || o instanceof Sprite) o.visible = false;
+  });
+  return model;
+}
+
+function dropBike(group: Group) {
+  group.traverse((o) => {
+    if (!(o instanceof Mesh || o instanceof Sprite)) return;
+    o.geometry.dispose();
+    (o.material as Material).dispose();
+  });
+}
+
 function SimpleBike({ ride }: { ride: RideRef }) {
-  const model = useMemo(() => createBikeModel(), []);
+  const model = useMemo(() => plainBike(), []);
+  useDisposeOnChange(useMemo(() => [{ dispose: () => dropBike(model.group) }], [model]));
   useFrame((_, dt) => {
     applyBikePose(model, ride.state.bike, getRuntime().input, true, Math.min(dt, MAX_DT));
     stand(model.group, ride);

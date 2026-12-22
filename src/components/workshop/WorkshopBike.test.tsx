@@ -5,10 +5,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { createRideRef } from "./ride-ref";
 import { WorldErrorBoundary } from "../hud/WorldErrorBoundary";
 
-const standIn = vi.hoisted(() => ({ frames: [] as ((state: unknown, dt: number) => void)[], pose: vi.fn(), model: null as unknown }));
+const standIn = vi.hoisted(() => ({ frames: [] as ((state: unknown, dt: number) => void)[], pose: vi.fn(), model: null as unknown, waiting: null as Promise<void> | null }));
 vi.mock("@react-three/fiber", () => ({ useFrame: (f: (state: unknown, dt: number) => void) => void standIn.frames.push(f) }));
 vi.mock("./useModel", () => ({
   useModel: () => {
+    if (standIn.waiting) throw standIn.waiting;
     if (standIn.model) return standIn.model;
     throw new Error("404");
   },
@@ -49,4 +50,15 @@ test("StrictMode's double render does not leave a second rider on the bike", () 
   standIn.model = null;
   expect(model.children).toHaveLength(4);
   expect(container.querySelectorAll("primitive")).toHaveLength(2);
+});
+
+test("while the model downloads, the stand-in bike is shown and rides", () => {
+  standIn.waiting = new Promise(() => {});
+  standIn.pose.mockClear();
+  const ride = createRideRef();
+  const { container } = render(<WorkshopBike ride={ride} tier="high" />);
+  standIn.waiting = null;
+  expect(container.querySelectorAll("primitive")).toHaveLength(1);
+  standIn.frames.at(-1)!(null, 1 / 60);
+  expect(standIn.pose).toHaveBeenCalledOnce();
 });
