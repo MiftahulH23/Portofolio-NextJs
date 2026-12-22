@@ -1,0 +1,12 @@
+partdown 2
+part "Rear cog" {
+  material "360 brass"
+  color "#d3a13c"
+  made by machine
+  sketch plan on yz(-48) {
+    holes = repeat(circle(d: 8), at: ring(center: [0, 0], d: 48, count: 6))
+    outline = gear(18, module: 4) - circle(d: 30) - holes
+  }
+  cog = extrude(plan, 6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

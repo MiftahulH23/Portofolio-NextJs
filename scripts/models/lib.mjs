@@ -8,23 +8,20 @@ import { mergeGeometries, mergeVertices, toCreasedNormals } from "three/examples
 
 /**
  * @typedef {{ name: string, parent?: string, pivot: number[] }} ModelNode
- * @typedef {{ file: string, node: string, material: string }} ModelPart
+ * @typedef {{ file: string, node: string, material: string, offset?: number[] }} ModelPart
  * @typedef {{ name: string, maxTriangles: number, maxBytes: number, nodes: ModelNode[], parts: ModelPart[] }} Manifest
  */
 
 const CREASE = (35 * Math.PI) / 180;
-/** Parts this small are already as simple as they can be. */
-const MIN_TRIANGLES = 12;
-
 /** CAD millimetres, Z up, front -Y → world metres, Y up, front +Z. `+ 0` turns -0 into 0. */
 export const toWorld = ([x, y, z]) => [x / 1000, z / 1000, -y / 1000 + 0];
 
-/** @param {ArrayBuffer} buffer @param {number[]} pivot */
-function loadPart(buffer, pivot) {
+/** @param {ArrayBuffer} buffer @param {number[]} pivot @param {number[]} [offset] CAD millimetres */
+function loadPart(buffer, pivot, [ox, oy, oz] = [0, 0, 0]) {
   const source = new STLLoader().parse(buffer).getAttribute("position");
   const out = new Float32Array(source.count * 3);
   for (let i = 0; i < source.count; i++) {
-    const p = toWorld([source.getX(i), source.getY(i), source.getZ(i)]);
+    const p = toWorld([source.getX(i) + ox, source.getY(i) + oy, source.getZ(i) + oz]);
     for (let a = 0; a < 3; a++) out[i * 3 + a] = p[a] - pivot[a];
   }
   const g = new BufferGeometry();
@@ -42,6 +39,18 @@ function simplify(g, target) {
 
 const triangleCount = (g) => g.index.count / 3;
 
+/** The most triangles one part may have: simple parts keep all of theirs, and dense ones split what is left. */
+function triangleCap(counts, budget) {
+  const sorted = [...counts].sort((a, b) => a - b);
+  let left = budget;
+  for (let i = 0; i < sorted.length; i++) {
+    const fair = Math.floor(left / (sorted.length - i));
+    if (sorted[i] > fair) return fair;
+    left -= sorted[i];
+  }
+  return Infinity;
+}
+
 /**
  * @param {Manifest} manifest
  * @param {(file: string) => Promise<ArrayBuffer>} readStl
@@ -54,10 +63,9 @@ export async function buildGlb(manifest, readStl) {
   await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready]);
 
   const parts = await Promise.all(
-    manifest.parts.map(async (p) => ({ ...p, geometry: loadPart(await readStl(p.file), nodeSpecs.get(p.node).pivot) })),
+    manifest.parts.map(async (p) => ({ ...p, geometry: loadPart(await readStl(p.file), nodeSpecs.get(p.node).pivot, p.offset) })),
   );
-  const total = parts.reduce((n, p) => n + triangleCount(p.geometry), 0);
-  const share = Math.min(1, manifest.maxTriangles / total);
+  const cap = triangleCap(parts.map((p) => triangleCount(p.geometry)), manifest.maxTriangles);
 
   const doc = new Document();
   const buffer = doc.createBuffer();
@@ -79,7 +87,7 @@ export async function buildGlb(manifest, readStl) {
       const shapes = own
         .filter((p) => p.material === name)
         .map(({ geometry }) => {
-          const small = simplify(geometry, Math.max(MIN_TRIANGLES, Math.floor(triangleCount(geometry) * share)));
+          const small = simplify(geometry, cap);
           return toCreasedNormals(small, CREASE);
         });
       const g = mergeVertices(mergeGeometries(shapes), 1e-5);

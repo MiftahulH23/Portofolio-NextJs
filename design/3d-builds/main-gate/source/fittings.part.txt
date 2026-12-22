@@ -1,0 +1,20 @@
+partdown 2
+part "Brass fittings" {
+  material "360 brass"
+  color "#d3a13c"
+  made by turn
+  let x = 7200
+  // Finials on the roofs
+  sketch half on xz { shape = polygon([[x, 9450], [x + 230, 9450], [x + 230, 9540], [x + 120, 9600], [x + 90, 9760], [x + 210, 9880], [x + 250, 10010], [x + 200, 10140], [x + 90, 10230], [x, 10420]]) }
+  finial = revolve(half, axis: y, at: x)
+  // Steam pipe with flanges, up each tower
+  pipe = tube(along: [[6480, 700, 330], [6480, 700, 5300], [7200, 700, 5300], [7200, 700, 8300]], d: 150, bend: 260)
+  sketch flange_plan on xy(1500) { flange = circle(d: 270, center: [6480, 700]) }
+  flange = extrude(flange_plan, 90)
+  flanges = repeat(flange, count: 3, by: [0, 0, 1350])
+  // Pressure gauge
+  sketch gauge_plan on xz(-560) { gauge = circle(d: 620, center: [7200, 3700]) }
+  gauge = extrude(gauge_plan, 180, down: true)
+  other_side = mirror(finial + pipe + flange + flanges + gauge, across: yz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

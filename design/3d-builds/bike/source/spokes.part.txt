@@ -1,0 +1,10 @@
+partdown 2
+part "Spokes" {
+  material "304 stainless"
+  color "#c3c8cc"
+  bought
+  param count: count = 24 in 16..36 "Spokes"
+  sketch star on yz { spokes = spin(rect(368, 5, center: [198, 0]), count: count) }
+  spokes = extrude(star, 5, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

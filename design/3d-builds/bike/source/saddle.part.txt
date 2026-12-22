@@ -1,0 +1,10 @@
+partdown 2
+part "Saddle" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#6b4a35"
+  bought
+  sketch plan on xy(1112) { outline = path([0, 150], spline([[42, 185], [58, 270], [122, 350], [112, 430], [0, 446], [-112, 430], [-122, 350], [-58, 270], [-42, 185], [0, 150]])) }
+  pad = extrude(plan, 46)
+  soft = fillet(edges(pad.top, pad.sides), 20)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Chainring" {
+  material "360 brass"
+  color "#d3a13c"
+  made by machine
+  sketch plan on yz(-48) {
+    windows = repeat(circle(d: 34), at: ring(center: [0, 0], d: 92, count: 6))
+    outline = gear(38, module: 4) - windows - circle(d: 24)
+  }
+  chainring = extrude(plan, 6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

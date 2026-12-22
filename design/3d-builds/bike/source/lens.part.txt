@@ -1,0 +1,9 @@
+partdown 2
+part "Lens" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#fff3d0"
+  bought
+  sketch half on xy(1122) { shape = polygon([[0, -650], [50, -652], [57, -670], [40, -680], [0, -686]]) }
+  lens = revolve(half, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

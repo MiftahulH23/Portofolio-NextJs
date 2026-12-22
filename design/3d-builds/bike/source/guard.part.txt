@@ -1,0 +1,14 @@
+partdown 2
+part "Chain guard" {
+  material "1018 steel"
+  color "#efe3c8"
+  made by laser then bend then coat
+  sketch plan on yz(-64) {
+    body = slot(from: [0, 480], to: [600, 462], width: 196, end_width: 104)
+    window = slot(from: [130, 476], to: [430, 467], width: 60, end_width: 44)
+    hub_window = circle(d: 128, center: [0, 480])
+    outline = body - window - hub_window
+  }
+  plate = extrude(plan, 4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

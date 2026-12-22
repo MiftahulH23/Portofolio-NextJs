@@ -1,0 +1,18 @@
+partdown 2
+part "Door frame" {
+  material "1018 steel"
+  color "#b8432f"
+  made by saw then weld then coat
+  // 1 is the right leaf
+  param side: count = 0 in 0..1 "Leaf"
+  let s = [-1, 1][side]
+  sketch plan on xz(-90) {
+    outer = rect(6320, 5250, center: [s * 3260, 3035])
+    inner = rect(5840, 4770, center: [s * 3260, 3035])
+    bar = rect(6000, 220, center: [s * 3260, 3035])
+    brace = stroke([[s * 6200, 560], [s * 320, 2980]], width: 200) + stroke([[s * 6200, 3090], [s * 320, 5510]], width: 200)
+    outline = (outer - inner) + bar + (brace & outer)
+  }
+  leaf = extrude(plan, 180)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

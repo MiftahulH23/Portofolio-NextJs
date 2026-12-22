@@ -1,0 +1,32 @@
+partdown 2
+part "Towers" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by laser then weld then coat
+  param opening: length = 13000 in 12000..14000 "Clear opening"
+  let x = opening / 2 + 700
+
+  // Each tower is four angle posts with braces between them
+  sketch post_plan on xy(900) { posts = repeat(rect(170, 170), at: grid(center: [x, 0], count: [2, 2], step: [930, 930])) }
+  posts = extrude(post_plan, 7700)
+  sketch ring_plan on xy(900) { band = rect(1100, 1100, center: [x, 0]) - rect(900, 900, center: [x, 0]) }
+  ring_low = extrude(ring_plan, 160)
+  rings = repeat(ring_low, count: 5, by: [0, 0, 1885])
+  // Diagonals on the two broad faces
+  sketch brace_plan on xz(-500) {
+    a = stroke([[x - 440, 1020], [x + 440, 2820]], width: 90) + stroke([[x + 440, 1020], [x - 440, 2820]], width: 90)
+    b = repeat(a, at: [[0, 0], [0, 1885], [0, 3770], [0, 5655]])
+  }
+  brace = extrude(brace_plan, 50)
+  back_brace = repeat(brace, count: 2, by: [0, -950, 0])
+  other_tower = mirror(posts + ring_low + rings + brace + back_brace, across: yz)
+  // Lattice beam between the towers
+  sketch chord_plan on yz(-7000) { chords = repeat(rect(180, 180), at: [[-420, 5870], [420, 5870], [-420, 8500], [420, 8500]]) }
+  chords = extrude(chord_plan, 14000)
+  sketch web_plan on xz(-470) {
+    z1 = stroke([[-6200, 5900], [-5167, 8470], [-4133, 5900], [-3100, 8470], [-2067, 5900], [-1033, 8470], [0, 5900], [1033, 8470], [2067, 5900], [3100, 8470], [4133, 5900], [5167, 8470], [6200, 5900]], width: 110)
+  }
+  web = extrude(web_plan, 60)
+  back_web = repeat(web, count: 2, by: [0, -880, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

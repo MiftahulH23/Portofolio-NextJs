@@ -1,0 +1,19 @@
+partdown 2
+part "Door hardware" {
+  material "360 brass"
+  color "#d3a13c"
+  made by laser then machine
+  param side: count = 0 in 0..1 "Leaf"
+  let s = [-1, 1][side]
+  // Hinge straps, on the side the rider sees
+  sketch strap_plan on xz(-92) {
+    straps = slot(from: [s * 6250, 1400], to: [s * 3600, 1400], width: 260, end_width: 120) + slot(from: [s * 6250, 4700], to: [s * 3600, 4700], width: 260, end_width: 120)
+    medal = circle(d: 900, center: [s * 3260, 3035]) - circle(d: 520, center: [s * 3260, 3035])
+  }
+  straps = extrude(strap_plan, 70, down: true)
+  sketch knuckle_plan on xy(1250) { knuckle = circle(d: 260, center: [s * 6500, 0]) - circle(d: 154, center: [s * 6500, 0]) }
+  knuckle = extrude(knuckle_plan, 300)
+  knuckles = repeat(knuckle, count: 2, by: [0, 0, 3300])
+  handle = tube(along: [[s * 420, 60, 2300], [s * 420, 330, 2300], [s * 420, 330, 3700], [s * 420, 60, 3700]], d: 110, bend: 160)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

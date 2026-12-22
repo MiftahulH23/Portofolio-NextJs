@@ -1,0 +1,23 @@
+partdown 2
+part "Shafts, hinges and rivets" {
+  material "304 stainless"
+  color "#aeb4b8"
+  made by turn
+  let x = 7200
+  // One shaft for each gear, through both chords of the beam
+  sketch shaft_plan on xz(560) { shafts = repeat(circle(d: 240), at: [[-3360, 7200], [-960, 7200], [960, 7200], [3360, 7200]]) }
+  shafts = extrude(shaft_plan, 1420, down: true)
+  sketch cap_plan on xz(-860) { caps = repeat(ngon(6, across: 360), at: [[-3360, 7200], [-960, 7200], [960, 7200], [3360, 7200]]) }
+  caps = extrude(cap_plan, 120, down: true)
+  // Bearing plates that carry the shafts
+  sketch bearing_plan on xz(-440) { bearings = repeat(rect(420, 2700, center: [0, 0]), at: [[-3360, 7190], [-960, 7190], [960, 7190], [3360, 7190]]) }
+  bearings = extrude(bearing_plan, 80, down: true)
+  // Hinge pins
+  sketch pin_plan on xy(500) { pins = circle(d: 150, center: [6500, 0]) + circle(d: 150, center: [-6500, 0]) }
+  pins = extrude(pin_plan, 5300)
+  // Rivets on the tower rings, toward the road
+  sketch rivet_plan on xz(-550) { rivets = repeat(ngon(6, across: 80), at: grid(center: [x, 4750], count: [4, 5], step: [270, 1885])) }
+  rivets = extrude(rivet_plan, 40, down: true)
+  more_rivets = mirror(rivets, across: yz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

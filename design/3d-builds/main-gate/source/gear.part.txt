@@ -1,0 +1,24 @@
+partdown 2
+part "Gate gear" {
+  material "360 brass"
+  color "#d3a13c"
+  made by cast then machine
+  param teeth: count = 36 in 18..48 "Teeth"
+  param spokes: count = 6 in 4..8 "Windows"
+  param turned: angle = 0 in -20..20 "Start angle"
+  let m = 80
+  let r = m * teeth / 2
+  // Meshing gears share one module
+  sketch plan on xz {
+    body = gear(teeth, module: m, turn: turned)
+    ring_gap = circle(r: r * 0.76) - circle(r: r * 0.3)
+    arms = spin(rect(r, r * 0.17, center: [r / 2, 0]), count: spokes)
+    bore = circle(d: 250)
+    outline = body - (ring_gap - arms) - bore
+  }
+  wheel = extrude(plan, 200, down: true)
+  // Raised hub
+  sketch hub_plan on xz { hub = circle(r: r * 0.24) - circle(d: 250) }
+  hub = extrude(hub_plan, 280, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Tower roofs" {
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#b8432f"
+  made by form
+  let x = 7200
+  sketch low on xy(8740) { outline = rect(1640, 1640, center: [x, 0]) }
+  sketch high on xy(9500) { outline = rect(420, 420, center: [x, 0]) }
+  roof = loft([low, high])
+  other_roof = mirror(roof, across: yz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Saddle springs" {
+  material "360 brass"
+  color "#d3a13c"
+  bought
+  // rough: plain rings stand in for coils
+  sketch coil_plan on xy(1086) { rings = circle(d: 34, center: [62, 372]) + circle(d: 34, center: [-62, 372]) }
+  coil = extrude(coil_plan, 5)
+  coils = repeat(coil, count: 4, by: [0, 0, 9])
+  sketch core_plan on xy(1078) { cores = circle(d: 24, center: [62, 372]) + circle(d: 24, center: [-62, 372]) + rect(150, 24, center: [0, 372]) + rect(24, 110, center: [0, 330]) }
+  cores = extrude(core_plan, 12)
+  sketch rod_plan on xy(1078) { rods = circle(d: 22, center: [62, 372]) + circle(d: 22, center: [-62, 372]) }
+  rods = extrude(rod_plan, 40)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

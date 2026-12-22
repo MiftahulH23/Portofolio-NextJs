@@ -1,0 +1,18 @@
+partdown 2
+part "Crate" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#c99a5f"
+  made by saw then "nail"
+  param width: length = 380 in 300..420 "Width"
+  param depth: length = 330 in 260..380 "Depth"
+  let c = [0, 650]
+  sketch floor_plan on xy(1010) { board = rect(width, depth, center: c) }
+  floor_board = extrude(floor_plan, 14)
+  // Corner posts tie the slats together
+  sketch post_plan on xy(1010) { posts = repeat(rect(26, 26), at: grid(center: c, count: [2, 2], step: [width - 54, depth - 54])) }
+  posts = extrude(post_plan, 236)
+  sketch slat_plan on xy(1024) { band = rect(width, depth, center: c) - rect(width - 28, depth - 28, center: c) }
+  slat = extrude(slat_plan, 48)
+  upper_slats = repeat(slat, count: 4, by: [0, 0, 59])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

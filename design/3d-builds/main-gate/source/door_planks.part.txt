@@ -1,0 +1,11 @@
+partdown 2
+part "Door planks" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#c99a5f"
+  made by saw then coat
+  param side: count = 0 in 0..1 "Leaf"
+  let s = [-1, 1][side]
+  sketch plan on xz(-45) { planks = repeat(rect(560, 4860), at: row(from: [s * 590, 3035], to: [s * 5930, 3035], count: 10)) }
+  planks = extrude(plan, 90)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

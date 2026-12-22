@@ -1,0 +1,23 @@
+partdown 2
+part "Handlebar" {
+  material "304 stainless"
+  color "#c3c8cc"
+  made by bend then weld
+  sketch steerer_plan on xy(1114) { steerer = circle(d: 34, center: [0, -482]) }
+  steerer = extrude(steerer_plan, 60)
+  stem = tube(along: [[0, -482, 1165], [0, -530, 1232]], d: 28)
+  // Swept back, so the rider sits upright
+  bar = tube(along: [[-320, -395, 1304], [-190, -455, 1304], [-70, -530, 1232], [70, -530, 1232], [190, -455, 1304], [320, -395, 1304]], d: 22, bend: 55)
+  lever = tube(along: [[215, -478, 1296], [300, -448, 1282]], d: 9)
+  lever_left = mirror(lever, across: yz)
+  mount = tube(along: [[205, -448, 1304], [215, -478, 1296]], d: 14)
+  mount_left = mirror(mount, across: yz)
+  // Axle nuts and the fender's stays
+  sketch nut_plan on yz(65) { nut = ngon(6, across: 28, center: [-620, 460]) }
+  nut = extrude(nut_plan, 13)
+  nut_left = mirror(nut, across: yz)
+  sketch axle_plan on yz { axle = circle(d: 14, center: [-620, 460]) }
+  axle = extrude(axle_plan, 164, both: true)
+  lamp_arm = tube(along: [[0, -482, 1130], [0, -585, 1122]], d: 14)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

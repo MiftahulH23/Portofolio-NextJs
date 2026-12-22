@@ -96,3 +96,21 @@ test("rejects a part whose node is not declared", async () => {
 test("rejects output above maxBytes", async () => {
   await expect(buildGlb({ ...manifest, maxBytes: 10 }, read)).rejects.toThrow(/exceeds 10 bytes/);
 });
+
+test("an offset places a part drawn at its own origin", async () => {
+  const centred = { ...manifest, parts: [{ file: "ball.stl", node: "wheel_front", material: "brass", offset: [0, -620, 460] }] };
+  const { min, max } = bounds(await parse((await buildGlb(centred, read)).glb));
+  expect((min[1] + max[1]) / 2).toBeCloseTo(0.46, 2);
+  expect((min[2] + max[2]) / 2).toBeCloseTo(0.62, 2);
+});
+
+test("a dense part does not eat into the detail of a simple one", async () => {
+  files["disc.stl"] = new SphereGeometry(100, 12, 10);
+  const simple = { file: "disc.stl", node: "fork", material: "steel" };
+  const alone = await buildGlb({ ...manifest, parts: [simple] }, read);
+  const count = async (glb: Uint8Array) =>
+    find(await parse(glb), "fork").listChildren().flatMap((n) => n.getMesh()?.listPrimitives() ?? []).find((p) => p.getMaterial()!.getName() === "steel")!.getIndices()!.getCount() / 3;
+  const both = await buildGlb({ ...manifest, maxTriangles: 2000, parts: [simple, { file: "ball.stl", node: "fork", material: "brass" }] }, read);
+  expect(await count(both.glb)).toBe(alone.triangles);
+  expect(both.triangles).toBeLessThanOrEqual(2000);
+});

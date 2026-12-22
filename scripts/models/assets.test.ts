@@ -1,0 +1,50 @@
+// @vitest-environment node
+import { readFile } from "node:fs/promises";
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { getBounds } from "@gltf-transform/functions";
+import { MeshoptDecoder } from "meshoptimizer";
+import { expect, test } from "vitest";
+
+const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "brass", "steel", "wood", "rubber"];
+type V3 = [number, number, number];
+interface Contract { name: string; nodes: Record<string, V3>; min: V3; max: V3 }
+
+/** `nodes` holds world pivots; `min` and `max` bound the overall size. */
+const MODELS: Contract[] = [
+  {
+    name: "bike",
+    nodes: { frame: [0, 0, 0], fork: [0, 0, 0.5], wheel_front: [0, 0.46, 0.62], wheel_rear: [0, 0.46, -0.62], crank: [0, 0.48, 0] },
+    min: [0.5, 1.2, 1.9],
+    max: [0.8, 1.6, 2.3],
+  },
+  {
+    name: "main-gate",
+    nodes: { frame: [0, 0, 0], door_left: [-6.5, 0, 0], door_right: [6.5, 0, 0], gear_1: [-3.36, 7.2, -0.56], gear_2: [-0.96, 7.2, -0.56], gear_3: [0.96, 7.2, -0.56], gear_4: [3.36, 7.2, -0.56] },
+    min: [14, 8, 1],
+    max: [19, 12, 3],
+  },
+];
+
+test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }) => {
+  const bytes = new Uint8Array(await readFile(`public/models/${name}.glb`));
+  expect(bytes.byteLength).toBeLessThanOrEqual(400 * 1024);
+  await MeshoptDecoder.ready;
+  const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder }).readBinary(bytes);
+  const root = doc.getRoot();
+  for (const [node, pivot] of Object.entries(nodes)) {
+    const found = root.listNodes().find((n) => n.getName() === node);
+    expect(found, node).toBeDefined();
+    found!.getWorldTranslation().forEach((v, i) => expect(Math.abs(v - pivot[i]), `${node} axis ${i}`).toBeLessThan(0.005));
+  }
+  let triangles = 0;
+  for (const node of root.listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) triangles += p.getIndices()!.getCount() / 3;
+  expect(triangles).toBeLessThanOrEqual(25_000);
+  const box = getBounds(root.listScenes()[0]);
+  for (let a = 0; a < 3; a++) {
+    expect(box.max[a] - box.min[a]).toBeGreaterThanOrEqual(min[a]);
+    expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
+  }
+  expect(Math.abs(box.min[1])).toBeLessThan(0.02);
+  for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
+});

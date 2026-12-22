@@ -48,3 +48,6 @@ next-env.d.ts
 /test-results/
 lighthouse*.json
 /.shots/
+
+# STL exports of the 3D Builds designs (regenerate from design/3d-builds/*/source)
+/design/3d-builds/*/stl/

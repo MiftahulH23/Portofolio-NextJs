@@ -1,0 +1,121 @@
+{
+  "name": "main-gate",
+  "maxTriangles": 25000,
+  "maxBytes": 409600,
+  "nodes": [
+    {
+      "name": "frame",
+      "pivot": [0, 0, 0]
+    },
+    {
+      "name": "door_left",
+      "pivot": [-6.5, 0, 0]
+    },
+    {
+      "name": "door_right",
+      "pivot": [6.5, 0, 0]
+    },
+    {
+      "name": "gear_1",
+      "pivot": [-3.36, 7.2, -0.56]
+    },
+    {
+      "name": "gear_2",
+      "pivot": [-0.96, 7.2, -0.56]
+    },
+    {
+      "name": "gear_3",
+      "pivot": [0.96, 7.2, -0.56]
+    },
+    {
+      "name": "gear_4",
+      "pivot": [3.36, 7.2, -0.56]
+    }
+  ],
+  "parts": [
+    {
+      "file": "towers.stl",
+      "node": "frame",
+      "material": "paint_green"
+    },
+    {
+      "file": "stone.stl",
+      "node": "frame",
+      "material": "paint_cream"
+    },
+    {
+      "file": "timber.stl",
+      "node": "frame",
+      "material": "wood"
+    },
+    {
+      "file": "roofs.stl",
+      "node": "frame",
+      "material": "paint_red"
+    },
+    {
+      "file": "fittings.stl",
+      "node": "frame",
+      "material": "brass"
+    },
+    {
+      "file": "steel.stl",
+      "node": "frame",
+      "material": "steel"
+    },
+    {
+      "file": "left_frame.stl",
+      "node": "door_left",
+      "material": "paint_red"
+    },
+    {
+      "file": "left_planks.stl",
+      "node": "door_left",
+      "material": "wood"
+    },
+    {
+      "file": "left_hardware.stl",
+      "node": "door_left",
+      "material": "brass"
+    },
+    {
+      "file": "right_frame.stl",
+      "node": "door_right",
+      "material": "paint_red"
+    },
+    {
+      "file": "right_planks.stl",
+      "node": "door_right",
+      "material": "wood"
+    },
+    {
+      "file": "right_hardware.stl",
+      "node": "door_right",
+      "material": "brass"
+    },
+    {
+      "file": "gear_a.stl",
+      "node": "gear_1",
+      "material": "brass",
+      "offset": [-3360, 560, 7200]
+    },
+    {
+      "file": "gear_b.stl",
+      "node": "gear_2",
+      "material": "paint_mustard",
+      "offset": [-960, 560, 7200]
+    },
+    {
+      "file": "gear_c.stl",
+      "node": "gear_3",
+      "material": "paint_mustard",
+      "offset": [960, 560, 7200]
+    },
+    {
+      "file": "gear_d.stl",
+      "node": "gear_4",
+      "material": "brass",
+      "offset": [3360, 560, 7200]
+    }
+  ]
+}

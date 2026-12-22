@@ -1,0 +1,19 @@
+partdown 2
+part "Crank arms" {
+  material "304 stainless"
+  color "#c3c8cc"
+  made by forge then machine
+  param throw: length = 170 in 150..180 "Crank length"
+  sketch axle_plan on yz(-92) { axle = circle(d: 24) }
+  axle = extrude(axle_plan, 184)
+  // Opposite arms, forward on the chain side
+  sketch right_plan on yz(-92) { arm = slot(from: [0, 0], to: [-throw, 0], width: 38, end_width: 28) }
+  right_arm = extrude(right_plan, 14)
+  sketch left_plan on yz(78) { arm = slot(from: [0, 0], to: [throw, 0], width: 38, end_width: 28) }
+  left_arm = extrude(left_plan, 14)
+  sketch right_pin_plan on yz(-198) { pin = circle(d: 14, center: [-throw, 0]) }
+  right_pin = extrude(right_pin_plan, 112)
+  sketch left_pin_plan on yz(86) { pin = circle(d: 14, center: [throw, 0]) }
+  left_pin = extrude(left_pin_plan, 112)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

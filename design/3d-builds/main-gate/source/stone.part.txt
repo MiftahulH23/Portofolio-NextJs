@@ -1,0 +1,18 @@
+partdown 2
+part "Plinths and trim" {
+  material "Concrete" (density: 0.0024 g/mm3)
+  color "#efe3c8"
+  made by cast
+  let x = 7200
+  sketch foot_plan on xy { feet = rect(1700, 1700, center: [x, 0], corner: 90) + rect(1700, 1700, center: [-x, 0], corner: 90) }
+  foot = extrude(foot_plan, 320)
+  sketch step_plan on xy(300) { steps = rect(1420, 1420, center: [x, 0], corner: 60) + rect(1420, 1420, center: [-x, 0], corner: 60) }
+  step = extrude(step_plan, 620)
+  // Caps over the towers
+  sketch cap_plan on xy(8560) { caps = rect(1450, 1450, center: [x, 0], corner: 60) + rect(1450, 1450, center: [-x, 0], corner: 60) }
+  cap = extrude(cap_plan, 190)
+  // The name board's two faces
+  sketch board_plan on xz(-170) { board = rect(10500, 2000, center: [0, 9860]) }
+  board = extrude(board_plan, 340)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

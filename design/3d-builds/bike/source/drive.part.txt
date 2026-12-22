@@ -1,0 +1,27 @@
+partdown 2
+part "Chain and axle nuts" {
+  material "304 stainless"
+  color "#c3c8cc"
+  bought
+  // The chain's two runs, drawn as one band
+  sketch loop on yz(-49) {
+    outer = slot(from: [0, 480], to: [620, 460], width: 164, end_width: 84)
+    inner = slot(from: [0, 480], to: [620, 460], width: 152, end_width: 72)
+    band = outer - inner
+  }
+  chain = extrude(loop, 8)
+  sketch nut_plan on yz(66) { nut = ngon(6, across: 30, center: [620, 460]) }
+  nut = extrude(nut_plan, 14)
+  nut_left = mirror(nut, across: yz)
+  sketch axle_plan on yz { axle = circle(d: 14, center: [620, 460]) }
+  axle = extrude(axle_plan, 172, both: true)
+  // Rack: two hoops and their legs, over the fender
+  deck = tube(along: [[-105, 440, 1003], [-105, 820, 1003], [105, 820, 1003], [105, 440, 1003], [-105, 440, 1003]], d: 12, bend: 0)
+  leg = tube(along: [[84, 622, 462], [105, 720, 1003]], d: 11)
+  leg_left = mirror(leg, across: yz)
+  brace = tube(along: [[105, 445, 1003], [18, 292, 1035]], d: 11)
+  brace_left = mirror(brace, across: yz)
+  // Seat post and its clamp
+  post = tube(along: [[0, 278, 1038], [0, 304, 1090]], d: 24)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

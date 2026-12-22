@@ -1,0 +1,11 @@
+partdown 2
+part "Board frame and roofs" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#b98549"
+  made by saw then coat
+  sketch rim_plan on xz(-240) { rim = rect(10980, 2480, center: [0, 9860], corner: 120) - rect(10460, 1960, center: [0, 9860]) }
+  rim = extrude(rim_plan, 480)
+  sketch leg_plan on xz(-150) { legs = rect(260, 420, center: [-4200, 8560]) + rect(260, 420, center: [0, 8560]) + rect(260, 420, center: [4200, 8560]) }
+  legs = extrude(leg_plan, 300)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Hub" {
+  material "360 brass"
+  color "#d3a13c"
+  made by turn
+  sketch half on xz { shape = polygon([[-46, 9], [-46, 20], [-34, 20], [-34, 40], [-27, 40], [-18, 20], [18, 20], [27, 40], [34, 40], [34, 20], [46, 20], [46, 9]]) }
+  hub = revolve(half, axis: x)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

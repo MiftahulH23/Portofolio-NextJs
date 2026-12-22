@@ -1,0 +1,9 @@
+partdown 2
+part "Bell" {
+  material "360 brass"
+  color "#d3a13c"
+  made by spin
+  sketch half on xz(454) { shape = path([186, 1312], line([214, 1312]), arc([186, 1340], radius: 28, way: ccw)) }
+  dome = revolve(half, axis: y, at: 186)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

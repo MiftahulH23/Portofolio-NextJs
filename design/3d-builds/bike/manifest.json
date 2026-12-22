@@ -1,0 +1,172 @@
+{
+  "name": "bike",
+  "maxTriangles": 25000,
+  "maxBytes": 409600,
+  "nodes": [
+    {
+      "name": "frame",
+      "pivot": [0, 0, 0]
+    },
+    {
+      "name": "fork",
+      "pivot": [0, 0, 0.5]
+    },
+    {
+      "name": "wheel_front",
+      "parent": "fork",
+      "pivot": [0, 0.46, 0.62]
+    },
+    {
+      "name": "wheel_rear",
+      "pivot": [0, 0.46, -0.62]
+    },
+    {
+      "name": "crank",
+      "pivot": [0, 0.48, 0]
+    }
+  ],
+  "parts": [
+    {
+      "file": "frame_set.stl",
+      "node": "frame",
+      "material": "paint_red"
+    },
+    {
+      "file": "rear_fender.stl",
+      "node": "frame",
+      "material": "paint_cream"
+    },
+    {
+      "file": "drive.stl",
+      "node": "frame",
+      "material": "steel"
+    },
+    {
+      "file": "guard.stl",
+      "node": "frame",
+      "material": "paint_cream"
+    },
+    {
+      "file": "crate.stl",
+      "node": "frame",
+      "material": "wood"
+    },
+    {
+      "file": "saddle.stl",
+      "node": "frame",
+      "material": "rubber"
+    },
+    {
+      "file": "springs.stl",
+      "node": "frame",
+      "material": "brass"
+    },
+    {
+      "file": "fork.stl",
+      "node": "fork",
+      "material": "paint_red"
+    },
+    {
+      "file": "front_fender.stl",
+      "node": "fork",
+      "material": "paint_cream"
+    },
+    {
+      "file": "cockpit.stl",
+      "node": "fork",
+      "material": "steel"
+    },
+    {
+      "file": "grips.stl",
+      "node": "fork",
+      "material": "rubber"
+    },
+    {
+      "file": "lamp.stl",
+      "node": "fork",
+      "material": "brass"
+    },
+    {
+      "file": "lens.stl",
+      "node": "fork",
+      "material": "paint_cream"
+    },
+    {
+      "file": "bell.stl",
+      "node": "fork",
+      "material": "brass"
+    },
+    {
+      "file": "rear_tire.stl",
+      "node": "wheel_front",
+      "material": "rubber",
+      "offset": [0, -620, 460]
+    },
+    {
+      "file": "rear_rim.stl",
+      "node": "wheel_front",
+      "material": "paint_cream",
+      "offset": [0, -620, 460]
+    },
+    {
+      "file": "rear_spokes.stl",
+      "node": "wheel_front",
+      "material": "steel",
+      "offset": [0, -620, 460]
+    },
+    {
+      "file": "rear_hub.stl",
+      "node": "wheel_front",
+      "material": "brass",
+      "offset": [0, -620, 460]
+    },
+    {
+      "file": "rear_tire.stl",
+      "node": "wheel_rear",
+      "material": "rubber",
+      "offset": [0, 620, 460]
+    },
+    {
+      "file": "rear_rim.stl",
+      "node": "wheel_rear",
+      "material": "paint_cream",
+      "offset": [0, 620, 460]
+    },
+    {
+      "file": "rear_spokes.stl",
+      "node": "wheel_rear",
+      "material": "steel",
+      "offset": [0, 620, 460]
+    },
+    {
+      "file": "rear_hub.stl",
+      "node": "wheel_rear",
+      "material": "brass",
+      "offset": [0, 620, 460]
+    },
+    {
+      "file": "cog.stl",
+      "node": "wheel_rear",
+      "material": "brass",
+      "offset": [0, 620, 460]
+    },
+    {
+      "file": "cranks.stl",
+      "node": "crank",
+      "material": "steel",
+      "offset": [0, 0, 480]
+    },
+    {
+      "file": "chainring.stl",
+      "node": "crank",
+      "material": "brass",
+      "offset": [0, 0, 480]
+    },
+    {
+      "file": "pedals.stl",
+      "node": "crank",
+      "material": "rubber",
+      "offset": [0, 0, 480]
+    }
+  ]
+}

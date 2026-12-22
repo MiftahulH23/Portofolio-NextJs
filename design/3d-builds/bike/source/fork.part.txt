@@ -1,0 +1,15 @@
+partdown 2
+part "Fork" {
+  material "1018 steel"
+  color "#b8432f"
+  made by bend then weld then coat
+  // Two blades sweep forward to the axle
+  blade = tube(along: spline([[54, -486, 968], [58, -496, 800], [60, -535, 600], [60, -620, 460]]), d: 24)
+  blade_left = mirror(blade, across: yz)
+  sketch crown_plan on xy(950) { crown = slot(from: [-54, -486], to: [54, -486], width: 46) }
+  crown = extrude(crown_plan, 20)
+  sketch tip_plan on yz(53) { tip = circle(d: 40, center: [-620, 460]) }
+  tip = extrude(tip_plan, 12)
+  tip_left = mirror(tip, across: yz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

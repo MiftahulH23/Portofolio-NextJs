@@ -1,0 +1,10 @@
+partdown 2
+part "Headlamp" {
+  material "360 brass"
+  color "#d3a13c"
+  made by spin then machine
+  // A bell-mouthed housing, open toward the front
+  sketch half on xy(1122) { shape = polygon([[0, -578], [26, -582], [46, -606], [56, -650], [64, -672], [58, -674], [50, -652], [0, -648]]) }
+  housing = revolve(half, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
