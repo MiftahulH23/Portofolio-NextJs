@@ -1,0 +1,61 @@
+// @vitest-environment node
+import { expect, test } from "vitest";
+import { cameraSpot, createOrbit, drag, settle } from "./orbit";
+
+const DT = 1 / 60;
+const wait = (o: ReturnType<typeof createOrbit>, seconds: number, v: number) => {
+  for (let t = 0; t < seconds; t += DT) settle(o, DT, v);
+};
+const looking = () => {
+  const o = createOrbit();
+  o.held = true;
+  drag(o, 500, 0);
+  return o;
+};
+
+test("untouched, the camera sits behind the rider and looks ahead", () => {
+  const { side, back, ahead } = cameraSpot(createOrbit(), 6, 5);
+  expect([side, back, ahead]).toEqual([0, 6, 5]);
+});
+
+test("dragging far enough shows the rider from the front", () => {
+  const o = createOrbit();
+  let front = false;
+  for (let i = 0; i < 200; i++) {
+    drag(o, 5, 0);
+    const c = cameraSpot(o, 6, 5);
+    expect(Math.hypot(c.side, c.back)).toBeCloseTo(6);
+    if (c.back < -5.9) {
+      front = true;
+      expect(c.ahead).toBeLessThan(0.05);
+    }
+  }
+  expect(front).toBe(true);
+});
+
+test("tilt stays between ground level and a high view", () => {
+  const o = createOrbit();
+  drag(o, 0, 9999);
+  const high = o.tilt;
+  drag(o, 0, -99999);
+  expect(high).toBeLessThanOrEqual(1);
+  expect(o.tilt).toBeGreaterThanOrEqual(-0.3);
+});
+
+test("standing still, the chosen view stays", () => {
+  const o = looking(), yaw = o.yaw;
+  o.held = false;
+  wait(o, 10, 0);
+  expect(o.yaw).toBe(yaw);
+});
+
+test("while riding, the view waits, then returns behind the rider", () => {
+  const o = looking(), yaw = o.yaw;
+  wait(o, 10, 15);
+  expect(o.yaw).toBe(yaw);
+  o.held = false;
+  wait(o, 1, 15);
+  expect(o.yaw).toBe(yaw);
+  wait(o, 5, 15);
+  expect(Math.abs(o.yaw)).toBeLessThan(0.05);
+});

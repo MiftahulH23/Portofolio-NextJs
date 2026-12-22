@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
 import type { BikeState } from "@/world/bike";
@@ -23,18 +23,13 @@ function assemble(model: Group) {
     if (!found) throw new Error(`bike model has no "${name}"`);
     return found;
   };
-  const rider = createRider();
-  model.add(rider.group);
   const fork = node("fork"), front = node("wheel_front"), rear = node("wheel_rear"), crank = node("crank");
   return {
-    model,
-    dispose: rider.dispose,
-    pose(bike: BikeState, gas: boolean, dt: number) {
+    pose(bike: BikeState, dt: number) {
       fork.rotation.y = bike.steer * STEER;
       front.rotation.x += (bike.v * dt) / WHEEL_RADIUS;
       rear.rotation.x = front.rotation.x;
       crank.rotation.x = bike.crank;
-      rider.pose(bike.crank, bike.v, gas, fork.rotation.y);
     },
   };
 }
@@ -42,12 +37,21 @@ function assemble(model: Group) {
 function DetailedBike({ slice }: { slice: SliceRef }) {
   const model = useModel(URL);
   const bike = useMemo(() => assemble(model), [model]);
-  useDisposeOnChange(useMemo(() => [bike], [bike]));
+  const rider = useMemo(() => createRider(), []);
+  useDisposeOnChange(useMemo(() => [rider], [rider]));
+  const group = useRef<Group>(null);
   useFrame((_, dt) => {
-    stand(bike.model, slice);
-    bike.pose(slice.state.bike, getRuntime().input.gas, Math.min(dt, MAX_DT));
+    const { bike: b } = slice.state;
+    if (group.current) stand(group.current, slice);
+    bike.pose(b, Math.min(dt, MAX_DT));
+    rider.pose(b.crank, b.v, getRuntime().input.gas, b.steer * STEER);
   });
-  return <primitive object={bike.model} />;
+  return (
+    <group ref={group}>
+      <primitive object={model} />
+      <primitive object={rider.group} />
+    </group>
+  );
 }
 
 function SimpleBike({ slice }: { slice: SliceRef }) {

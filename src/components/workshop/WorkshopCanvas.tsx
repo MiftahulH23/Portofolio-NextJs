@@ -9,6 +9,7 @@ import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { createSlice, type SliceState } from "@/world/workshop/slice";
 import { useKeyboardInput } from "../world/useKeyboardInput";
+import { ContextWatch } from "./ContextWatch";
 import { Daylight } from "./Daylight";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
@@ -55,13 +56,8 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         dpr={tier === "high" ? [1, 2] : [1, lowDpr]}
         gl={{ antialias: true, powerPreference: "high-performance", toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.95 }}
         camera={{ fov: 62, near: 0.1, far: 1000, position: [0, 3, -7] }}
-        onCreated={({ gl }) =>
-          gl.domElement.addEventListener("webglcontextlost", (e) => {
-            e.preventDefault();
-            onLost();
-          })
-        }
       >
+        <ContextWatch onLost={onLost} />
         <PerformanceMonitor
           onDecline={() => {
             setLowDpr(1.25);

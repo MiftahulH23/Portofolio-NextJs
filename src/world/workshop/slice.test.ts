@@ -165,3 +165,34 @@ test.each([
     expect(closest, `offset ${offset}`).toBeGreaterThan(0.6);
   }
 });
+
+test("across the bank beside the raised road, both wheels stay on the ground", () => {
+  const { road, state } = createSlice();
+  const { pos, tan } = nearestOnRoad(road, 78, 96);
+  for (const out of [8, 10, 12]) for (const way of [0, Math.PI]) {
+    const heading = Math.atan2(tan.z, -tan.x) + way;
+    const { bike: b, y, pitch } = run(road, place(state, pos.x + tan.z * out, pos.z - tan.x * out, heading), idle, 1.5);
+    for (const wheel of [-0.62, 0.62]) {
+      const ground = heightAt(road, b.x + Math.sin(heading) * wheel, b.z + Math.cos(heading) * wheel);
+      expect(Math.abs(y - Math.sin(pitch) * wheel - ground), `${out} out`).toBeLessThan(0.08);
+    }
+  }
+});
+
+test.each([
+  ["far end", 100, 100, Math.PI / 2],
+  ["start", 0, 0, Math.PI],
+  ["side", 10, 30, Math.PI / 2],
+])("pinned head-on at the %s, gas and a turn get the rider away", (_, x, z, heading) => {
+  const { road, state } = createSlice();
+  const pinned = run(road, place(state, x, z, heading), gas, 4);
+  const away = run(road, pinned, { ...gas, left: true }, 3);
+  expect(Math.hypot(away.bike.x - pinned.bike.x, away.bike.z - pinned.bike.z)).toBeGreaterThan(4);
+});
+
+test("riding onto the grass slows the bike without a jolt", () => {
+  const { road, state } = createSlice();
+  let s = place(state, 0, 0, 0.45);
+  s = { ...s, bike: { ...s.bike, v: 25 } };
+  run(road, s, { ...gas, boost: true }, 0.9, (next, prev) => expect(prev.bike.v - next.bike.v).toBeLessThan(0.6));
+});

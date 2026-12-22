@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type PerspectiveCamera, Vector3 } from "three";
 import { forward } from "@/world/bike";
 import { groundHeight } from "@/world/workshop/landscape";
+import { cameraSpot, createOrbit, drag, type Orbit, settle } from "@/world/workshop/orbit";
 import type { SliceRef } from "./slice-ref";
 
 const CLEARANCE = 1.2;
@@ -15,24 +16,67 @@ function easeFov(cam: PerspectiveCamera, fov: number, dt: number) {
   cam.updateProjectionMatrix();
 }
 
-/** Follows like the city's camera, plus the height and slope of the road, and never dips into the ground. */
+/** One finger or the mouse turns the view; a second finger, as on the ride buttons, is left alone. */
+function listenForDrag(el: HTMLElement, orbit: Orbit) {
+  let pointer: number | null = null, x = 0, y = 0;
+  const grab = (on: boolean) => {
+    orbit.held = on;
+    el.style.cursor = on ? "grabbing" : "grab";
+  };
+  const down = (e: PointerEvent) => {
+    if (pointer !== null || e.button !== 0) return;
+    pointer = e.pointerId;
+    [x, y] = [e.clientX, e.clientY];
+    el.setPointerCapture(e.pointerId);
+    grab(true);
+  };
+  const move = (e: PointerEvent) => {
+    if (e.pointerId !== pointer) return;
+    drag(orbit, e.clientX - x, e.clientY - y);
+    [x, y] = [e.clientX, e.clientY];
+  };
+  const up = (e: PointerEvent) => {
+    if (e.pointerId !== pointer) return;
+    pointer = null;
+    grab(false);
+  };
+  el.style.touchAction = "none";
+  grab(false);
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("lostpointercapture", up);
+  return () => {
+    el.removeEventListener("pointerdown", down);
+    el.removeEventListener("pointermove", move);
+    el.removeEventListener("pointerup", up);
+    el.removeEventListener("lostpointercapture", up);
+  };
+}
+
+/** Follows like the city's camera, plus the slope of the road and the visitor's own drag, and never dips into the ground. */
 export function FollowCamera({ slice }: { slice: SliceRef }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
+  const canvas = useThree((s) => s.gl).domElement;
+  const orbit = useRef(createOrbit());
+  useEffect(() => listenForDrag(canvas, orbit.current), [canvas]);
   const want = useRef(new Vector3()), look = useRef(new Vector3()), lookNow = useRef(new Vector3());
   const first = useRef(true);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const { bike: b, y, pitch } = slice.state;
-    const f = forward(b.heading), v = Math.max(0, b.v), back = 6.4 + v * 0.07, ahead = 5 + v * 0.2, rise = -Math.sin(pitch);
-    want.current.set(b.x - f.x * back, y + 3 + v * 0.025 - rise * back, b.z - f.z * back);
+    const f = forward(b.heading), v = Math.max(0, b.v), distance = 6.4 + v * 0.07, rise = -Math.sin(pitch);
+    settle(orbit.current, dt, b.v);
+    const { side, back, ahead } = cameraSpot(orbit.current, distance, 5 + v * 0.2);
+    want.current.set(b.x - f.x * back + f.z * side, y + 3 + v * 0.025 - rise * back + orbit.current.tilt * distance, b.z - f.z * back - f.x * side);
     look.current.set(b.x + f.x * ahead, y + 1.2 + rise * ahead, b.z + f.z * ahead);
     if (first.current || camera.position.distanceTo(want.current) > 40) {
       camera.position.copy(want.current);
       lookNow.current.copy(look.current);
       first.current = false;
     }
-    camera.position.lerp(want.current, 1 - Math.exp(-dt * 5));
+    camera.position.lerp(want.current, 1 - Math.exp(-dt * (orbit.current.held ? 14 : 5)));
     lookNow.current.lerp(look.current, 1 - Math.exp(-dt * 8));
     camera.position.setY(Math.max(camera.position.y, groundHeight(slice.road, camera.position.x, camera.position.z) + CLEARANCE));
     camera.lookAt(lookNow.current);

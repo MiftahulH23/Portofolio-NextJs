@@ -16,6 +16,11 @@ export const GATE_POSTS: readonly Circle[] = [-7.2, 7.2].map((x) => ({ x, z: SLI
 const MAX_LATERAL = 14, END_MARGIN = 2, GRASS_POWER = 0.6;
 /** A fast rider is seen from further off (extra distance per unit of speed), so the doors are clear in time. */
 const GATE_FORESIGHT = 0.4;
+/** Speed left when pushing straight at the edge: too slow to matter, enough to steer away. */
+const HELD_SPEED = 2.5;
+/** Most the rider's power may change per second, so grass and slopes slow the bike without a jolt. */
+const POWER_RATE = 0.8;
+const HALF_WHEELBASE = 0.62;
 const GATE_NEAR = 16, GATE_FAR = 26, GATE_RATE = 1.2, PITCH_RATE = 8;
 const ANYWHERE = { lo: -1e6, hi: 1e6 };
 
@@ -27,6 +32,8 @@ export interface SliceState {
   /** 0 shut, 1 fully open. */
   gateOpen: number;
   gateWanted: boolean;
+  /** What the legs give right now, eased toward what the slope and surface allow. */
+  power: number;
 }
 
 /** 0.82 at a 10% climb and 1.13 at a 10% descent, which keeps top speed within -20% and +15%. */
@@ -35,7 +42,7 @@ export const gradePower = (g: number) => (g > 0 ? 1 - 1.8 * Math.min(g, 0.1) : 1
 export function createSlice(): { road: RoadPath; state: SliceState } {
   const road = createRoad(SLICE_POINTS);
   const { x, z, heading } = SLICE_START;
-  return { road, state: { bike: createBike(x, z, heading), y: heightAt(road, x, z), pitch: 0, gateOpen: 0, gateWanted: false } };
+  return { road, state: { bike: createBike(x, z, heading), y: heightAt(road, x, z), pitch: 0, gateOpen: 0, gateWanted: false, power: 1 } };
 }
 
 /** Keeps the bike on this stretch. Only the part of its speed that points outward is lost, so it slides along the side. */
@@ -51,24 +58,28 @@ function holdInside(road: RoadPath, bike: BikeState): BikeState {
   const push = Math.hypot(x - bike.x, z - bike.z) || 1;
   const f = forward(bike.heading);
   const headOn = Math.abs((f.x * (x - bike.x) + f.z * (z - bike.z)) / push);
-  return { ...bike, x, z, v: bike.v * (1 - 0.65 * headOn) };
+  const speed = Math.abs(bike.v);
+  return { ...bike, x, z, v: Math.sign(bike.v) * Math.min(speed, Math.max(HELD_SPEED, speed * (1 - 0.65 * headOn))) };
+}
+
+/** Rise per unit from the back wheel to the front one, on the road or off it. */
+function slopeUnder(road: RoadPath, { x, z, heading }: BikeState) {
+  const f = forward(heading), at = (d: number) => heightAt(road, x + f.x * d, z + f.z * d);
+  return (at(HALF_WHEELBASE) - at(-HALF_WHEELBASE)) / (2 * HALF_WHEELBASE);
 }
 
 export function stepSlice(road: RoadPath, s: SliceState, input: BikeInput, rawDt: number): SliceState {
   const dt = Math.min(Math.max(rawDt, 0), BIKE.maxDt);
-  const from = nearestOnRoad(road, s.bike.x, s.bike.z);
-  const climbing = (hit: typeof from, heading: number) => {
-    const f = forward(heading);
-    return hit.grade * (f.x * hit.tan.x + f.z * hit.tan.z);
-  };
-  const paved = Math.abs(from.lateral) <= ROAD_WIDTH_HALF;
-  let bike = stepBike(s.bike, input, dt, gradePower(climbing(from, s.bike.heading)) * (paved ? 1 : GRASS_POWER));
+  const paved = Math.abs(nearestOnRoad(road, s.bike.x, s.bike.z).lateral) <= ROAD_WIDTH_HALF;
+  const allowed = gradePower(slopeUnder(road, s.bike)) * (paved ? 1 : GRASS_POWER);
+  const power = s.power + Math.min(POWER_RATE * dt, Math.max(-POWER_RATE * dt, allowed - s.power));
+  let bike = stepBike(s.bike, input, dt, power);
 
   const c = resolveCollisions(bike.x, bike.z, [], GATE_POSTS, ANYWHERE);
   if (c.hit) bike = { ...bike, x: c.x, z: c.z, v: bike.v * 0.35 };
   bike = holdInside(road, bike);
 
-  const slope = -Math.atan(climbing(nearestOnRoad(road, bike.x, bike.z), bike.heading));
+  const slope = -Math.atan(slopeUnder(road, bike));
   const away = Math.hypot(bike.x - SLICE_GATE.x, bike.z - SLICE_GATE.z);
   const early = Math.abs(bike.v) * GATE_FORESIGHT;
   const gateWanted = away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
@@ -77,6 +88,7 @@ export function stepSlice(road: RoadPath, s: SliceState, input: BikeInput, rawDt
     y: heightAt(road, bike.x, bike.z),
     pitch: s.pitch + (slope - s.pitch) * Math.min(1, dt * PITCH_RATE),
     gateWanted,
+    power,
     gateOpen: Math.min(1, Math.max(0, s.gateOpen + (gateWanted ? 1 : -1) * GATE_RATE * dt)),
   };
 }

@@ -129,6 +129,7 @@ export const uiEn = {
       noWebgl: "This device can't show the 3D preview.",
       failed: "The preview couldn't load.",
       retry: "Try again",
+      look: "Drag the view to look around, even from the front.",
     },
     intro: {
       aria: "Introduction",
@@ -364,6 +365,7 @@ export const uiId: UiStrings = {
       noWebgl: "Perangkat ini tidak bisa menampilkan pratinjau 3D.",
       failed: "Pratinjau gagal dimuat.",
       retry: "Coba lagi",
+      look: "Geser layar untuk melihat dari arah lain, termasuk dari depan.",
     },
     intro: {
       aria: "Pendahuluan",
