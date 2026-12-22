@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { cameraSpot, createOrbit, drag, settle } from "./orbit";
+import { cameraSpot, createOrbit, drag, settle, roomBehind } from "./orbit";
 
 const DT = 1 / 60;
 const wait = (o: ReturnType<typeof createOrbit>, seconds: number, v: number) => {
@@ -58,4 +58,13 @@ test("while riding, the view waits, then returns behind the rider", () => {
   expect(o.yaw).toBe(yaw);
   wait(o, 5, 15);
   expect(Math.abs(o.yaw)).toBeLessThan(0.05);
+});
+
+test("the camera comes closer rather than sit inside a tree", () => {
+  const tree = { x: 0, z: -6, r: 0.45 }, rider = { x: 0, z: 0 };
+  expect(roomBehind(rider, { x: 0, z: -6.4 }, [])).toBe(1);
+  const t = roomBehind(rider, { x: 0, z: -6.4 }, [tree]);
+  expect(t).toBeLessThan(0.8);
+  expect(t).toBeGreaterThanOrEqual(0.35);
+  expect(roomBehind(rider, { x: 6, z: 0 }, [tree])).toBe(1);
 });

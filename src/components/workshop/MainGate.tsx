@@ -7,13 +7,13 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { pad } from "@/lib/format";
 import { gatePose, gearAngle } from "@/world/workshop/gate-motion";
-import { GATE_POSTS, SLICE_GATE } from "@/world/workshop/slice";
+import { MAIN_GATE } from "@/world/workshop/ride";
 import { canvasFonts, useFontsReady } from "../world/fonts";
 import { fit } from "../world/painters/draw";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { workshopMaterial } from "./materials";
 import { ModelBoundary } from "./ModelBoundary";
-import type { SliceRef } from "./slice-ref";
+import type { RideRef } from "./ride-ref";
 import { useModel } from "./useModel";
 
 const URL = "/models/main-gate.glb";
@@ -64,11 +64,11 @@ function rig(model: Group) {
   };
 }
 
-function DetailedGate({ slice }: { slice: SliceRef }) {
+function DetailedGate({ ride }: { ride: RideRef }) {
   const reduce = usePrefersReducedMotion();
   const model = useModel(URL);
   const pose = useMemo(() => rig(model), [model]);
-  useFrame(() => pose(slice.state.gateOpen, reduce));
+  useFrame(() => pose(ride.state.gateOpen, reduce));
   return <primitive object={model} />;
 }
 
@@ -76,8 +76,8 @@ function DetailedGate({ slice }: { slice: SliceRef }) {
 function SimpleGate() {
   return (
     <>
-      {GATE_POSTS.map((p) => (
-        <mesh key={p.x} position={[p.x - SLICE_GATE.x, 4.4, 0]} material={workshopMaterial("paint_green")} castShadow>
+      {[-7.2, 7.2].map((x) => (
+        <mesh key={x} position={[x, 4.4, 0]} material={workshopMaterial("paint_green")} castShadow>
           <boxGeometry args={[1.2, 8.8, 1.2]} />
         </mesh>
       ))}
@@ -88,16 +88,16 @@ function SimpleGate() {
   );
 }
 
-export function MainGate({ slice }: { slice: SliceRef }) {
+export function MainGate({ ride }: { ride: RideRef }) {
   const { ui } = useLanguage();
   const fontsReady = useFontsReady();
   const name = ui.world.gates.profile;
   const board = useMemo(() => (fontsReady ? boardMaterial(pad(1), name, canvasFonts().display) : null), [fontsReady, name]);
   useDisposeOnChange(useMemo(() => (board ? [board] : null), [board]));
   return (
-    <group position={[SLICE_GATE.x, 0, SLICE_GATE.z]}>
+    <group position={[MAIN_GATE.x, MAIN_GATE.y, MAIN_GATE.z]} rotation-y={MAIN_GATE.yaw}>
       <ModelBoundary standIn={<SimpleGate />}>
-        <DetailedGate slice={slice} />
+        <DetailedGate ride={ride} />
       </ModelBoundary>
       {board &&
         [0, Math.PI].map((turn) => (

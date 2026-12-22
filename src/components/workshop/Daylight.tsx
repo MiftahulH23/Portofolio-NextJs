@@ -5,10 +5,10 @@ import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { BackSide, Color, type DirectionalLight, Float32BufferAttribute, type Group, Matrix4, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
 import type { Tier } from "@/world/store";
-import { smoothstep } from "@/world/workshop/terrain";
+import { smoothstep } from "@/world/workshop/island";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { Batch } from "./Batch";
-import type { SliceRef } from "./slice-ref";
+import type { RideRef } from "./ride-ref";
 
 const HORIZON = 0xf6e6c9, HAZE = 0xe9dfc9, ZENITH = 0x79b7d6;
 /** Low, from the left of the first straight and slightly behind. */
@@ -44,12 +44,12 @@ function clouds() {
   return b.build();
 }
 
-export function Daylight({ slice, tier }: { slice: SliceRef; tier: Tier }) {
+export function Daylight({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const sky = useRef<Group>(null), sun = useRef<DirectionalLight>(null);
   const m = useMemo(() => ({ dome: skyDome(), clouds: clouds(), white: new MeshStandardMaterial({ color: 0xffffff, emissive: 0xf3e6d2, emissiveIntensity: 0.45, roughness: 1, fog: false }) }), []);
   useDisposeOnChange(useMemo(() => Object.values(m), [m]));
   useFrame(({ camera }) => {
-    const { bike, y } = slice.state;
+    const { bike, y } = ride.state;
     sky.current?.position.set(camera.position.x, 0, camera.position.z);
     if (sun.current) followSun(sun.current, bike.x + Math.sin(bike.heading) * 14, y, bike.z + Math.cos(bike.heading) * 14);
   });

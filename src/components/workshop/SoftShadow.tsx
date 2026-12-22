@@ -5,15 +5,15 @@ import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
 import type { Tier } from "@/world/store";
 import { glowTexture } from "../world/painters/signs";
-import { type SliceRef, stand } from "./slice-ref";
+import { type RideRef, stand } from "./ride-ref";
 
 /** Grounds the wheels. On phones it is the only shadow, so it is wider and darker there. */
-export function SoftShadow({ slice, tier }: { slice: SliceRef; tier: Tier }) {
+export function SoftShadow({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const alone = tier === "low";
   const ref = useRef<Group>(null);
   useFrame(() => {
     if (!ref.current) return;
-    stand(ref.current, slice);
+    stand(ref.current, ride);
     ref.current.rotation.z = 0;
   });
   return (

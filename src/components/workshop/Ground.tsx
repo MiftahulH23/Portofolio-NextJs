@@ -1,58 +1,49 @@
 "use client";
 
 import { useMemo } from "react";
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from "three";
-import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { BufferAttribute, CanvasTexture, Color, Float32BufferAttribute, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from "three";
+import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mulberry32 } from "@/world/random";
-import { groundHeight, SEA_LEVEL } from "@/world/workshop/landscape";
-import { nearestOnRoad, type RoadPath } from "@/world/workshop/road";
-import { ROAD_WIDTH_HALF, smoothstep } from "@/world/workshop/terrain";
+import type { Tier } from "@/world/store";
+import { groundHeight, overWater, ROAD_WIDTH_HALF, shoreDistance, smoothstep, WATER_LEVEL } from "@/world/workshop/island";
+import type { Layout } from "@/world/workshop/layout";
+import type { RoadNet } from "@/world/workshop/net";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { workshopMaterial } from "./materials";
-import type { SliceRef } from "./slice-ref";
+import { ribbon } from "./ribbon";
+import type { RideRef } from "./ride-ref";
 
-const AREA = { x: 60, z: 42, width: 300, depth: 300, cell: 2.5 };
-const TEXTURE_LENGTH = 12;
+const AREA = 400;
+/** How far the land is lowered under the paving, so the two never flicker through each other. */
+const SINK = 0.24;
 
-function terrain(road: RoadPath) {
-  const g = new PlaneGeometry(AREA.width, AREA.depth, AREA.width / AREA.cell, AREA.depth / AREA.cell).rotateX(-Math.PI / 2).translate(AREA.x, 0, AREA.z);
+function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
+  const g = new PlaneGeometry(AREA, AREA, Math.round(AREA / cell), Math.round(AREA / cell)).rotateX(-Math.PI / 2);
   const pos = g.getAttribute("position") as BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
-  const c = new Color(), dry = new Color(0xa3a94f), lush = new Color(0x6b9a48), verge = new Color(0xb3a566), sand = new Color(0xe9d5a3);
+  const yards = [...reserved.map((r) => ({ ...r, r: r.r - 1 })), ...things.filter((t) => t.kind === "house" || t.kind === "factory").map((t) => ({ x: t.x, z: t.z, r: t.kind === "house" ? 6.5 : 15 }))];
+  const c = new Color(), dry = new Color(0xa9b053), lush = new Color(0x6fa04a), deep = new Color(0x558a45), verge = new Color(0xb9a868), sand = new Color(0xecd9a8), rock = new Color(0x9d8f78), dirt = new Color(0xc2a673);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
-    const y = groundHeight(road, x, z), away = Math.abs(nearestOnRoad(road, x, z).lateral);
-    // Sits a little under the paving, so the two surfaces never flicker through each other.
-    pos.setY(i, y - 0.18 * (1 - smoothstep(4.5, 7, away)));
+    const y = groundHeight(net, x, z), hit = net.nearest(x, z), away = Math.abs(hit.lateral), shore = shoreDistance(x, z);
+    const steep = Math.hypot(groundHeight(net, x + 0.5, z) - y, groundHeight(net, x, z + 0.5) - y) * 2;
+    const deck = hit.road === "bridge" && overWater(hit);
+    pos.setY(i, y - (deck ? 0.5 : SINK) * (1 - smoothstep(4.5, 7.5, away)));
     const patch = 0.5 + 0.5 * Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11);
-    c.copy(lush).lerp(dry, patch * 0.6).lerp(verge, 1 - smoothstep(6, 9.5, away)).lerp(sand, 1 - smoothstep(SEA_LEVEL + 0.1, SEA_LEVEL + 0.8, y));
+    const yard = yards.reduce((most, r) => Math.max(most, 1 - smoothstep(r.r - 2, r.r + 2, Math.hypot(x - r.x, z - r.z))), 0);
+    c.copy(lush).lerp(dry, patch * 0.55).lerp(deep, smoothstep(0.55, 1, Math.sin(x * 0.05 - z * 0.07) * 0.5 + 0.5) * 0.6);
+    c.lerp(dirt, yard * 0.8).lerp(rock, smoothstep(0.42, 0.75, steep) * 0.85).lerp(verge, deck ? 0 : 1 - smoothstep(6, 9.5, away)).lerp(sand, 1 - smoothstep(4, 9, shore));
     c.toArray(colors, i * 3);
   }
   g.setAttribute("color", new Float32BufferAttribute(colors, 3));
   g.computeVertexNormals();
-  return g;
-}
-
-/** Sweeps a cross-section, given as [sideways, up] points from left to right, along the road. */
-function ribbon(road: RoadPath, section: [number, number][]) {
-  const { samples } = road, n = section.length;
-  const position: number[] = [], uv: number[] = [], index: number[] = [];
-  samples.forEach(({ pos, s }, i) => {
-    const a = samples[Math.max(0, i - 1)], b = samples[Math.min(samples.length - 1, i + 1)];
-    const tx = (b.pos.x - a.pos.x) / (b.s - a.s), tz = (b.pos.z - a.pos.z) / (b.s - a.s);
-    section.forEach(([side, up], k) => {
-      position.push(pos.x + tz * side, pos.y + up, pos.z - tx * side);
-      uv.push(k / (n - 1), s / TEXTURE_LENGTH);
-      if (i === 0 || k === 0) return;
-      const at = i * n + k;
-      index.push(at - n - 1, at - n, at - 1, at - n, at, at - 1);
-    });
-  });
-  const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(position, 3));
-  g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
-  g.setIndex(index);
-  g.computeVertexNormals();
+  // The sea bed far from the shore is never seen.
+  const index = g.getIndex()!, kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const tri = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (tri.some((k) => pos.getY(k) > WATER_LEVEL - 1.6)) kept.push(...tri);
+  }
+  g.setIndex(kept);
   return g;
 }
 
@@ -83,28 +74,34 @@ function pavingTexture() {
   return t;
 }
 
-export function Ground({ slice }: { slice: SliceRef }) {
-  const { road } = slice;
+
+function roads(net: RoadNet) {
+  const edge = ROAD_WIDTH_HALF, onLand = (x: number, z: number) => !overWater(net.nearestOn("bridge", x, z));
+  const clearOf = (id: "loop" | "bridge", by: number) => (x: number, z: number) => Math.abs(net.nearestOn(id, x, z).lateral) > by;
+  const kerb = (id: "loop" | "bridge", from: number) => {
+    const other = clearOf(id === "loop" ? "bridge" : "loop", edge + 0.1);
+    return ribbon(net[id], [[from + 0.32, -0.6], [from + 0.32, 0.09], [from, 0.09], [from, -0.6]], (x, z) => other(x, z) && (id === "loop" || onLand(x, z)));
+  };
+  // The bridge road tucks just under the loop where they meet.
+  const side = ribbon(net.bridge, [[edge, -0.02], [-edge, -0.02]], (x, z) => clearOf("loop", 3)(x, z) && onLand(x, z));
+  const kerbs = [kerb("loop", edge - 0.05), kerb("loop", -edge - 0.27), kerb("bridge", edge - 0.05), kerb("bridge", -edge - 0.27)];
+  return { paving: mergeGeometries([ribbon(net.loop, [[edge, 0], [-edge, 0]]), side]), kerbs: toCreasedNormals(mergeGeometries(kerbs), 0.5) };
+}
+
+export function Ground({ ride, tier }: { ride: RideRef; tier: Tier }) {
+  const { net, layout } = ride, cell = tier === "high" ? 3 : 4.5;
+  const land = useMemo(() => terrain(net, layout, cell), [net, layout, cell]);
   const m = useMemo(() => {
-    const edge = ROAD_WIDTH_HALF, map = pavingTexture();
-    const kerb = (from: number) => toCreasedNormals(ribbon(road, [[from + 0.32, -0.4], [from + 0.32, 0.09], [from, 0.09], [from, -0.4]]), 0.5);
-    return {
-      land: terrain(road), paving: ribbon(road, [[edge, 0], [-edge, 0]]), left: kerb(edge - 0.05), right: kerb(-edge - 0.27), map,
-      grass: new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
-      stone: new MeshStandardMaterial({ map, roughness: 0.82 }),
-    };
-  }, [road]);
+    const map = pavingTexture();
+    return { ...roads(net), map, grass: new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), stone: new MeshStandardMaterial({ map, roughness: 0.82 }) };
+  }, [net]);
+  useDisposeOnChange(useMemo(() => [land], [land]));
   useDisposeOnChange(useMemo(() => Object.values(m), [m]));
   return (
     <>
-      <mesh geometry={m.land} material={m.grass} receiveShadow />
+      <mesh renderOrder={2} geometry={land} material={m.grass} receiveShadow />
       <mesh renderOrder={1} geometry={m.paving} material={m.stone} receiveShadow />
-      <mesh geometry={m.left} material={workshopMaterial("wood")} castShadow receiveShadow />
-      <mesh geometry={m.right} material={workshopMaterial("wood")} castShadow receiveShadow />
-      <mesh renderOrder={3} position={[AREA.x, SEA_LEVEL, AREA.z]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[560, 48]} />
-        <meshStandardMaterial color={0x5fa9b8} roughness={0.35} metalness={0.05} />
-      </mesh>
+      <mesh geometry={m.kerbs} material={workshopMaterial("wood")} receiveShadow />
     </>
   );
 }

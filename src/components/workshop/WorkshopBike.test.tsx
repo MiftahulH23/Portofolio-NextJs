@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { render } from "@testing-library/react";
 import { Group } from "three";
 import { afterEach, expect, test, vi } from "vitest";
-import { createSlice } from "@/world/workshop/slice";
+import { createRideRef } from "./ride-ref";
 import { WorldErrorBoundary } from "../hud/WorldErrorBoundary";
 
 const standIn = vi.hoisted(() => ({ frames: [] as ((state: unknown, dt: number) => void)[], pose: vi.fn(), model: null as unknown }));
@@ -24,17 +24,17 @@ afterEach(() => vi.restoreAllMocks());
 test("a model that fails to load leaves a rideable stand-in", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const worldFailed = vi.fn();
-  const slice = createSlice();
+  const ride = createRideRef();
   const { container } = render(
     <WorldErrorBoundary onError={worldFailed}>
-      <WorkshopBike slice={slice} tier="high" />
+      <WorkshopBike ride={ride} tier="high" />
     </WorldErrorBoundary>,
   );
   expect(worldFailed).not.toHaveBeenCalled();
   expect(container.querySelector("primitive")).not.toBeNull();
-  slice.state = { ...slice.state, y: 3, pitch: -0.1 };
+  ride.state = { ...ride.state, y: 3, pitch: -0.1 };
   standIn.frames.at(-1)!(null, 1 / 60);
-  expect(standIn.pose.mock.calls[0][1]).toBe(slice.state.bike);
+  expect(standIn.pose.mock.calls[0][1]).toBe(ride.state.bike);
 });
 
 test("StrictMode's double render does not leave a second rider on the bike", () => {
@@ -45,7 +45,7 @@ test("StrictMode's double render does not leave a second rider on the bike", () 
     model.add(node);
   }
   standIn.model = model;
-  const { container } = render(<StrictMode><WorkshopBike slice={createSlice()} tier="high" /></StrictMode>);
+  const { container } = render(<StrictMode><WorkshopBike ride={createRideRef()} tier="high" /></StrictMode>);
   standIn.model = null;
   expect(model.children).toHaveLength(4);
   expect(container.querySelectorAll("primitive")).toHaveLength(2);

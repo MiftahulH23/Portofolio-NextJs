@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type PerspectiveCamera, Vector3 } from "three";
 import { forward } from "@/world/bike";
-import { groundHeight } from "@/world/workshop/landscape";
-import { cameraSpot, createOrbit, drag, type Orbit, settle } from "@/world/workshop/orbit";
-import type { SliceRef } from "./slice-ref";
+import { rideHeight, WATER_LEVEL } from "@/world/workshop/island";
+import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle } from "@/world/workshop/orbit";
+import type { RideRef } from "./ride-ref";
 
 const CLEARANCE = 1.2;
 
@@ -55,7 +55,7 @@ function listenForDrag(el: HTMLElement, orbit: Orbit) {
 }
 
 /** Follows like the city's camera, plus the slope of the road and the visitor's own drag, and never dips into the ground. */
-export function FollowCamera({ slice }: { slice: SliceRef }) {
+export function FollowCamera({ ride }: { ride: RideRef }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
   const canvas = useThree((s) => s.gl).domElement;
@@ -65,11 +65,13 @@ export function FollowCamera({ slice }: { slice: SliceRef }) {
   const first = useRef(true);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
-    const { bike: b, y, pitch } = slice.state;
+    const { bike: b, y, pitch } = ride.state;
     const f = forward(b.heading), v = Math.max(0, b.v), distance = 6.4 + v * 0.07, rise = -Math.sin(pitch);
     settle(orbit.current, dt, b.v);
     const { side, back, ahead } = cameraSpot(orbit.current, distance, 5 + v * 0.2);
-    want.current.set(b.x - f.x * back + f.z * side, y + 3 + v * 0.025 - rise * back + orbit.current.tilt * distance, b.z - f.z * back - f.x * side);
+    const dx = f.z * side - f.x * back, dz = -f.z * back - f.x * side;
+    const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.obstacles.circles);
+    want.current.set(b.x + dx * room, y + 3 + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
     look.current.set(b.x + f.x * ahead, y + 1.2 + rise * ahead, b.z + f.z * ahead);
     if (first.current || camera.position.distanceTo(want.current) > 40) {
       camera.position.copy(want.current);
@@ -78,7 +80,7 @@ export function FollowCamera({ slice }: { slice: SliceRef }) {
     }
     camera.position.lerp(want.current, 1 - Math.exp(-dt * (orbit.current.held ? 14 : 5)));
     lookNow.current.lerp(look.current, 1 - Math.exp(-dt * 8));
-    camera.position.setY(Math.max(camera.position.y, groundHeight(slice.road, camera.position.x, camera.position.z) + CLEARANCE));
+    camera.position.setY(Math.max(camera.position.y, Math.max(WATER_LEVEL, rideHeight(ride.net, camera.position.x, camera.position.z)) + CLEARANCE));
     camera.lookAt(lookNow.current);
     easeFov(camera, (size.width < size.height ? 74 : 62) + v * 0.38, dt);
   });

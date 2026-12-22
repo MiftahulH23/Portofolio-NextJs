@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { Group } from "three";
 import { afterEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { createSlice } from "@/world/workshop/slice";
+import { createRideRef } from "./ride-ref";
 
 const env = vi.hoisted(() => ({ frames: [] as (() => void)[], reduce: false, broken: false, model: null as unknown }));
 vi.mock("@react-three/fiber", () => ({ useFrame: (f: () => void) => void env.frames.push(f) }));
@@ -26,16 +26,16 @@ function gate() {
   }
   return g;
 }
-const show = (slice = createSlice()) => render(<LanguageProvider><MainGate slice={slice} /></LanguageProvider>);
+const show = (ride = createRideRef()) => render(<LanguageProvider><MainGate ride={ride} /></LanguageProvider>);
 afterEach(() => {
   vi.restoreAllMocks();
   env.reduce = env.broken = false;
 });
 
 test("both doors swing away from an approaching rider", () => {
-  const model = (env.model = gate()), slice = createSlice();
-  show(slice);
-  slice.state = { ...slice.state, gateOpen: 1 };
+  const model = (env.model = gate()), ride = createRideRef();
+  show(ride);
+  ride.state = { ...ride.state, gateOpen: 1 };
   env.frames.at(-1)!();
   // The free edge of each door, one unit in from its hinge, must end up beyond the gate (+Z).
   const edgeZ = (name: string, inward: number) => -Math.sin(model.getObjectByName(name)!.rotation.y) * inward;

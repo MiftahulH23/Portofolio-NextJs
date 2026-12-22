@@ -10,7 +10,7 @@ import { applyBikePose, createBikeModel } from "../world/models/bike";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { ModelBoundary } from "./ModelBoundary";
 import { createRider } from "./Rider";
-import { type SliceRef, stand } from "./slice-ref";
+import { type RideRef, stand } from "./ride-ref";
 import { SoftShadow } from "./SoftShadow";
 import { useModel } from "./useModel";
 
@@ -34,15 +34,15 @@ function assemble(model: Group) {
   };
 }
 
-function DetailedBike({ slice }: { slice: SliceRef }) {
+function DetailedBike({ ride }: { ride: RideRef }) {
   const model = useModel(URL);
   const bike = useMemo(() => assemble(model), [model]);
   const rider = useMemo(() => createRider(), []);
   useDisposeOnChange(useMemo(() => [rider], [rider]));
   const group = useRef<Group>(null);
   useFrame((_, dt) => {
-    const { bike: b } = slice.state;
-    if (group.current) stand(group.current, slice);
+    const { bike: b } = ride.state;
+    if (group.current) stand(group.current, ride);
     bike.pose(b, Math.min(dt, MAX_DT));
     rider.pose(b.crank, b.v, getRuntime().input.gas, b.steer * STEER);
   });
@@ -54,22 +54,22 @@ function DetailedBike({ slice }: { slice: SliceRef }) {
   );
 }
 
-function SimpleBike({ slice }: { slice: SliceRef }) {
+function SimpleBike({ ride }: { ride: RideRef }) {
   const model = useMemo(() => createBikeModel(), []);
   useFrame((_, dt) => {
-    applyBikePose(model, slice.state.bike, getRuntime().input, true, Math.min(dt, MAX_DT));
-    stand(model.group, slice);
+    applyBikePose(model, ride.state.bike, getRuntime().input, true, Math.min(dt, MAX_DT));
+    stand(model.group, ride);
   });
   return <primitive object={model.group} />;
 }
 
-export function WorkshopBike({ slice, tier }: { slice: SliceRef; tier: Tier }) {
+export function WorkshopBike({ ride, tier }: { ride: RideRef; tier: Tier }) {
   return (
     <>
-      <ModelBoundary standIn={<SimpleBike slice={slice} />}>
-        <DetailedBike slice={slice} />
+      <ModelBoundary standIn={<SimpleBike ride={ride} />}>
+        <DetailedBike ride={ride} />
       </ModelBoundary>
-      <SoftShadow slice={slice} tier={tier} />
+      <SoftShadow ride={ride} tier={tier} />
     </>
   );
 }
