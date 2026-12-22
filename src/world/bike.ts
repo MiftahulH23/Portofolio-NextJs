@@ -13,11 +13,12 @@ export const createBike = (x: number, z: number, heading: number): BikeState => 
 export const forward = (heading: number): Vec2 => ({ x: Math.sin(heading), z: Math.cos(heading) });
 export const kmh = (v: number) => Math.round(Math.abs(v) * 1.6);
 
-export function stepBike(s: BikeState, input: BikeInput, rawDt: number): BikeState {
+/** `power` scales what the legs give: below 1 uphill or on grass, above 1 downhill. */
+export function stepBike(s: BikeState, input: BikeInput, rawDt: number, power = 1): BikeState {
   const dt = Math.min(Math.max(rawDt, 0), BIKE.maxDt);
-  const cap = input.boost ? BIKE.boostMax : BIKE.max;
+  const cap = (input.boost ? BIKE.boostMax : BIKE.max) * power;
   let v = s.v;
-  const acc = input.gas ? (input.boost ? BIKE.boostAccel : BIKE.accel) * (1 - (Math.max(0, v) / cap) * 0.6) : 0;
+  const acc = input.gas ? (input.boost ? BIKE.boostAccel : BIKE.accel) * power * (1 - (Math.max(0, v) / cap) * 0.6) : 0;
   const brk = input.brake ? (v > 0.3 ? BIKE.brake : BIKE.reverse) : 0;
   v += (acc - brk - v * BIKE.drag - (Math.abs(v) > 0.05 ? Math.sign(v) * BIKE.rolling : 0)) * dt;
   if (!input.gas && !input.brake && Math.abs(v) < 0.1) v = 0;

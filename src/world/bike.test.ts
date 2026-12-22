@@ -45,3 +45,23 @@ describe("stepBike", () => {
     expect(kmh(-2.5)).toBe(4);
   });
 });
+
+it("power defaults to 1 and leaves the flat ride unchanged", () => {
+  let plain = createBike(0, 0, 0), explicit = createBike(0, 0, 0);
+  for (let i = 0; i < 600; i++) {
+    const input = { gas: i < 400, brake: i > 500, left: i % 90 < 20, right: false, boost: i > 200 };
+    plain = stepBike(plain, input, 1 / 60);
+    explicit = stepBike(explicit, input, 1 / 60, 1);
+  }
+  expect(explicit).toEqual(plain);
+  expect(plain.z).not.toBe(0);
+});
+
+it("less power lowers the speed the rider settles at", () => {
+  const settle = (power: number) => {
+    let b = createBike(0, 0, 0);
+    for (let i = 0; i < 2400; i++) b = stepBike(b, { gas: true, brake: false, left: false, right: false, boost: false }, 1 / 60, power);
+    return b.v;
+  };
+  expect(settle(0.8)).toBeLessThan(settle(1) * 0.9);
+});
