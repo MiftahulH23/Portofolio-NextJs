@@ -129,3 +129,23 @@ test("reduced motion recommends the compact version and hydrates without errors"
   await page.waitForTimeout(1000);
   expect(errors).toEqual([]);
 });
+
+test("everything can be reached with the keyboard, and Enter on a button never starts a game", async ({ page }) => {
+  await page.goto("/");
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent);
+  const tabTo = async (name: string) => {
+    for (let i = 0; i < 12 && !(await focused())?.startsWith(name); i++) await page.keyboard.press("Tab");
+    expect(await focused()).toContain(name);
+  };
+  await expect(page.getByRole("button", { name: "Start riding" })).toBeEnabled();
+  await tabTo("Start riding");
+  await page.keyboard.press("Enter");
+  await expect(opening(page)).toBeHidden({ timeout: 20_000 });
+  await tabTo("Mute sound");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Turn sound on" })).toBeFocused();
+  expect(await page.evaluate(() => window.__workshop!.race())).toBeNull();
+  await tabTo("Start the race");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.race()?.phase)).toBe("countdown");
+});

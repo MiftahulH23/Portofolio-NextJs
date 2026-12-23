@@ -85,9 +85,9 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
     const near = NEAR[tier];
     for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 1 : 0.6), of("round", v, 2, 1.25), 0, near, true);
     plant(palm(0, 1), of("pine", 0, 1, 1.05), 0, near, true);
-    plant(shadeTree(0, high ? 0.27 : 0.16), of("round", 0, 1, 1.25), near, FAR, false);
+    plant(shadeTree(0, high ? 0.27 : 0.14), of("round", 0, 1, 1.25), near, FAR, false);
     plant(palm(0, 0.5), of("pine", 0, 1, 1.05), near, FAR, false);
-    plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 45, false);
+    plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 34, false);
     const lawn = createGrass(ride, tier, blades);
     meshes.push(lawn.mesh);
     return { meshes, shows, lawn, all: [map, leaves, blades, lawn.mesh.geometry, ...geometries, ...meshes] };
