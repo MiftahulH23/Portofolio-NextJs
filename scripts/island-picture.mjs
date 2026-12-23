@@ -10,7 +10,7 @@ await page.goto(base);
 await page.getByRole("button", { name: /start riding|mulai bersepeda/i }).click();
 await page.waitForFunction(() => window.__workshop, null, { timeout: 45_000 });
 await page.addStyleTag({ content: "main > *:not(:has(canvas[data-engine])), main > * > *:not(:has(canvas[data-engine])), nextjs-portal { visibility: hidden !important }" });
-await page.evaluate(() => window.__workshop.tp(-115, 20, 0.2));
+await page.evaluate(() => window.__workshop.tp(124.5, -9, -0.55));
 await page.waitForTimeout(3500);
 for (const quality of [80, 72, 64, 56]) {
   await page.screenshot({ path: out, type: "jpeg", quality, clip: { x: 0, y: 0, width: 1920, height: 1080 } });

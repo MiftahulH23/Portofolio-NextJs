@@ -18,8 +18,8 @@ import { CREAM, DRAW, isPlant, RED, sails, SAILS_AT, WOOD } from "./shapes";
 /** The island is drawn in squares this wide, so what is out of view costs nothing. */
 const REGION = 72;
 /** Regions whose edge is further off than this are drawn in their simple version. */
-const NEAR = 32, NEAR_LOW = 3;
-const SIDES = [6, 8, Infinity];
+const NEAR = 20, NEAR_LOW = 3;
+const SIDES = [6, 8, 10];
 
 function fence(b: Batch, net: RoadNet, { road, from, to, side }: Fence) {
   let last: { x: number; y: number; z: number } | null = null;

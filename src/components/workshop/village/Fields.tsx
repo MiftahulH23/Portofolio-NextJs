@@ -138,6 +138,13 @@ function heap({ net, layout }: RideRef) {
 }
 
 const flow = (water: ShaderMaterial, t: number) => void (water.uniforms.time.value = t);
+/** Small things are left out from further away than this. */
+const SEEN = 85, SHINES = 190;
+function within(mesh: Mesh, camera: Camera, reach: number) {
+  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  const { center, radius } = mesh.geometry.boundingSphere!;
+  mesh.visible = center.distanceTo(camera.position) < reach + radius;
+}
 
 /** The rice fields in the south, and the harvest beside the truck. */
 export function Fields({ ride, tier }: { ride: RideRef; tier: Tier }) {
@@ -147,13 +154,15 @@ export function Fields({ ride, tier }: { ride: RideRef; tier: Tier }) {
     const land = new Mesh(banks(), earth), pool = new Mesh(pools(), water), things = new Mesh(furniture(), paint), fruit = new Mesh(heap(ride), paint);
     for (const mesh of [land, things, fruit]) mesh.receiveShadow = true;
     things.castShadow = fruit.castShadow = true;
-    return { water, meshes: [land, pool, things, fruit], all: [earth, paint, water, land.geometry, pool.geometry, things.geometry, fruit.geometry] };
+    return { water, pool, small: [things, fruit], meshes: [land, pool, things, fruit], all: [earth, paint, water, land.geometry, pool.geometry, things.geometry, fruit.geometry] };
   }, [ride, tier]);
   const crop = useMemo(() => rice(tier), [tier]);
   useDisposeOnChange(m.all);
   useDisposeOnChange(crop.all);
   useFrame(({ camera, clock }) => {
     crop.grow(camera);
+    for (const mesh of m.small) within(mesh, camera, SEEN);
+    within(m.pool, camera, SHINES);
     if (!still) flow(m.water, clock.elapsedTime);
   });
   return [...m.meshes, ...crop.meshes].map((mesh) => <primitive key={mesh.uuid} object={mesh} />);

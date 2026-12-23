@@ -9,6 +9,7 @@ import { groundOf } from "@/world/workshop/layout";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { type RideRef, visitor } from "../ride-ref";
 import { noiseTexture } from "./look";
+import { restShadows } from "./shade";
 
 /** Low, to the south, so shadows fall long. */
 const SUN = new Vector3(-38, 27, 82);
@@ -93,8 +94,10 @@ export function Evening({ ride, tier }: { ride: RideRef; tier: Tier }) {
     shadow.map.dispose();
     shadow.map = null;
   }, [tier]);
-  useFrame(() => {
+  const frames = useRef(0);
+  useFrame(({ scene }) => {
     const { x, y, z, heading } = visitor(ride);
+    if (tier === "high" && frames.current++ % 20 === 0) restShadows(scene, { x, z });
     if (sun.current) followSun(sun.current, x + Math.sin(heading) * 14, y, z + Math.cos(heading) * 14);
   });
   return (

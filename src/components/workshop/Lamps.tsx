@@ -14,7 +14,7 @@ import { DRAW } from "./shapes";
 import { useModel } from "./useModel";
 
 /** Nearer than this a lamp is the 3D model. */
-const NEAR = 60, BEHIND = 12;
+const NEAR = 31, BEHIND = 12;
 
 export const lampsOf = ({ net, layout }: RideRef) => layout.things.filter((t) => t.kind === "lamp").map((t) => new Matrix4().makeRotationY(t.turn).setPosition(t.x, groundHeight(net, t.x, t.z), t.z));
 

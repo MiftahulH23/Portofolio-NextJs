@@ -34,9 +34,9 @@ function bridge(net: RoadNet, maxSides: number) {
     b.box(PLANKS[(i * 7) % 4], [ROAD_WIDTH_HALF * 2 + 0.5, 0.16, length / planks - 0.04], [0, -0.08, 0]);
   }
   // A second layer below, so no water shows between planks where the deck bends
-  for (let s = from + 1; s < to; s += 1.5) {
+  for (let s = from + 1; s < to; s += 3) {
     stand(s);
-    b.box(DARK_WOOD, [ROAD_WIDTH_HALF * 2 + 0.3, 0.1, 1.9], [0, -0.24, 0]);
+    b.box(DARK_WOOD, [ROAD_WIDTH_HALF * 2 + 0.3, 0.1, 3.4], [0, -0.24, 0]);
   }
   /** A straight bar between two spots given as distance along, sideways and up. */
   const bar = (color: number, w: number, h: number, [s1, side1, up1]: number[], [s2, side2, up2]: number[]) => {
@@ -87,7 +87,7 @@ function bridge(net: RoadNet, maxSides: number) {
 
 export function Bridge({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const high = tier === "high";
-  const parts = useMemo(() => tiles(bridge(ride.net, high ? 14 : 7), 5), [ride.net, high]);
+  const parts = useMemo(() => tiles(bridge(ride.net, high ? 12 : 7), 3), [ride.net, high]);
   const material = useMemo(() => surface(tier, 0.6, { vertexColors: true }), [tier]);
   useDisposeOnChange(parts);
   useDisposeOnChange(useMemo(() => [material], [material]));

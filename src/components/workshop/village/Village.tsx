@@ -40,8 +40,8 @@ function Plain({ kind }: { kind: Building["kind"] }) {
   return <mesh geometry={m.geometry} material={m.material} castShadow receiveShadow />;
 }
 
-/** Panes and jars can't be made out from further away than this. */
-const CLEAR = 45;
+/** Panes and jars can't be made out from further away than this; beyond the second a small building is its plain version. */
+const CLEAR = 45, WHOLE = 72;
 
 function Fine({ kind }: { kind: Building["kind"] }) {
   const { url, nodes, metal } = FILES[kind], source = useModel(url);
@@ -68,11 +68,22 @@ function Fine({ kind }: { kind: Building["kind"] }) {
     return { whole, glass, all: [geometry, material] };
   }, [source, nodes, metal]);
   useDisposeOnChange(m.all);
-  const clear = useRef<Group>(null), at = useRef(new Vector3());
+  const near = useRef<Group>(null), clear = useRef<Group>(null), far = useRef<Group>(null), at = useRef(new Vector3());
   useFrame(({ camera }) => {
-    if (clear.current) clear.current.visible = clear.current.getWorldPosition(at.current).distanceTo(camera.position) < CLEAR;
+    if (!near.current || !clear.current) return;
+    const away = near.current.getWorldPosition(at.current).distanceTo(camera.position);
+    clear.current.visible = away < CLEAR;
+    if (!far.current) return;
+    near.current.visible = away < WHOLE;
+    far.current.visible = away >= WHOLE;
   });
-  return <><primitive object={m.whole} /><group ref={clear}><primitive object={m.glass} /></group></>;
+  return (
+    <>
+      <group ref={near}><primitive object={m.whole} /></group>
+      <group ref={clear}><primitive object={m.glass} /></group>
+      {kind !== "mosque" && <group ref={far} visible={false}><Plain kind={kind} /></group>}
+    </>
+  );
 }
 
 function Buildings({ ride }: { ride: RideRef }) {
@@ -84,7 +95,7 @@ function Buildings({ ride }: { ride: RideRef }) {
 }
 
 /** Nearer than this a stilt house is the 3D model. */
-const NEAR = { high: 58, low: 38 }, BEHIND = 14;
+const NEAR = { high: 34, low: 30 }, BEHIND = 14;
 const WALLS = [0xffffff, 0xd9b58a, 0xa9c6b4, 0xe3c98d, 0xb9c7cf];
 
 interface House { place: Matrix4; wall: Color }

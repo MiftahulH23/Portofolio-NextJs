@@ -16,8 +16,8 @@ import { foliage, wind } from "./look";
 import { grass, oilPalm, palm, plantSheet, shadeTree, shrub } from "./plants";
 
 /** Nearer than NEAR a tree is drawn leaf by leaf; further than FAR it is lost in the haze. */
-const NEAR = { high: 31, low: 21 }, FAR = 330;
-const LAWN = { high: 43, low: 28 }, SHARE = { high: 1, low: 0.45 }, ROOM = { high: 16000, low: 3500 };
+const NEAR = { high: 27, low: 21 }, FAR = 330;
+const LAWN = { high: 37, low: 28 }, SHARE = { high: 1, low: 0.45 }, ROOM = { high: 16000, low: 3500 };
 
 /** The grass around the camera, on one mesh. New patches grow one per frame, so riding never stutters. */
 function createGrass(ride: RideRef, tier: Tier, material: Material) {
@@ -84,13 +84,13 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
       shows.push(chooser(places, [mesh], from, to, 30));
     };
     const near = NEAR[tier];
-    for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 0.85 : 0.6), of("round", v, 2, 1.25), 0, near, !high);
+    for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 0.68 : 0.6), of("round", v, 2, 1.25), 0, near, !high);
     // The shade of a tree is thrown by its plain version, which has a fraction of the leaves.
     if (high) plant(shadeTree(0, 0.27), of("round", 0, 1, 1.25), 0, near, true, unseen);
     plant(palm(0, 1), of("pine", 0, 1, 1.05), 0, near, true);
     for (let v = 0; v < 2; v++) plant(oilPalm(v, 1), of("oil", v, 2, 1), 0, near, true);
     plant(oilPalm(0, 0.5), of("oil", 0, 1, 1.05), near, FAR, false);
-    plant(shadeTree(0, high ? 0.27 : 0.14), of("round", 0, 1, 1.25), near, FAR, false);
+    plant(shadeTree(0, high ? 0.21 : 0.14), of("round", 0, 1, 1.25), near, FAR, false);
     plant(palm(0, 0.5), of("pine", 0, 1, 1.05), near, FAR, false);
     plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 34, false);
     const lawn = createGrass(ride, tier, blades);

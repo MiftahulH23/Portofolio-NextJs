@@ -20,7 +20,7 @@ import { distanceInView, filler, standAt } from "./many";
 
 const CARS = TRAINS * CAR.count;
 /** Nearer than this a car is the model with turning wheels; beyond the second it is too small to see. */
-const NEAR: Record<Tier, number> = { high: 46, low: 24 }, GONE = 150;
+const NEAR: Record<Tier, number> = { high: 32, low: 20 }, GONE = 140;
 const LAMP = 0xfff1c9;
 /** Fresh each time, as the caller disposes them. */
 const paint = () => weather(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 }), 0.8);
