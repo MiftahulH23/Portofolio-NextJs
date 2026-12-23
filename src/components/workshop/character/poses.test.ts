@@ -73,3 +73,31 @@ test("a blend goes from one pose to the other", () => {
   expect(blend(a, b, 1).foot_l.at.distanceTo(b.foot_l.at)).toBeLessThan(1e-6);
   expect(blend(a, b, 0.5).torso.at.y).toBeCloseTo((a.torso.at.y + b.torso.at.y) / 2);
 });
+
+/** How far a part is turned to the left. */
+const yaw = (pose: Pose, part: keyof Pose) => {
+  const ahead = new Vector3(0, 0, 1).applyQuaternion(pose[part].turn);
+  return Math.atan2(ahead.x, ahead.z);
+};
+test("the chest turns against the hips at every stride", () => {
+  for (const v of [2.2, 5]) for (const p of [0, 0.5]) {
+    const pose = walkPose(p, v), sign = p ? 1 : -1;
+    expect(yaw(pose, "torso") * sign).toBeGreaterThan(0.06);
+    expect(yaw(pose, "chest") * sign).toBeLessThan(-0.06);
+  }
+});
+
+test("the hips glide, without a jerk and without ever straining a leg", () => {
+  for (const v of [1, 2.2, 5]) {
+    const n = 240, at = Array.from({ length: n }, (_, i) => walkPose(i / n, v)), y = at.map((p) => p.torso.at.y);
+    y.forEach((h, i) => expect(Math.abs(y[(i + 1) % n] - 2 * h + y.at(i - 1)!) * n * n).toBeLessThan(16));
+    for (const p of at) for (const s of ["l", "r"] as const) expect(p[`thigh_${s}`].at.distanceTo(p[`foot_${s}`].at)).toBeLessThan(1.119);
+  }
+});
+
+test("elbows bend and stretch with the swing of the arm", () => {
+  for (const v of [2.2, 5]) {
+    const reach = TURN.map((p) => { const w = walkPose(p, v); return w.upperarm_l.at.distanceTo(w.hand_l.at); });
+    expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(0.02);
+  }
+});

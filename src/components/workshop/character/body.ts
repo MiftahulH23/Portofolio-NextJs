@@ -1,6 +1,6 @@
 import { Bone, BufferGeometry, Color, Float32BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, type Object3D, Skeleton, SkinnedMesh, Uint16BufferAttribute, Vector3 } from "three";
 import { smoothstep } from "@/world/workshop/island";
-import type { Part, Pose } from "./poses";
+import { type Part, type Pose, WAIST } from "./poses";
 
 /** The figure's paints as they look at dusk, by the names in the model. */
 const PAINT: Record<string, number> = {
@@ -8,7 +8,7 @@ const PAINT: Record<string, number> = {
   shirt: 0xb8a47c, denim: 0x293550, sneaker: 0xcfc9bc, sole: 0xe0dacd, leather: 0x5f3a24, helmet: 0x33363c, strap: 0x261c16, steel: 0x9aa0a4,
 };
 const LIMBS = ["upperarm", "forearm", "hand", "thigh", "shin", "foot"] as const;
-const BONES: Part[] = ["torso", "head", ...LIMBS.flatMap((n) => [`${n}_l`, `${n}_r`] as Part[])];
+const BONES: Part[] = ["torso", "chest", "head", ...LIMBS.flatMap((n) => [`${n}_l`, `${n}_r`] as Part[])];
 /** What comes after a joint, and how far around it the two parts bend together. */
 const NEXT: Partial<Record<(typeof LIMBS)[number], (typeof LIMBS)[number]>> = { upperarm: "forearm", forearm: "hand", thigh: "shin" }, SOFT = 0.1;
 
@@ -24,12 +24,15 @@ const under = (o: Object3D, name: string): boolean => o.name === name || (o.pare
 export function createCharacter(source: Group) {
   source.updateMatrixWorld(true);
   const pivots = BONES.map((name) => {
-    const node = source.getObjectByName(name);
+    // The waist is no part of the model; the shirt bends there.
+    const node = source.getObjectByName(name === "chest" ? "torso" : name);
     if (!node) throw new Error(`character model has no "${name}"`);
-    return new Vector3().setFromMatrixPosition(node.matrixWorld);
+    const at = new Vector3().setFromMatrixPosition(node.matrixWorld);
+    return name === "chest" ? at.add(WAIST) : at;
   });
   /** The joint above or below a height that a spot of this part bends with. */
-  const bend = (part: Part, y: number): [Part, number] | null => {
+  const bend = (part: Part, y: number, stiff: boolean): [Part, number] | null => {
+    if (part === "torso") return ["chest", stiff ? 1 : smoothstep(-0.14, 0.14, y - pivots[BONES.indexOf("chest")].y)];
     const [name, side] = part.split("_") as [(typeof LIMBS)[number], string];
     const next = NEXT[name] && (`${NEXT[name]}_${side}` as Part), before = LIMBS.find((n) => NEXT[n] === name), above = before && (`${before}_${side}` as Part);
     if (next && y - pivots[BONES.indexOf(next)].y < SOFT) return [next, smoothstep(SOFT, -SOFT, y - pivots[BONES.indexOf(next)].y)];
@@ -43,12 +46,12 @@ export function createCharacter(source: Group) {
   const position: number[] = [], normal: number[] = [], color: number[] = [], skinIndex: number[] = [], skinWeight: number[] = [], index: number[] = [], ends = [0, 0, 0];
   const v = new Vector3(), tint = new Color();
   for (const { mesh, order } of meshes) {
-    const from = position.length / 3, at = mesh.geometry.getAttribute("position"), facing = mesh.geometry.getAttribute("normal"), part = boneOf(mesh), own = BONES.indexOf(part);
+    const from = position.length / 3, at = mesh.geometry.getAttribute("position"), facing = mesh.geometry.getAttribute("normal"), part = boneOf(mesh), stiff = under(mesh, "backpack"), own = BONES.indexOf(part);
     tint.set(PAINT[(mesh.material as MeshStandardMaterial).name] ?? PAINT.shirt);
     for (let i = 0; i < at.count; i++) {
       v.fromBufferAttribute(at, i).applyMatrix4(mesh.matrixWorld);
       position.push(v.x, v.y, v.z);
-      const other = bend(part, v.y);
+      const other = bend(part, v.y, stiff);
       skinIndex.push(own, other ? BONES.indexOf(other[0]) : 0, 0, 0);
       skinWeight.push(1 - (other?.[1] ?? 0), other?.[1] ?? 0, 0, 0);
       v.fromBufferAttribute(facing, i).transformDirection(mesh.matrixWorld);

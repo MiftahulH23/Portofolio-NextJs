@@ -32,3 +32,15 @@ test("walking backwards steps backwards, and standing still not at all", () => {
   expect(strideRate(-1)).toBeCloseTo(-strideRate(1), 9);
   expect(strideRate(0)).toBe(0);
 });
+
+test("steps are long and unhurried, as people's are", () => {
+  expect(strideRate(2.2)).toBeGreaterThan(1.05);
+  expect(strideRate(2.2)).toBeLessThan(1.3);
+  expect(strideRate(5)).toBeGreaterThan(1.3);
+  expect(strideRate(5)).toBeLessThan(1.55);
+});
+
+test("walking, a foot leaves and meets the ground at the ground's own speed", () => {
+  const g = gaitOf(2.2), d = 1e-4, speed = (p: number) => (footAt(p + d, g).z - footAt(p, g).z) / d;
+  for (const at of [g.duty, 1]) expect(Math.abs(speed(at - 2 * d) - speed((at + d) % 1))).toBeLessThan(0.05);
+});

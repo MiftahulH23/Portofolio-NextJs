@@ -15,7 +15,7 @@ import { blend, type Pose, ridePose, standPose, walkPose, wavePose } from "./pos
 
 export const STEER = 0.35;
 /** Seconds to swing a leg over, how high the hips go for it, and a distance that no step covers. */
-const SWING = 0.4, OVER = 0.22, JUMP = 5;
+const SWING = 0.4, BANK = 0.022, OVER = 0.22, JUMP = 5;
 
 export const setVisible = (o: Object3D, on: boolean) => void (o.visible = on);
 const raise = (o: Object3D, by: number) => void (o.position.y += by);
@@ -33,14 +33,18 @@ function onFoot({ walk, wave }: RideRef, seconds: number): Pose {
 export function MainFigure({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const figure = useCharacter(tier), still = usePrefersReducedMotion();
   // 1 in the saddle, 0 on foot.
-  const seat = useRef(1), saddle = useMemo(() => new Group(), []), foot = useMemo(() => new Group(), []);
+  const seat = useRef(1), saddle = useMemo(() => new Group(), []), foot = useMemo(() => new Group(), []), bank = useRef({ heading: 0, now: 0 });
   useLayoutEffect(() => figure.helmet(seat.current > 0.5), [figure]);
   useFrame(({ clock }, dt) => {
     const { walk } = ride, was = seat.current, to = walk ? 0 : 1, at = figure.group;
     stand(saddle, ride);
     if (walk) {
       foot.position.set(walk.x, walk.y, walk.z);
-      foot.rotation.set(0, walk.heading, 0);
+      // Leans into a turn, the more the faster.
+      const b = bank.current, turning = dt > 0 ? Math.min(3, Math.max(-3, (walk.heading - b.heading) / dt)) : 0;
+      b.now += (-turning * walk.v * BANK * (still ? 0 : 1) - b.now) * Math.min(1, dt * 7);
+      b.heading = walk.heading;
+      foot.rotation.set(0, walk.heading, b.now, "YXZ");
     }
     const now = still || saddle.position.distanceTo(foot.position) > JUMP ? to : was + Math.sign(to - was) * Math.min(Math.abs(to - was), Math.min(dt, 0.1) / SWING);
     seat.current = now;
