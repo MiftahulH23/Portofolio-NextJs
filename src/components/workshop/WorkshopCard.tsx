@@ -1,16 +1,16 @@
 "use client";
 
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronUp, X } from "lucide-react";
 import { motion } from "motion/react";
 import { GateContent, gateTitle } from "@/components/hud/gate-content";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { gateStyle } from "@/lib/gate-color";
 import { fmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { workshopStore } from "@/world/workshop/areas";
 import { AREAS, type AreaKey } from "@/world/workshop/net";
-import { AREA_INKS } from "./shapes";
 import { cardLift, liftFor } from "./card-lift";
 import { useWorkshop } from "./useWorkshop";
 
@@ -22,7 +22,7 @@ export function WorkshopCard() {
     <>
       {/* Always there, so screen readers hear each card open. */}
       <p role="status" className="sr-only">{area && `${place}: ${gateTitle(area.key, lang)}`}</p>
-      {area && <Card key={area.key} area={area.key} index={area.index} place={place} />}
+      {area && <Card key={area.key} area={area.key} place={place} />}
     </>
   );
 }
@@ -30,7 +30,7 @@ export function WorkshopCard() {
 const round = "grid size-11 shrink-0 place-items-center rounded-full text-ink-200 hover:bg-white/10 hover:text-ink-50";
 
 /** Not modal: the rider keeps riding while it is open. On touch screens it opens as a strip that can be unfolded. */
-function Card({ area, index, place }: { area: AreaKey; index: number; place: string }) {
+function Card({ area, place }: { area: AreaKey; place: string }) {
   const lang = useLanguage(), hud = lang.ui.world.hud, reduce = usePrefersReducedMotion();
   const titleId = useId(), bodyId = useId();
   const [open, setOpen] = useState(false);
@@ -48,19 +48,18 @@ function Card({ area, index, place }: { area: AreaKey; index: number; place: str
       cardLift.now = 0;
     };
   }, [open]);
-  const color = AREA_INKS[index];
   return (
     <motion.aside
       ref={card}
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
-      style={{ "--gate": color } as CSSProperties}
+      style={gateStyle(area)}
       initial={reduce ? false : { opacity: 0, x: 28 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
       className={cn(
-        "fixed right-[18px] top-[18px] z-30 flex max-h-[calc(100dvh-120px)] w-[min(400px,calc(100%-32px))] flex-col rounded-xl bg-[#1d191d]/95 text-ink-50 shadow-[0_10px_30px_rgba(0,0,0,.45)]",
+        "fixed right-[18px] top-[74px] z-30 flex max-h-[calc(100dvh-176px)] w-[min(400px,calc(100%-32px))] flex-col rounded-xl bg-[#1d191d]/95 text-ink-50 shadow-[0_10px_30px_rgba(0,0,0,.45)]",
         "[@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:bottom-[calc(92px+env(safe-area-inset-bottom))] [@media(pointer:coarse)]:top-auto [@media(pointer:coarse)]:max-h-[44dvh] [@media(pointer:coarse)]:w-[min(400px,calc(100%-24px))] [@media(pointer:coarse)_and_(orientation:landscape)]:w-[min(400px,calc(50%-64px))]",
       )}
     >

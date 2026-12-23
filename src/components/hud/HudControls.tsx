@@ -13,7 +13,7 @@ import { useWorld } from "@/world/useWorld";
 const pill = "pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-[#0d0c1a]/85 px-3 font-mono text-xs text-ink-200 backdrop-blur hover:text-ink-50";
 const plain = "pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold text-ink-300 transition-colors hover:bg-white/[.06] hover:text-ink-50";
 const row = "flex min-h-12 w-full items-center gap-3 rounded-xl px-2.5 text-left text-sm text-ink-50 transition-colors active:bg-white/[.06]";
-const chip = "grid size-8 shrink-0 place-items-center rounded-lg bg-white/[.06] text-lime";
+const chip = "grid size-8 shrink-0 place-items-center rounded-lg bg-white/[.06] text-lantern";
 
 function DesktopControls() {
   const { ui, toggleLanguage } = useLanguage();
@@ -50,7 +50,7 @@ function MenuPanel() {
       <button type="button" role="switch" aria-checked={!muted} aria-label={h.sound} onClick={() => worldStore.toggleMute()} className={row}>
         <span className={chip}>{muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}</span>
         <span className="flex-1">{h.sound}</span>
-        <span aria-hidden="true" className={cn("relative h-6 w-10 rounded-full transition-colors", muted ? "bg-white/15" : "bg-lime")}>
+        <span aria-hidden="true" className={cn("relative h-6 w-10 rounded-full transition-colors", muted ? "bg-white/15" : "bg-lantern")}>
           <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left]", muted ? "left-0.5" : "left-[18px]")} />
         </span>
       </button>
@@ -64,7 +64,7 @@ function MenuPanel() {
               type="button"
               aria-pressed={lang === l}
               onClick={() => setLang(l)}
-              className={cn("min-h-8 rounded-md px-2.5 uppercase transition-colors", lang === l ? "bg-lime text-ink-950" : "text-ink-300")}
+              className={cn("min-h-8 rounded-md px-2.5 uppercase transition-colors", lang === l ? "bg-lantern text-ink-950" : "text-ink-300")}
             >
               {l}
             </button>
@@ -98,7 +98,7 @@ function TouchMenu() {
     <div ref={ref} className="relative hidden [@media(pointer:coarse)]:block">
       <button
         type="button"
-        className={cn(pill, "size-11 justify-center px-0", open && "border-lime/60 text-lime")}
+        className={cn(pill, "size-11 justify-center px-0", open && "border-lantern/60 text-lantern")}
         onClick={() => setOpen((o) => !o)}
         aria-label={h.menu}
         aria-expanded={open}

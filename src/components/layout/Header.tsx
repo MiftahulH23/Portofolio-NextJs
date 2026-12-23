@@ -24,7 +24,7 @@ export function Header() {
     <header className="sticky top-0 z-50 bg-ink-950/75 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1312px] items-center justify-between gap-4 px-4 py-5 sm:px-8">
         <Link href="/" className="text-[22px] font-extrabold tracking-[-0.03em]">
-          miftahul<span className="text-lime">.dev</span>
+          miftahul<span className="text-lantern">.dev</span>
         </Link>
 
         <nav aria-label={ui.nav.primary} className="hidden gap-7 text-[15px] font-semibold bento:flex">
@@ -50,7 +50,7 @@ export function Header() {
               {ui.nav.resume}
             </a>
           )}
-          <Link href="/ringkas#contact" className="inline-flex min-h-11 items-center rounded-full bg-lime px-[18px] text-[15px] font-bold text-ink-950">
+          <Link href="/ringkas#contact" className="inline-flex min-h-11 items-center rounded-full bg-lantern px-[18px] text-[15px] font-bold text-ink-950">
             {ui.nav.hire}
           </Link>
         </div>
@@ -91,7 +91,7 @@ export function Header() {
                 {ui.nav.resume}
               </a>
             )}
-            <Link href="/ringkas#contact" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-full bg-lime px-[18px] font-bold text-ink-950">
+            <Link href="/ringkas#contact" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-full bg-lantern px-[18px] font-bold text-ink-950">
               {ui.nav.hire}
             </Link>
           </div>

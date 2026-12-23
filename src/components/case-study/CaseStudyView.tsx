@@ -42,7 +42,7 @@ export function CaseStudyView({ project, index, total, next, nextIndex }: Props)
       </div>
 
       <section className="flex flex-col gap-7 pb-10 pt-8">
-        <span className="font-mono text-[13px] text-lime">{c.kicker}</span>
+        <span className="font-mono text-[13px] text-lantern">{c.kicker}</span>
         <h1 className="max-w-[1100px] text-[clamp(44px,7vw,104px)] font-extrabold leading-[0.92] tracking-[-0.05em]">{project.title}</h1>
         <p className="max-w-[760px] text-[22px] leading-normal text-ink-300">{project.description}</p>
         <dl className="grid grid-cols-1 border-y border-ink-600 sm:grid-cols-2 bento:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
@@ -55,7 +55,7 @@ export function CaseStudyView({ project, index, total, next, nextIndex }: Props)
           {(project.demo || project.github) && (
             <div className="flex flex-wrap items-center gap-2.5 py-5 bento:border-l bento:border-ink-600 bento:px-5">
               {project.demo && (
-                <a href={project.demo} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-lime px-4 font-bold text-ink-950">
+                <a href={project.demo} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-lantern px-4 font-bold text-ink-950">
                   {c.live}
                 </a>
               )}
@@ -80,12 +80,12 @@ export function CaseStudyView({ project, index, total, next, nextIndex }: Props)
 
       <CaseSections project={project} caseStudy={cs} />
 
-      <Link href={`/projects/${next.slug}`} className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-lime p-10 text-ink-950">
+      <Link href={`/projects/${next.slug}`} className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-lantern p-10 text-ink-950">
         <span className="flex flex-col gap-1.5">
           <span className="font-mono text-[13px]">{fmt(c.next, { n: pad(nextIndex) })}</span>
           <span className="text-[clamp(30px,4vw,56px)] font-extrabold leading-none tracking-[-0.04em]">{next.title}</span>
         </span>
-        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-ink-950 text-lime">
+        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-ink-950 text-lantern">
           <ArrowRight className="size-6" />
         </span>
       </Link>

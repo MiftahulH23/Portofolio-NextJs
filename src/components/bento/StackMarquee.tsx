@@ -16,7 +16,7 @@ export function StackMarquee() {
       </ul>
       <div
         aria-hidden="true"
-        className="flex w-max animate-marquee gap-14 whitespace-nowrap pl-7 text-[34px] font-bold tracking-[-0.02em] text-ink-500 hover:[animation-play-state:paused]"
+        className="flex w-max animate-marquee gap-14 whitespace-nowrap pl-7 text-[34px] font-bold tracking-[-0.02em] text-ink-400 hover:[animation-play-state:paused]"
       >
         {[...items, ...items].map((s, i) => (
           <span key={i} className="inline-flex items-center gap-14">

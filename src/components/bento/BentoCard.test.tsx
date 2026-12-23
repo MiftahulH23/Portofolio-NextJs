@@ -22,7 +22,7 @@ describe("BentoCard", () => {
         x
       </BentoCard>,
     );
-    expect(screen.getByRole("region", { name: "Work" }).style.getPropertyValue("--gate")).toBe("#8b5cff");
+    expect(screen.getByRole("region", { name: "Work" }).style.getPropertyValue("--gate")).toBe("#8fbcea");
   });
 
   it("bentoSpan returns static class names", () => {

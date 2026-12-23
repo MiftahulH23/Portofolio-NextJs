@@ -12,7 +12,7 @@ export function ContextLost() {
         <h2 id="ctx-title" className="mb-2 text-2xl font-extrabold">{h.stoppedTitle}</h2>
         <p id="ctx-body" className="mb-5 text-ink-200">{h.stoppedBody}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <button type="button" autoFocus onClick={() => window.location.reload()} className="min-h-[52px] rounded-[14px] bg-lime px-6 font-bold text-ink-950">{h.reload}</button>
+          <button type="button" autoFocus onClick={() => window.location.reload()} className="min-h-[52px] rounded-[14px] bg-lantern px-6 font-bold text-ink-950">{h.reload}</button>
           <Link href={RINGKAS} className="inline-flex min-h-[52px] items-center rounded-[14px] border border-white/15 px-6 font-bold">{h.compact}</Link>
         </div>
       </div>

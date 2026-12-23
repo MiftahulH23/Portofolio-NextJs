@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { WorldGate } from "@/components/hud/WorldGate";
+import { Island } from "@/components/workshop/Island";
 import { getContent, getUi } from "@/content";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  description: getUi("en").world.intro.summary,
+  description: getUi("en").world.workshop.summary,
   alternates: { canonical: "/" },
 };
 
@@ -24,7 +24,7 @@ export default function Home() {
   return (
     <main className="relative min-h-dvh overflow-hidden">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <WorldGate />
+      <Island />
     </main>
   );
 }

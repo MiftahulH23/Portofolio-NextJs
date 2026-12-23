@@ -31,7 +31,7 @@ export function RaceStart({ choice, best, onLevel, onGhost, onStart }: Props) {
           return (
             <label key={key} className="relative flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white/8 px-1.5 text-sm font-bold hover:bg-white/14 has-checked:bg-[#f6ead6] has-checked:text-[#231a16] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#f3b45c]">
               <input type="radio" name="race-level" checked={choice.level === key} onChange={() => onLevel(key)} className="absolute inset-0 cursor-pointer opacity-0" />
-              <kbd aria-hidden="true" className="font-mono text-xs font-medium opacity-60 [@media(pointer:coarse)]:hidden">{i + 1}</kbd>
+              <kbd aria-hidden="true" className="font-mono text-xs font-medium opacity-80 [@media(pointer:coarse)]:hidden">{i + 1}</kbd>
               {w.levels[key]}
               {medal && <MedalIcon role="img" aria-label={w.medals[medal]} className="size-4 shrink-0 rounded-full bg-[#1d191d] p-px" style={{ color: METAL[medal] }} />}
             </label>

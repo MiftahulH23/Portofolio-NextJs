@@ -42,6 +42,7 @@ import { Pointer, Rival, Rush } from "./race/Rival";
 import { Rivals } from "./race/Rivals";
 import { isPlayKey } from "./play-key";
 import { SprintButton } from "./SprintButton";
+import { IslandMenu } from "./IslandMenu";
 import { Lamps } from "./Lamps";
 import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
@@ -87,7 +88,7 @@ function sound(was: Heard, { race, state, courier, lanterns, rang }: RideRef) {
 }
 
 /** The single per-frame tick; priority -1 runs before every renderer. */
-function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () => void }) {
+function Ride({ ride, tier, onBell, onReady }: { ride: RideRef; tier: Tier; onBell(): void; onReady(): void }) {
   // The on-screen buttons write to this same input.
   const input = getRuntime(tier).input;
   const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
@@ -113,7 +114,13 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
     return () => window.removeEventListener("keydown", down);
   }, [ride]);
   const was = useRef<Heard>({ lit: LANTERNS.length, race: null, courier: null, air: 0 });
+  const seen = useRef(false);
   useFrame((_, dt) => {
+    if (!seen.current) {
+      seen.current = true;
+      // After this frame has been drawn.
+      requestAnimationFrame(onReady);
+    }
     advance(ride, input, dt);
     sound(was.current, ride);
     was.current = { lit: ride.lanterns.filter(Boolean).length, race: ride.race, courier: ride.courier, air: ride.state.air };
@@ -121,7 +128,7 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
   return null;
 }
 
-export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void; onLost: () => void }) {
+export default function WorkshopCanvas({ onBell, onLost, onReady }: { onBell(): void; onLost(): void; onReady(): void }) {
   const { ui } = useLanguage();
   const [ride] = useState<RideRef>(createRideRef);
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
@@ -155,7 +162,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
             setTier("low");
           }}
         />
-        <Ride ride={ride} tier={tier} onBell={bell} />
+        <Ride ride={ride} tier={tier} onBell={bell} onReady={onReady} />
         <Evening ride={ride} tier={tier} />
         <Ground ride={ride} tier={tier} />
         <Water />
@@ -195,6 +202,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         {stats !== null && <Stats tier={tier} onReport={setStats} />}
       </Canvas>
       <WorkshopHud ride={ride} />
+      <IslandMenu />
       <WorkshopCard />
       <SprintButton />
       <TouchControls onBell={bell} />

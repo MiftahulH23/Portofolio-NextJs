@@ -8,7 +8,7 @@ import { AREAS } from "../src/world/workshop/net";
 const state = (page: Page) => page.evaluate(() => window.__workshop!.state());
 
 async function start(page: Page) {
-  await page.goto("/bengkel");
+  await page.goto("/");
   await page.getByRole("button", { name: "Start riding" }).click();
   await page.waitForFunction(() => window.__workshop, null, { timeout: 20_000 });
 }
@@ -54,7 +54,7 @@ test("a missing bike model still gives a rideable preview", async ({ page }) => 
   await page.keyboard.down("KeyW");
   await expect.poll(async () => (await state(page)).bike.z, { timeout: 15_000 }).toBeGreaterThan(-69);
   await page.keyboard.up("KeyW");
-  await expect(page.getByText("The preview couldn't load.")).toBeHidden();
+  await expect(page.getByText("The island couldn't load.")).toBeHidden();
 });
 
 test("a corrupt bike model still gives a rideable preview", async ({ page }) => {
@@ -395,7 +395,8 @@ test.describe("phone held sideways", () => {
   });
 });
 
-test("the preview is not indexed", async ({ request }) => {
-  expect(await (await request.get("/bengkel")).text()).toMatch(/<meta name="robots" content="noindex, nofollow"/);
-  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("bengkel");
+test("old links to the preview lead to the front page", async ({ page }) => {
+  await page.goto("/bengkel");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Start riding" })).toBeVisible();
 });

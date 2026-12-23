@@ -28,7 +28,7 @@ function markSeen(tip: Tip) {
   }
 }
 
-const plate = "rounded-[4px] border-l-4 border-lime bg-[#05050a]/90 text-ink-50";
+const plate = "rounded-[4px] border-l-4 border-lantern bg-[#05050a]/90 text-ink-50";
 const bubble = `${plate} max-w-[46%] px-3 py-1.5 text-[13px] font-semibold leading-snug`;
 
 /** First-visit tips on touch screens: how to ride, then a nudge to rotate to landscape. */
@@ -81,7 +81,7 @@ export function TouchTips() {
           >
             <motion.span
               aria-hidden="true"
-              className="text-lime"
+              className="text-lantern"
               animate={reduce ? undefined : { rotate: [0, 0, -90, -90, 0] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
             >

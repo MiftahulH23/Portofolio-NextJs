@@ -6,7 +6,7 @@ import { CatmullRomCurve3, Group, MeshStandardMaterial, Plane, Raycaster, TubeGe
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { HOMES, ICONS } from "./icon-paths";
 
-const LIME = "#A3E635";
+const LANTERN = "#f3b45c";
 const INK = "#F4F4F5";
 
 const setCursor = (c: string) => {
@@ -49,7 +49,7 @@ function Icons({ active, reduce }: { active: boolean; reduce: boolean }) {
   const groups = useRef<(Group | null)[]>([]);
   const geos = useMemo(() => ICONS.map((i) => iconGeometries(i.paths)), []);
   const mats = useMemo(
-    () => ICONS.map((_, i) => new MeshStandardMaterial({ color: i % 2 ? INK : LIME, emissive: i % 2 ? "#3f3f46" : LIME, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.2 })),
+    () => ICONS.map((_, i) => new MeshStandardMaterial({ color: i % 2 ? INK : LANTERN, emissive: i % 2 ? "#3f3f46" : LANTERN, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.2 })),
     [],
   );
   const bodies = useRef<Body[]>(
@@ -169,7 +169,7 @@ export default function FloatingIcons({ active = true, onContextLost }: { active
     >
       <ambientLight intensity={0.6} />
       <directionalLight position={[4, 6, 8]} intensity={2.2} />
-      <pointLight position={[-4, -2, 4]} intensity={30} color={LIME} />
+      <pointLight position={[-4, -2, 4]} intensity={30} color={LANTERN} />
       <group scale={0.8}>
         <Icons active={active} reduce={reduce} />
       </group>

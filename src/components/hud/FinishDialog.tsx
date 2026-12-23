@@ -71,7 +71,7 @@ export function FinishDialog() {
             <button
               ref={first}
               type="button"
-              className="min-h-[52px] rounded-full bg-lime px-6 font-bold text-ink-950"
+              className="min-h-[52px] rounded-full bg-lantern px-6 font-bold text-ink-950"
               onClick={() => {
                 worldStore.reset();
                 resetRuntime(getRuntime(), worldStore.getState().tier);

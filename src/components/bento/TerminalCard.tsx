@@ -24,7 +24,7 @@ export function TerminalCard() {
         <span className="size-[11px] rounded-full bg-[#28C840]" />
       </div>
       <div className="flex gap-2.5 whitespace-nowrap">
-        <span className="text-lime" aria-hidden="true">❯</span>
+        <span className="text-lantern" aria-hidden="true">❯</span>
         <span
           className="inline-block animate-type overflow-hidden"
           style={{ "--type-ch": `${ui.terminal.command.length}ch` } as React.CSSProperties}

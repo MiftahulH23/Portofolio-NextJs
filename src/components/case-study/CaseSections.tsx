@@ -7,7 +7,7 @@ import { pad } from "@/lib/format";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 
 const card = "rounded-3xl border border-ink-700 bg-ink-850 p-[30px]";
-const kicker = "font-mono text-xs text-lime";
+const kicker = "font-mono text-xs text-lantern";
 
 export function CaseSections({ project, caseStudy }: { project: Project; caseStudy: CaseStudy }) {
   const { ui } = useLanguage();
@@ -33,7 +33,7 @@ export function CaseSections({ project, caseStudy }: { project: Project; caseStu
               <ul className="flex flex-col gap-3">
                 {responsibilities.map((r) => (
                   <li key={r} className="flex items-start gap-3 text-base leading-normal">
-                    <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-lime" />
+                    <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-lantern" />
                     {r}
                   </li>
                 ))}
@@ -61,7 +61,7 @@ export function CaseSections({ project, caseStudy }: { project: Project; caseStu
               <ul className="flex flex-col gap-2.5">
                 {features.map((f, i) => (
                   <li key={f.title} className="flex items-start gap-3.5 rounded-[14px] bg-ink-800 p-3.5">
-                    <span className="pt-[3px] font-mono text-xs text-lime">{pad(i + 1)}</span>
+                    <span className="pt-[3px] font-mono text-xs text-lantern">{pad(i + 1)}</span>
                     <span className="flex flex-col gap-0.5">
                       <span className="text-[17px] font-bold">{f.title}</span>
                       <span className="text-sm text-ink-300">{f.detail}</span>
@@ -79,7 +79,7 @@ export function CaseSections({ project, caseStudy }: { project: Project; caseStu
                   <p key={ch.problem}>
                     <span className="text-danger">{c.problemLabel}</span> <span>{ch.problem}</span>
                     <br />
-                    <span className="text-lime">{c.solutionLabel}</span> <span>{ch.solution}</span>
+                    <span className="text-lantern">{c.solutionLabel}</span> <span>{ch.solution}</span>
                   </p>
                 ))}
               </div>
@@ -92,7 +92,7 @@ export function CaseSections({ project, caseStudy }: { project: Project; caseStu
         <section aria-label={c.results} className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-3">
           {results.map((r) => (
             <div key={r.label} className={`${card} flex flex-col gap-2`}>
-              <span className="text-[52px] font-extrabold tracking-[-0.04em] text-lime">{r.value}</span>
+              <span className="text-[52px] font-extrabold tracking-[-0.04em] text-lantern">{r.value}</span>
               <span className="text-[15px] text-ink-300">{r.label}</span>
             </div>
           ))}

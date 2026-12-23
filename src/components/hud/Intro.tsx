@@ -11,7 +11,7 @@ import { worldStore } from "@/world/store";
 import { useWorld } from "@/world/useWorld";
 import { KeyHints } from "./KeyHints";
 
-const primary = "inline-flex min-h-[52px] items-center gap-2 rounded-full bg-lime px-7 font-bold text-ink-950 disabled:opacity-70";
+const primary = "inline-flex min-h-[52px] items-center gap-2 rounded-full bg-lantern px-7 font-bold text-ink-950 disabled:opacity-70";
 const ghost = "inline-flex min-h-[52px] items-center gap-2 rounded-full px-5 font-bold text-ink-50 underline decoration-white/30 underline-offset-[6px] hover:decoration-white";
 
 export function Intro({ hidden }: { hidden: boolean }) {

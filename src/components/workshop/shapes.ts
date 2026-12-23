@@ -210,8 +210,6 @@ function lamp(b: Batch) {
 }
 
 export const SIGN = { width: 3.6, height: 1.5, y: 3.1, z: 0.13 };
-/** The same six for lettering on dark panels. */
-export const AREA_INKS = ["#f39a83", "#7fcfa8", "#e8b75f", "#8fbcea", "#dba3cc", "#79cbd4"];
 export const AREA_COLORS = [RED, GREEN, 0x9a5b13, BLUE, 0x7a3f6b, 0x1f6f78];
 function sign(b: Batch, area: number) {
   const color = AREA_COLORS[area];

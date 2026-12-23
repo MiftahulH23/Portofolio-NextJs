@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 type Status = { kind: "idle" } | { kind: "success"; name: string; email: string } | { kind: "error"; code: ContactErrorCode };
 
 const field =
-  "min-h-[50px] rounded-lg border bg-ink-900 px-4 font-display text-base font-normal text-ink-50 placeholder:text-ink-400 outline-none focus-visible:border-lime";
+  "min-h-[50px] rounded-lg border bg-ink-900 px-4 font-display text-base font-normal text-ink-50 placeholder:text-ink-300 outline-none focus-visible:border-lantern";
 
 export function ContactForm() {
   const { ui } = useLanguage();
@@ -70,7 +70,7 @@ export function ContactForm() {
   if (status.kind === "success") {
     return (
       <div role="status" className="flex flex-1 flex-col items-start justify-center gap-4">
-        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-lime text-ink-950">
+        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-lantern text-ink-950">
           <Check className="size-[30px]" strokeWidth={2.6} />
         </span>
         <span className="text-[34px] font-extrabold tracking-[-0.03em]">{fmt(f.successTitle, { name: status.name.split(" ")[0] })}</span>
@@ -123,7 +123,7 @@ export function ContactForm() {
               aria-pressed={topic === t}
               className={cn(
                 "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors",
-                topic === t ? "border-lime bg-lime text-ink-950" : "border-ink-500 text-ink-200 hover:border-ink-300",
+                topic === t ? "border-lantern bg-lantern text-ink-950" : "border-ink-500 text-ink-200 hover:border-ink-300",
               )}
             >
               {f.topics[t]}
@@ -162,7 +162,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-lime px-[26px] text-base font-bold text-ink-950 disabled:opacity-70"
+          className="inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-lantern px-[26px] text-base font-bold text-ink-950 disabled:opacity-70"
         >
           {pending ? (
             <>

@@ -30,7 +30,7 @@ export function bentoSpan(cols: BentoCols, rows?: BentoRows): string {
 interface BentoCardProps {
   cols: BentoCols;
   rows?: BentoRows;
-  /** Which city gate this card belongs to: its neon colours the label and accents, as in the 3D city. */
+  /** Which area of the island this card belongs to: its colour marks the label and accents. */
   gate?: GateKey;
   id?: string;
   className?: string;

@@ -67,7 +67,7 @@ export default function CommandPaletteDialog({ open, setOpen }: { open: boolean;
       >
         <div className="flex items-center gap-3 border-b border-ink-700 px-5 py-4">
           <Search className="size-5 text-ink-300" aria-hidden="true" />
-          <Command.Input placeholder={p.placeholder} className="min-h-8 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-ink-400 focus-visible:outline-none" />
+          <Command.Input placeholder={p.placeholder} className="min-h-8 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-ink-300 focus-visible:outline-none" />
           <kbd className="rounded-md border border-ink-500 px-2 py-0.5 font-mono text-xs text-ink-300">ESC</kbd>
         </div>
         <Command.List data-lenis-prevent className="max-h-[460px] overflow-y-auto p-2">

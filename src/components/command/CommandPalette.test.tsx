@@ -36,10 +36,10 @@ describe("CommandPalette", () => {
     expect(push).toHaveBeenCalledWith("/ringkas#contact");
   });
 
-  it("offers the 3D city and routes to /", async () => {
+  it("offers the 3D island and routes to /", async () => {
     renderWithLanguage(<CommandPalette />);
     act(() => openCommandPalette());
-    await userEvent.click(await screen.findByText("Explore the 3D city"));
+    await userEvent.click(await screen.findByText("Explore the 3D island"));
     expect(push).toHaveBeenCalledWith("/");
   });
 

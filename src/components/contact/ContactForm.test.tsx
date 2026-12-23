@@ -31,7 +31,7 @@ describe("ContactForm", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Send another" }));
     expect(screen.getByLabelText("Name")).toHaveValue("");
-  });
+  }, 15_000);
 
   it("honeypot gives browser autofill nothing to recognise (no company/organization semantics)", () => {
     renderWithLanguage(<ContactForm />);

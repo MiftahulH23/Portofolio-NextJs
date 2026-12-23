@@ -45,13 +45,13 @@ export function TouchControls({ onBell }: { onBell?: () => void }) {
         </Hold>
       </div>
       <div className="pointer-events-auto flex items-end gap-2.5">
-        <button type="button" aria-label={t.bell} className={cn(base, "size-11 rounded-full bg-[#05050a]/85 text-ink-200 active:text-lime")} onPointerDown={() => onBell?.()}>
+        <button type="button" aria-label={t.bell} className={cn(base, "size-11 rounded-full bg-[#05050a]/85 text-ink-200 active:text-lantern")} onPointerDown={() => onBell?.()}>
           <Bell className="size-5 pointer-events-none" aria-hidden="true" />
         </button>
         <Hold k="brake" label={t.brake} className="size-14 rounded-full border-2 border-transparent bg-[#05050a]/85 data-[on=true]:border-[#ffb020] data-[on=true]:text-[#ffb020]">
           <ChevronDown className={icon} aria-hidden="true" />
         </Hold>
-        <Hold k="gas" label={t.gas} className="size-16 rounded-full border-2 border-lime/70 bg-[#05050a]/85 text-lime data-[on=true]:bg-lime data-[on=true]:text-ink-950">
+        <Hold k="gas" label={t.gas} className="size-16 rounded-full border-2 border-lantern/70 bg-[#05050a]/85 text-lantern data-[on=true]:bg-lantern data-[on=true]:text-ink-950">
           <ChevronUp className="size-7 pointer-events-none" strokeWidth={2.5} aria-hidden="true" />
         </Hold>
       </div>

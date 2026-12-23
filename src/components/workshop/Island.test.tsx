@@ -7,9 +7,9 @@ const env = vi.hoisted(() => ({ webgl: true, broken: false, offline: false, relo
 vi.mock("./reload", () => ({ reloadPage: env.reload }));
 vi.mock("@/hooks/useWebGLSupport", () => ({ useWebGLSupport: () => env.webgl }));
 vi.mock("@/components/world/audio", () => ({ getAudio: () => ({ unlock() {}, bell() {} }) }));
-function FakeCanvas() {
+function FakeCanvas({ onReady }: { onReady(): void }) {
   if (env.broken) throw new Error("no graphics");
-  return <p>fake-canvas</p>;
+  return <button onClick={onReady}>fake-canvas</button>;
 }
 vi.mock("./WorkshopCanvas", () => ({
   get default() {
@@ -18,7 +18,7 @@ vi.mock("./WorkshopCanvas", () => ({
   },
 }));
 
-import { WorkshopPreview } from "./WorkshopPreview";
+import { Island } from "./Island";
 
 beforeEach(() => {
   Object.assign(env, { webgl: true, broken: false, offline: false });
@@ -26,38 +26,39 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-test("mounts the canvas only after Start", async () => {
-  renderWithLanguage(<WorkshopPreview />);
-  expect(screen.getByRole("heading", { name: "Workshop preview" })).toBeVisible();
+test("mounts the canvas only after Start, and shows it with the first picture", async () => {
+  renderWithLanguage(<Island />);
   expect(screen.queryByText("fake-canvas")).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Start riding" }));
-  expect(await screen.findByText("fake-canvas")).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Start riding" })).not.toBeInTheDocument();
+  const canvas = await screen.findByText("fake-canvas");
+  expect(screen.getByRole("button", { name: "Loading the island…" })).toBeDisabled();
+  await userEvent.click(canvas);
+  expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
 });
 
 test("without WebGL shows the message and no Start button", () => {
   env.webgl = false;
-  renderWithLanguage(<WorkshopPreview />);
-  expect(screen.getByText("This device can't show the 3D preview.")).toBeVisible();
+  renderWithLanguage(<Island />);
+  expect(screen.getByText("This device does not support 3D graphics. The compact version contains the same information.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start riding" })).not.toBeInTheDocument();
 });
 
 test("a failed canvas offers Try again, which remounts it", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   env.broken = true;
-  renderWithLanguage(<WorkshopPreview />);
+  renderWithLanguage(<Island />);
   await userEvent.click(screen.getByRole("button", { name: "Start riding" }));
-  expect(await screen.findByText("The preview couldn't load.")).toBeVisible();
+  expect(await screen.findByText("The island couldn't load.")).toBeVisible();
   env.broken = false;
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("fake-canvas")).toBeInTheDocument();
-  expect(screen.queryByText("The preview couldn't load.")).not.toBeInTheDocument();
+  expect(screen.queryByText("The island couldn't load.")).not.toBeInTheDocument();
 });
 
 test("after a failed download, Try again reloads the page", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   env.offline = true;
-  renderWithLanguage(<WorkshopPreview />);
+  renderWithLanguage(<Island />);
   await userEvent.click(screen.getByRole("button", { name: "Start riding" }));
   await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
   expect(env.reload).toHaveBeenCalledOnce();

@@ -30,7 +30,7 @@ export function FloatingIconsCss() {
           <span
             key={icon.name}
             data-testid="float-icon"
-            className="absolute flex size-16 items-center justify-center rounded-2xl border border-ink-600 bg-ink-850/80 text-lime shadow-[0_0_24px_rgba(163,230,53,.18)] motion-safe:animate-float"
+            className="absolute flex size-16 items-center justify-center rounded-2xl border border-ink-600 bg-ink-850/80 text-lantern shadow-[0_0_24px_rgba(243,180,92,.18)] motion-safe:animate-float"
             style={{
               left: `${50 + x * 14}%`,
               top: `${50 - y * 15}%`,
