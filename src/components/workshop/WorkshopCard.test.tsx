@@ -112,6 +112,14 @@ describe("how long a card stays", () => {
     expect(card()).toBeNull();
   });
 
+  test("one that was asked for stays until the next area", () => {
+    show();
+    act(() => worldStore.openCard("experience"));
+    expect(pin()).toHaveAttribute("aria-pressed", "true");
+    wait(20000);
+    expect(card()).not.toBeNull();
+  });
+
   test("unfolding it on a phone keeps it open", () => {
     show();
     act(() => void worldStore.enterGate("skills"));

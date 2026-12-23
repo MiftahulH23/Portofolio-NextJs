@@ -94,6 +94,8 @@ export const LOOKS: Record<LookId, Look> = {
   cook: { height: 0.9, skin: SKIN[2], top: 0xc08a3a, bottom: 0x4a3b45, shoes: 0x4a3530, head: { shape: "veil", color: 0x8a4a3c }, long: true, apron: 0xd8cfbb },
   guest: { height: 0.96, skin: SKIN[1], top: 0xa33d35, bottom: 0x39425a, shoes: 0x5a4634, head: { shape: "hair", color: BLACK } },
   tea: { height: 0.95, skin: SKIN[1], top: 0xd2b45c, bottom: 0x474036, shoes: 0x3a2c20, head: { shape: "peci", color: BLACK }, apron: 0x3d6a55 },
+  cleaner: { height: 0.95, skin: SKIN[3], top: 0xd07a2e, bottom: 0x3a4148, shoes: 0x2d2620, head: { shape: "hair", color: BLACK }, hat: 0xb99a62, long: true },
+  banker: { height: 0.97, skin: SKIN[0], top: 0xe6e2d6, bottom: 0x262b38, shoes: 0x1c1816, head: { shape: "hair", color: BLACK }, long: true },
   grandmother: { height: 0.86, skin: SKIN[0], top: 0x6f5a86, bottom: 0x4a3a30, shoes: 0x4a3530, head: { shape: "veil", color: 0xd9d0c0 }, long: true, tunic: true, skirt: true },
 };
 

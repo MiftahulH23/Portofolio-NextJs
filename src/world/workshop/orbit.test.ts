@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { cameraSpot, createOrbit, drag, settle, roomBehind } from "./orbit";
+import { cameraSpot, createOrbit, drag, settle, roomBehind, talkHeading } from "./orbit";
 
 const DT = 1 / 60;
 const wait = (o: ReturnType<typeof createOrbit>, seconds: number, v: number) => {
@@ -75,4 +75,16 @@ test("something beside the rider does not pull the camera in, a wall behind does
   const wall = Array.from({ length: 12 }, (_, i) => ({ x: 4.6, z: 4 - i * 2, r: 3.6 }));
   expect(roomBehind(rider, behind, wall)).toBe(1);
   expect(roomBehind(rider, behind, [{ x: 0, z: -5, r: 2 }])).toBeLessThan(0.6);
+});
+
+test("in a talk the view swings to the side with more room, so both can be seen", () => {
+  const me = { x: 0, z: 0 }, other = { x: 0, z: 2.3 }, back = 3.4;
+  const eye = (h: number) => ({ x: -Math.sin(h) * back, z: -Math.cos(h) * back });
+  for (const [tall, side] of [[[{ x: -2, z: -2.4, r: 1 }], -1], [[{ x: 2, z: -2.4, r: 1 }], 1]] as const) {
+    const h = talkHeading(me, other, tall), e = eye(h), a = Math.atan2(me.x - e.x, me.z - e.z), b = Math.atan2(other.x - e.x, other.z - e.z);
+    expect(Math.abs(a - b)).toBeGreaterThan(0.18);
+    expect(Math.abs(a - b)).toBeLessThan(0.4);
+    // Away from what stands on the other side.
+    expect(Math.sign(e.x)).toBe(-side);
+  }
 });

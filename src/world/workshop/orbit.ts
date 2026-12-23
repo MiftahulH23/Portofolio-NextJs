@@ -57,3 +57,12 @@ export function roomBehind(rider: Vec2, spot: Vec2, solid: readonly Circle[]): n
   }
   return room;
 }
+
+/** How far aside the view swings in a talk, and from how far back it looks. */
+const ASIDE = 0.6, TALK_BACK = 3.4;
+/** Which way to look past the visitor in a talk, so that the other one is seen beside them: on the side with more room. */
+export function talkHeading(me: Vec2, other: Vec2, solid: readonly Circle[]): number {
+  const to = Math.atan2(other.x - me.x, other.z - me.z);
+  const room = (h: number) => roomBehind(me, { x: me.x - Math.sin(h) * TALK_BACK, z: me.z - Math.cos(h) * TALK_BACK }, solid);
+  return room(to - ASIDE) > room(to + ASIDE) ? to - ASIDE : to + ASIDE;
+}

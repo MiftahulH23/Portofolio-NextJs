@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/context/LanguageContext";
+import { talks } from "@/content/talks";
 import { fmt } from "@/lib/format";
 import { kmh } from "@/world/bike";
 import { hex } from "@/world/palette";
@@ -16,8 +17,9 @@ import { atLake } from "@/world/workshop/lanterns";
 import { LanternNotice, LanternPanel, useLanternNews } from "./LanternPanel";
 import { RaceStart } from "./RaceStart";
 import { RacePanel, RaceResult, readRace, StartCount, useRaceNews } from "./RacePanel";
-import { atTower, beginCourier, beginRace, canMount, chooseLevel, endCourier, endRace, play, type RideRef, visitor } from "./ride-ref";
+import { atTower, beginCourier, beginRace, canMount, chooseLevel, endCourier, endRace, endTalk, play, type RideRef, visitor } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
+import { TalkOffer, TalkPanel } from "./TalkPanel";
 import { MountButton } from "./MountButton";
 import { useReading } from "./use-reading";
 import { useWorkshop } from "./useWorkshop";
@@ -26,7 +28,7 @@ import { WorkshopMinimap } from "./WorkshopMinimap";
 function read(ride: RideRef) {
   const { race, best, played, settings } = ride, { x, z, v } = visitor(ride), start = atStart(x, z), machine = hears(x, z);
   return {
-    afoot: ride.walk !== null, mountable: canMount(ride), speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), courier: readCourier(ride), log: ride.log.get(), flow: ride.flow !== null, solved: ride.flowLog.get(), lanterns: ride.lanterns, fresh: ride.notice > 0 ? ride.lanterns.filter(Boolean).length : null, choice: settings.get(), best: best.load()?.seconds ?? null,
+    afoot: ride.walk !== null, talk: ride.talk, talker: ride.talker, mountable: canMount(ride), speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), courier: readCourier(ride), log: ride.log.get(), flow: ride.flow !== null, solved: ride.flowLog.get(), lanterns: ride.lanterns, fresh: ride.notice > 0 ? ride.lanterns.filter(Boolean).length : null, choice: settings.get(), best: best.load()?.seconds ?? null,
     offer: race || ride.courier || ride.flow ? null : start ? "race" as const : atPost(x, z) ? "courier" as const : atTower(x, z) ? "flow" as const : atLake(x, z) && !ride.fete ? "lanterns" as const : machine && !played.has(machine) ? "bell" as const : null,
   };
 }
@@ -34,12 +36,12 @@ function read(ride: RideRef) {
 const plate = "rounded-xl bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)]";
 
 export function WorkshopHud({ ride }: { ride: RideRef }) {
-  const { ui } = useLanguage();
+  const { ui, lang } = useLanguage();
   const visited = useWorkshop((s) => s.visited.length);
   // With reduced motion the machines stay still, so there is no show to promise.
   const still = usePrefersReducedMotion();
-  const { afoot, mountable, speed, near, offer, race, best, choice, courier, log, flow, solved, lanterns, fresh } = useReading(ride, read), name = ui.world.gates[near.key], w = ui.world.workshop;
-  const raceNews = useRaceNews(race), courierNews = useCourierNews(courier), lanternNews = useLanternNews(fresh), news = [raceNews ?? courierNews, lanternNews].filter(Boolean).join(" ") || null, hint = offer === "bell" && !still;
+  const { afoot, talk, talker, mountable, speed, near, offer, race, best, choice, courier, log, flow, solved, lanterns, fresh } = useReading(ride, read), name = ui.world.gates[near.key], w = ui.world.workshop;
+  const raceNews = useRaceNews(race), courierNews = useCourierNews(courier), lanternNews = useLanternNews(fresh), news = [raceNews ?? courierNews, lanternNews, !talk && talker ? fmt(w.talk.start, { who: talks[lang][talker].who }) : null].filter(Boolean).join(" ") || null, hint = offer === "bell" && !still && !talk && !talker;
   const handlers = { onStop: () => endRace(ride), onRestart: () => beginRace(ride) };
   const post = { onStop: () => endCourier(ride), onRestart: () => beginCourier(ride, true) };
   const under = (race && race.phase !== "over") || (courier && courier.phase !== "over");
@@ -69,10 +71,11 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
       </div>
       {race && <StartCount race={race} />}
       {flow && <FlowPanel ride={ride} />}
+      {talk ? <TalkPanel talk={talk} onNext={() => play(ride)} onClose={() => endTalk(ride)} /> : talker && !race && !courier && <TalkOffer who={talker} onStart={() => play(ride)} />}
       <div className="pointer-events-none fixed bottom-[calc(18px+env(safe-area-inset-bottom))] left-[18px] z-20 [@media(pointer:coarse)]:bottom-auto [@media(pointer:coarse)]:left-auto [@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:top-[calc(14px+env(safe-area-inset-top))]">
         <WorkshopMinimap ride={ride} />
       </div>
-      {mountable && <MountButton ride={ride} afoot={afoot} />}
+      {mountable && <MountButton ride={ride} afoot={afoot} talking={talk !== null} />}
       {!afoot && <p aria-hidden="true" className={`${plate} pointer-events-none fixed bottom-[calc(18px+env(safe-area-inset-bottom))] right-[18px] z-20 px-4 py-2 font-extrabold leading-none [@media(pointer:coarse)]:bottom-auto [@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:top-[calc(120px+env(safe-area-inset-top))] [@media(pointer:coarse)]:px-2.5 [@media(pointer:coarse)]:py-1.5`}>
         <span className="text-[40px] tabular-nums tracking-[-0.03em] [@media(pointer:coarse)]:text-xl">{speed}</span>
         <span className="ml-1.5 text-sm font-semibold [@media(pointer:coarse)]:text-xs">{ui.world.hud.speed}</span>

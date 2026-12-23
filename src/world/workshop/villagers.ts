@@ -2,11 +2,11 @@ import type { Circle } from "../geometry";
 import { strideRate } from "./gait";
 import { groundHeight } from "./island";
 import type { Layout, Thing } from "./layout";
-import type { RoadNet } from "./net";
+import { type AreaKey, AREAS, beside, type RoadNet } from "./net";
 import { type Building, from, type Pavement } from "./village";
 
 /** Who it is; what each one wears is up to whoever draws them. */
-export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother";
+export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother" | "cleaner" | "banker";
 interface Spot { x: number; z: number }
 
 /** Mutable on purpose, like the ride they belong to. */
@@ -17,6 +17,8 @@ export interface Villager {
   look: LookId; does: "walk" | "stand" | "sit";
   /** Seconds left of greeting the visitor. */
   greet: number;
+  /** In conversation with the visitor. */
+  talking: boolean;
   /** How far the head is turned from straight ahead. */
   turn: number;
   /** In the visitor's way; whoever is within a building isn't. */
@@ -73,11 +75,31 @@ function along({ points, far }: NonNullable<Villager["beat"]>, at: number) {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, heading: Math.atan2(b.x - a.x, b.z - a.z) };
 }
 
-const WALKERS: LookId[] = ["student", "farmer", "mother", "worker", "teacher"];
+const WALKERS: LookId[] = ["teacher", "farmer", "mother", "worker"];
+
+/** In the middle of the pavement near an area, looking across the road. */
+function byArea(net: RoadNet, { village }: Layout, key: AreaKey) {
+  const area = AREAS.find((a) => a.key === key)!, far = (p: Spot) => Math.hypot(p.x - area.x, p.z - area.z);
+  const { points } = village.pavements.reduce((a, b) => (Math.min(...b.points.map(far)) < Math.min(...a.points.map(far)) ? b : a));
+  return facingRoad(net, points[points.length >> 1]);
+}
+const facingRoad = (net: RoadNet, { x, z }: Spot) => {
+  const { pos } = net.nearestOn("loop", x, z);
+  return { x, z, turn: Math.atan2(pos.x - x, pos.z - z) };
+};
+/** On the grass behind the pavement of the centre, as near to the junction as there is room. */
+function besideCentre(net: RoadNet, { village, obstacles }: Layout, near: Spot) {
+  const { s } = net.nearestOn("loop", near.x, near.z);
+  for (let d = 5; d < 40; d++) for (const along of [d, -d]) for (const side of [13, -13]) {
+    const p = beside(net, "loop", s + along, side);
+    if (Math.abs(net.nearest(p.x, p.z).lateral) > 12 && obstacles.circles.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > c.r + 1.4) && village.pavements.every(({ points }) => points.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 2))) return facingRoad(net, p);
+  }
+  throw new Error("no room in the centre");
+}
 
 export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
   const { buildings } = layout.village, junction = net.bridge.samples[0].pos, of = (kind: Building["kind"]) => buildings.find((b) => b.kind === kind)!;
-  const plain = { v: 0, phase: 0, greet: 0, turn: 0, at: 0, way: 1 as const, pause: 0, held: 0 };
+  const plain = { v: 0, phase: 0, greet: 0, talking: false, turn: 0, at: 0, way: 1 as const, pause: 0, held: 0 };
   const placed = (look: LookId, b: { x: number; z: number; turn: number }, left: number, ahead: number, turn: number, does: "stand" | "sit" = "stand", solid = true, y?: number): Villager => {
     const p = from(b, left, ahead), heading = b.turn + turn;
     return { ...plain, ...p, y: y ?? groundHeight(net, p.x, p.z), heading, home: heading, look, does, solid, beat: null };
@@ -92,7 +114,8 @@ export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
     ...walkers,
     placed("imam", mosque, -3.6, 8.1, -Math.PI / 2 + 0.35), placed("elder", mosque, -5.1, 8.1, Math.PI / 2 - 0.35),
     placed("cook", stall, 0.5, -0.95, 0, "stand", false), placed("guest", stall, 1.05, 0.42, 0, "sit", false),
-    placed("tea", cart, 0.1, -1.05, 0),
+    placed("tea", cart, 0.1, -1.05, 0), placed("cleaner", besideCentre(net, layout, junction), 0, 0, 0),
+    placed("student", byArea(net, layout, "education"), 0, 0, 0), placed("banker", byArea(net, layout, "experience"), 0, 0, 0),
     placed("grandmother", house, PORCH.left * house.scale, PORCH.ahead * house.scale, 0, "stand", false, stiltGround(net, house) + PORCH.up * house.scale),
   ];
 }
@@ -126,7 +149,7 @@ function stroll(v: Villager, beat: NonNullable<Villager["beat"]>, others: readon
 /** `others` are things left on the pavement, such as the visitor's bike. With `still` nobody moves but their head. */
 export function stepVillagers(villagers: readonly Villager[], visitor: Spot, others: readonly Spot[], dt: number, still = false) {
   for (const v of villagers) {
-    const dx = visitor.x - v.x, dz = visitor.z - v.z, to = Math.atan2(dx, dz), greeting = v.greet > 0;
+    const dx = visitor.x - v.x, dz = visitor.z - v.z, to = Math.atan2(dx, dz), greeting = v.greet > 0 || v.talking;
     v.greet = Math.max(0, v.greet - dt);
     v.pause = Math.max(0, v.pause - dt);
     if (!still) {

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans, in this session, task by task. Steps use checkbox (`- [ ]`) syntax.
 
-**Status:** waiting for Miftahul's approval
+**Status:** approved by Miftahul 2026-12-23
 **Goal:** Five residents tell one true thing each about the portfolio, with Enter or a tap.
 **Architecture:** `talks.ts` holds, in pure TypeScript, who can be talked to, who is in reach, and the state of a conversation. The words live in `src/content/talks.ts`, in both languages, and name projects and jobs by their key in the portfolio content. `TalkPanel.tsx` shows the bubble; the scene draws the marks over their heads and the minimap their dots.
 **Tech stack:** React Three Fiber, Vitest, Playwright. No new 3D Builds models.
@@ -68,22 +68,22 @@ interface Talk { who: string; lines: string[]; opens?: { project: string } | { c
 talkerNear(villagers, visitor, speed): TalkerId | null   // within 3 units, slower than 2
 stepTalk(talk, visitor, dt): { who: TalkerId; line: number } | null
 ```
-- [ ] Tests, failing first: every talk has 1 to 3 lines in both languages, equal in number; every project and job named exists in the content; all five stand on free ground, off the road and the courses, reachable on foot and by bike, out of reach of every game's start; nearest wins without flicker; leaving 5 units closes
-- [ ] The cleaner, the student and the bank employee get clothes and a place; commit
+- [x] Tests, failing first: every talk has 1 to 3 lines in both languages, equal in number; every project and job named exists in the content; all five stand on free ground, off the road and the courses, reachable on foot and by bike, out of reach of every game's start; nearest wins without flicker; leaving 5 units closes
+- [x] The cleaner, the student and the bank employee get clothes and a place; commit
 
 ## Task 2: the conversation
 **Files:** `ride-ref.ts`, new `TalkPanel.tsx` and test, `WorkshopCanvas.tsx`, `play-key.ts`, `ui.ts`
-- [ ] Tests, failing first: Enter opens, goes on and closes after the last line; Escape and the close button close; race, delivery and puzzle end it; opening it closes the area card
-- [ ] Bubble with name, sentence, "2/3" and at most one button; on a phone it sits above the controls and "Ngobrol" is a button; read out by a screen reader
-- [ ] The resident faces the visitor and stays put while talking; commit
+- [x] Tests, failing first: Enter opens, goes on and closes after the last line; Escape and the close button close; race, delivery and puzzle end it; opening it closes the area card
+- [x] Bubble with name, sentence, "2/3" and at most one button; on a phone it sits above the controls and "Ngobrol" is a button; read out by a screen reader
+- [x] The resident faces the visitor and stays put while talking; commit
 
 ## Task 3: being found
 **Files:** `village/Villagers.tsx`, `WorkshopMinimap.tsx`, tests
-- [ ] A small sign over each of the five, gone while talking and during games; one draw call for all
-- [ ] Dots on the minimap, unlike the flags and areas; those already talked to are quieter, for this visit only; commit
+- [x] A small sign over each of the five, gone while talking and during games; one draw call for all
+- [x] Dots on the minimap, unlike the flags and areas; those already talked to are quieter, for this visit only; commit
 
 ## Task 4: checks
-- [ ] E2E: get off, walk, talk, open a card and a project from it, get on, start a race; the same by touch at phone size
-- [ ] Photos of all five, desktop and phone; the same measurements as in stage 2, and a cause for any drop
-- [ ] Whole suite, tsc, eslint, build, a review of the stage's diff; fixes test-first
+- [x] E2E: get off, walk, talk, open a card and a project from it, get on, start a race; the same by touch at phone size
+- [x] Photos of all five, desktop and phone; the same measurements as in stage 2, and a cause for any drop
+- [x] Whole suite, tsc, eslint, build, a review of the stage's diff; fixes test-first
 - [ ] Report in Indonesian; Miftahul judges before stage 4

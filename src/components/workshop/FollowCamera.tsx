@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { type PerspectiveCamera, Vector3 } from "three";
 import { forward } from "@/world/bike";
 import { rideHeight, smoothstep, WATER_LEVEL } from "@/world/workshop/island";
-import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle } from "@/world/workshop/orbit";
+import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle, talkHeading } from "@/world/workshop/orbit";
 import { cardLift } from "./card-lift";
 import { type RideRef, visitor } from "./ride-ref";
 
@@ -68,13 +68,17 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
   const orbit = useRef(createOrbit());
   useEffect(() => listenForDrag(canvas, orbit.current), [canvas]);
   const want = useRef(new Vector3()), look = useRef(new Vector3()), lookNow = useRef(new Vector3());
+  const chat = useRef<{ who: string; heading: number } | null>(null);
   const first = useRef(true), lift = useRef(0), rush = useRef(0), foot = useRef(0);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const b = visitor(ride), { y } = b, pitch = ride.walk ? 0 : ride.state.pitch;
     foot.current = Math.min(1, Math.max(0, foot.current + ((ride.walk ? 1 : -1) * dt) / MOVES));
     const down = smoothstep(0, 1, foot.current), view = (k: keyof typeof RIDE_VIEW) => mix(RIDE_VIEW[k], FOOT_VIEW[k], down);
-    const f = forward(b.heading), v = Math.max(0, b.v), distance = view("distance") + v * 0.07, rise = -Math.sin(pitch);
+    const { talk } = ride;
+    if (!talk) chat.current = null;
+    else if (chat.current?.who !== talk.who) chat.current = { who: talk.who, heading: talkHeading(b, ride.villagers.find((p) => p.look === talk.who)!, ride.layout.tall) };
+    const f = forward(chat.current?.heading ?? b.heading), v = Math.max(0, b.v), distance = view("distance") + v * 0.07, rise = -Math.sin(pitch);
     settle(orbit.current, dt, b.v);
     const tower = ride.flow !== null && size.width >= size.height ? TOWER_VIEW : { up: 0, wider: 0 };
     const { side, back, ahead } = cameraSpot(orbit.current, distance, view("ahead") + v * 0.2);

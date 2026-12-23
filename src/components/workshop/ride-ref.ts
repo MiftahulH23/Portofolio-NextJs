@@ -22,6 +22,8 @@ import { allowed, type Race, startRace, stepRace } from "@/world/workshop/race/r
 import { createRide, gateSolids, MAIN_GATE, type Obstacles, type RideState, stepGate, stepRide } from "@/world/workshop/ride";
 import { bikeSpotNear, spotBeside, stepWalk, type Walker } from "@/world/workshop/walk";
 import { createRobots, hail, type Robot, robotAt, robotSolid, stepRobots } from "@/world/workshop/traffic/robots";
+import { talks } from "@/content/talks";
+import { type Talk, type TalkerId, talkerNear, within } from "@/world/workshop/talks";
 import { createVillagers, greetVillagers, stepVillagers, type Villager, villagerSolids } from "@/world/workshop/villagers";
 import { type Car, carsOf, createTrains, park, solidsOf, stepTrains, type Train } from "@/world/workshop/traffic/trains";
 
@@ -57,6 +59,8 @@ export interface RideRef {
   /** What is left of the celebration, 1 to 0, and whether one is waiting for the puzzle to be closed. */
   fete: number; feteDue: boolean;
   trains: Train[]; robots: Robot[]; villagers: Villager[];
+  /** Who can be talked to from here, the conversation under way, and who has been talked to. */
+  talker: TalkerId | null; talk: Talk | null; met: Set<TalkerId>;
   /** Less motion is wanted: the villagers stay where they are. */
   calm: boolean;
   /** Where each train's cars are right now. */
@@ -75,7 +79,7 @@ const lanternsOf = ({ settings, log, flowLog }: Pick<RideRef, "settings" | "log"
 export function createRideRef(): RideRef {
   const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf), trains = createTrains(net);
   return {
-    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), villagers: createVillagers(net, layout), calm: false, cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), villagers: createVillagers(net, layout), talker: null, talk: null, met: new Set(), calm: false, cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
 }
@@ -139,6 +143,7 @@ function traffic(ride: RideRef, dt: number, away: boolean) {
   ride.rang = stepTrains(ride.net, ride.trains, ride.walk ? [at, ride.state.bike] : at, dt, away) && ride.cars.some(([engine]) => apart(engine, at) < HEARD);
   ride.cars = ride.trains.map((t) => carsOf(ride.net, t));
   stepRobots(ride.robots, at, dt);
+  for (const v of ride.villagers) v.talking = v.look === ride.talk?.who;
   stepVillagers(ride.villagers, at, ride.walk ? [ride.state.bike] : [], dt, ride.calm);
 }
 
@@ -228,6 +233,7 @@ export function advance(ride: RideRef, held: BikeInput, dt: number) {
   if (raced && ride.race?.phase === "over") ride.settings.finished(ride.settings.get().level, ride.race.place);
   if (!ride.race) ride.rivals = [];
   ride.courier = stepCourier(ride.courier, { x, z, v, air, sprinting: ride.sprinting }, dt, ride.log);
+  attend(ride);
   traffic(ride, step, rampsOut(ride) || delivering(ride.courier));
   ride.wave = Math.max(0, ride.wave - step / WAVE_SECONDS);
   ride.life = stepLife(ride.life, x, z, step);
@@ -236,11 +242,33 @@ export function advance(ride: RideRef, held: BikeInput, dt: number) {
   const entered = ride.tracker.update(x, z);
   if (!entered) return;
   worldStore.enterGate(entered);
+  endTalk(ride);
   // The visit counts, but a card would cover the road.
   if (on) worldStore.closeCard();
 }
 
+/** Notices who can be talked to from here, and ends a talk that was walked away from. */
+function attend(ride: RideRef) {
+  const at = visitor(ride), { talk } = ride;
+  if (talk && (busy(ride) || apart(ride.villagers.find((v) => v.look === talk.who)!, at) > within.leave)) endTalk(ride);
+  ride.talker = busy(ride) ? null : ride.talk?.who ?? talkerNear(ride.villagers, at, ride.walk ? 0 : at.v, ride.talker);
+}
+/** Starts a talk with whoever is near, or goes on to the next sentence; after the last one it is over. */
+export function talkOn(ride: RideRef): boolean {
+  const { talk, talker } = ride;
+  if (busy(ride) || !(talk || talker)) return false;
+  if (talk) ride.talk = talk.line + 1 < talks.en[talk.who].lines.length ? { ...talk, line: talk.line + 1 } : null;
+  else if (talker) {
+    ride.talk = { who: talker, line: 0 };
+    ride.met.add(talker);
+    worldStore.closeCard();
+  }
+  return true;
+}
+export const endTalk = (ride: RideRef) => void (ride.talk = null);
+
 export function beginRace(ride: RideRef) {
+  endTalk(ride);
   teleport(ride, START_POSE.x, START_POSE.z, START_POSE.heading);
   ride.courier = null;
   ride.race = startRace();
@@ -259,6 +287,7 @@ export function endRace(ride: RideRef) {
 export function beginCourier(ride: RideRef, again = false) {
   const round = again && ride.courier ? { stops: ride.courier.stops, limit: ride.courier.limit } : roundOf(ride.net, ride.addresses, Math.floor(Math.random() * 1e6));
   endRace(ride);
+  endTalk(ride);
   teleport(ride, POST_POSE.x, POST_POSE.z, POST_POSE.heading);
   ride.courier = startCourier(round);
   park(ride.net, ride.layout, ride.trains);
@@ -275,6 +304,7 @@ export function beginFlow(ride: RideRef) {
   const { x, z } = AREAS[1], tower = ride.layout.reserved[0];
   endRace(ride);
   endCourier(ride);
+  endTalk(ride);
   teleport(ride, x, z, Math.atan2(tower.x - x, tower.z - z));
   ride.flow = { reached: 1 };
   worldStore.closeCard();
@@ -312,9 +342,10 @@ export function ring(ride: RideRef): "show" | null {
   return !busy(ride) && wake(ride) ? "show" : null;
 }
 
-/** Starts what is on offer here: the race, a delivery, the puzzle, or the celebration once more. Tells which. */
-export function play(ride: RideRef): "race" | "courier" | "flow" | "fete" | null {
+/** Starts what is on offer here: a talk, the race, a delivery, the puzzle, or the celebration once more. Tells which. */
+export function play(ride: RideRef): "talk" | "race" | "courier" | "flow" | "fete" | null {
   if (busy(ride)) return null;
+  if (talkOn(ride)) return "talk";
   const { x, z } = visitor(ride);
   if (atStart(x, z)) {
     beginRace(ride);

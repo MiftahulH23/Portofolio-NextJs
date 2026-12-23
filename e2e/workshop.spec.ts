@@ -310,12 +310,12 @@ test("the village is alive without the mosque's model, and its people make way a
   page.on("pageerror", (e) => !e.message.startsWith("Could not load /models/mosque") && errors.push(e.message));
   await page.route("**/models/mosque.glb", (r) => r.abort());
   await start(page);
-  const student = () => page.evaluate(() => (({ x, z, v, greet, heading }) => ({ x, z, v, greet, heading }))(window.__workshop!.villagers().find((v) => v.look === "student")!));
+  const student = () => page.evaluate(() => (({ x, z, v, greet, heading }) => ({ x, z, v, greet, heading }))(window.__workshop!.villagers().find((v) => v.look === "mother")!));
   const before = await student();
   await expect.poll(async () => Math.hypot((await student()).x - before.x, (await student()).z - before.z), { timeout: 15_000 }).toBeGreaterThan(2);
   // On foot, right in the way.
   await page.evaluate(() => {
-    const v = window.__workshop!.villagers().find((w) => w.look === "student")!;
+    const v = window.__workshop!.villagers().find((w) => w.look === "mother")!;
     window.__workshop!.tp(v.x + Math.sin(v.heading) * 4, v.z + Math.cos(v.heading) * 4, v.heading + Math.PI);
   });
   await page.keyboard.press("KeyF");
@@ -343,6 +343,55 @@ test("a card goes by itself, unless it is kept", async ({ page }) => {
   await expect(card).toBeVisible();
 });
 
+/** Puts the visitor in front of a resident. */
+async function meet(page: Page, look: string) {
+  await page.evaluate((look) => {
+    const v = window.__workshop!.villagers().find((w) => w.look === look)!, d = 2.3;
+    window.__workshop!.tp(v.x + Math.sin(v.heading) * d, v.z + Math.cos(v.heading) * d, v.heading + Math.PI);
+  }, look);
+}
+
+test("on foot, a resident tells about work and opens its card; then a race starts as before", async ({ page }) => {
+  await start(page);
+  await meet(page, "banker");
+  await page.keyboard.press("KeyF");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.walk() !== null)).toBe(true);
+  await expect(page.getByRole("button", { name: "Talk to: Bank employee" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  const bubble = page.getByRole("dialog", { name: "Bank employee" });
+  await expect(bubble).toContainText("intern at Bank Riau Kepri Syariah");
+  await page.keyboard.press("Enter");
+  await expect(bubble).toContainText("from scratch");
+  await bubble.getByRole("button", { name: "See the experience" }).click();
+  await expect(bubble).toBeHidden();
+  await expect(page.getByRole("dialog")).toContainText("Area 3, Experience");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.keyboard.press("KeyF");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.walk() === null)).toBe(true);
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [START_LINE.x, START_LINE.z]);
+  await expect(page.getByRole("region", { name: "Dusk Race" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.race() !== null)).toBe(true);
+  expect(await page.evaluate(() => window.__workshop!.talk())).toBeNull();
+});
+
+test("walking away ends a talk, and a talk leads to its project", async ({ page }) => {
+  await start(page);
+  await meet(page, "cleaner");
+  await expect(page.getByRole("button", { name: "Talk to: Street cleaner" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  const bubble = page.getByRole("dialog", { name: "Street cleaner" });
+  await expect(bubble).toBeVisible();
+  await meet(page, "student");
+  await expect(bubble).toBeHidden();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.getByRole("link", { name: "See the project" }).click();
+  await expect(page).toHaveURL(/\/projects\/sipresma/);
+});
+
 test.describe("phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -352,6 +401,21 @@ test.describe("phone", () => {
     await expect(page.getByText(/^Profile · \d+ m$/)).toBeVisible();
     await expect(page.locator("canvas[aria-hidden=true]")).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test("talking works by touch, clear of the controls", async ({ page }) => {
+    await start(page);
+    await meet(page, "tea");
+    await page.getByRole("button", { name: "Talk to: Iced tea seller" }).tap();
+    const bubble = page.getByRole("dialog", { name: "Iced tea seller" }), ride = (await page.getByRole("button", { name: "Ride" }).boundingBox())!;
+    await bubble.getByRole("button", { name: "Next" }).tap();
+    await bubble.getByRole("button", { name: "Next" }).tap();
+    await expect(bubble.getByRole("link", { name: "See the project" })).toBeInViewport({ ratio: 1 });
+    const box = (await bubble.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(ride.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await bubble.getByRole("button", { name: "Close conversation" }).tap();
+    await expect(bubble).toBeHidden();
   });
 
   test("cards work on a phone without covering the controls", async ({ page }) => {

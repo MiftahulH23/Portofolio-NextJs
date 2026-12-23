@@ -15,3 +15,14 @@ export function nearestArea(x: number, z: number): { key: AreaKey; index: number
   }
   return { key: best.key, index: best.index, distance: Math.round(d) };
 }
+
+const CLEAR = 30;
+/** Where a small sign for this spot goes: beside the number of an area rather than over it. */
+export function signSpot(x: number, z: number, size: number) {
+  const at = toMap(x, z, size);
+  for (const a of AREAS) {
+    const o = toMap(a.x, a.z, size), dx = at.mx - o.mx, dy = at.my - o.my, d = Math.hypot(dx, dy);
+    if (d < CLEAR) return d < 0.01 ? { mx: o.mx + CLEAR, my: o.my } : { mx: o.mx + (dx / d) * CLEAR, my: o.my + (dy / d) * CLEAR };
+  }
+  return at;
+}

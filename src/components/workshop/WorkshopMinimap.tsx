@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import { hex } from "@/world/palette";
 import { MACHINE, overWater, shoreline } from "@/world/workshop/island";
-import { arrowTurn, toMap } from "@/world/workshop/map-view";
+import { arrowTurn, signSpot, toMap } from "@/world/workshop/map-view";
 import { type AreaKey, AREAS } from "@/world/workshop/net";
 import { COURSE, START_LINE } from "@/world/workshop/race/course";
+import { isTalker } from "@/world/workshop/talks";
 import { ghostAt } from "@/world/workshop/race/ghost";
-import { type RideRef, visitor } from "./ride-ref";
+import { canMount, type RideRef, visitor } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
 import { useWorkshop } from "./useWorkshop";
 
@@ -59,6 +60,19 @@ function dot(g: CanvasRenderingContext2D, at: Point, r: number, fill: string) {
   g.lineWidth = 4;
   g.strokeStyle = INK;
   g.stroke();
+}
+
+/** A little speech bubble for somebody with something to tell; quieter once they have. */
+function bubble(g: CanvasRenderingContext2D, at: Point, met: boolean) {
+  const { mx, my } = signSpot(at.x, at.z, SIZE);
+  g.beginPath();
+  for (const [x, y] of [[-10, -9], [10, -9], [10, 5], [2, 5], [-4, 12], [-4, 5], [-10, 5]]) g.lineTo(mx + x, my + y);
+  g.closePath();
+  g.lineWidth = 5;
+  g.strokeStyle = INK;
+  g.stroke();
+  g.fillStyle = met ? "#a39a86" : "#fff1d0";
+  g.fill();
 }
 
 /** A parcel tied with ribbon, for an address. */
@@ -150,6 +164,7 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       const { courier } = ride;
       if (courier && courier.phase !== "over") courier.stops.forEach((s, i) => !courier.done[i] && box(g, s));
       ride.lanterns.forEach((lit, i) => dot(g, { x: MACHINE.x + 26 * Math.sin((i * Math.PI) / 3), z: MACHINE.z + 26 * Math.cos((i * Math.PI) / 3) }, lit ? 9 : 6, lit ? GOLD : "#5d7680"));
+      if (canMount(ride)) for (const v of ride.villagers) if (isTalker(v.look)) bubble(g, v, ride.met.has(v.look));
       if (ride.walk) dot(g, ride.state.bike, 9, "#c8423a");
       g.save();
       g.translate(me.mx, me.my);

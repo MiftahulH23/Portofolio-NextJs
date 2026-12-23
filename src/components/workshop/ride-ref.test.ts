@@ -1,12 +1,14 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { POST_POSE } from "@/world/workshop/courier/addresses";
 import { START_LINE } from "@/world/workshop/race/course";
 import { rideHeight } from "@/world/workshop/island";
 import { AREAS } from "@/world/workshop/net";
+import { worldStore } from "@/world/store";
+import type { TalkerId } from "@/world/workshop/talks";
 import { RAMPS } from "@/world/workshop/ramps";
 import { carsOf } from "@/world/workshop/traffic/trains";
 import { robotAt } from "@/world/workshop/traffic/robots";
-import { advance, beginCourier, beginRace, createRideRef, endCourier, endRace, play, rampsOut, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginFlow, beginRace, createRideRef, endCourier, endRace, endTalk, play, rampsOut, ring, teleport } from "./ride-ref";
 
 test("the bell wakes the machine nearby, and only that one", () => {
   const ride = createRideRef();
@@ -145,4 +147,66 @@ test("the trains wait beside the road for as long as the ramps are out", () => {
   endRace(ride);
   for (let i = 0; i < 120; i++) advance(ride, none, 1 / 60);
   went().forEach((s, i) => expect(s).toBeGreaterThan(before[i]));
+});
+
+describe("talking to a resident", () => {
+  const none = { gas: false, brake: false, left: false, right: false, boost: false };
+  /** Next to somebody who has something to tell. */
+  const beside = (who: TalkerId) => {
+    const ride = createRideRef(), v = ride.villagers.find((w) => w.look === who)!;
+    teleport(ride, v.x + Math.sin(v.heading) * 2.2, v.z + Math.cos(v.heading) * 2.2, v.heading);
+    advance(ride, none, 1 / 60);
+    return { ride, v };
+  };
+
+  test("Enter starts it, goes on, and ends it after the last sentence", () => {
+    const { ride } = beside("student");
+    expect(ride.talker).toBe("student");
+    worldStore.openCard("skills");
+    expect(play(ride)).toBe("talk");
+    expect(ride.talk).toEqual({ who: "student", line: 0 });
+    // The two never cover each other.
+    expect(worldStore.getState().card).toBeNull();
+    play(ride);
+    play(ride);
+    expect(ride.talk).toEqual({ who: "student", line: 2 });
+    expect(play(ride)).toBe("talk");
+    expect(ride.talk).toBeNull();
+    expect(ride.met.has("student")).toBe(true);
+    // And once more from the start.
+    play(ride);
+    expect(ride.talk).toEqual({ who: "student", line: 0 });
+  });
+
+  test("they turn to the visitor for as long as it lasts", () => {
+    const { ride, v } = beside("banker"), home = v.heading;
+    teleport(ride, v.x + Math.sin(home + 1.2) * 2.2, v.z + Math.cos(home + 1.2) * 2.2, 0);
+    advance(ride, none, 1 / 60);
+    play(ride);
+    for (let i = 0; i < 300; i++) advance(ride, none, 1 / 60);
+    expect(v.heading).toBeCloseTo(home + 1.2, 1);
+    endTalk(ride);
+    teleport(ride, 0, -100, 0);
+    for (let i = 0; i < 300; i++) advance(ride, none, 1 / 60);
+    expect(v.heading).toBeCloseTo(home, 1);
+  });
+
+  test("walking away ends it, and so does a game or an area card", () => {
+    const { ride, v } = beside("tea");
+    play(ride);
+    teleport(ride, v.x + Math.sin(v.heading) * 6, v.z + Math.cos(v.heading) * 6, 0);
+    advance(ride, none, 1 / 60);
+    expect(ride.talk).toBeNull();
+    expect(ride.talker).toBeNull();
+    for (const game of [beginRace, beginCourier, beginFlow]) {
+      const { ride: r } = beside("cleaner");
+      play(r);
+      expect(r.talk).not.toBeNull();
+      game(r);
+      expect(r.talk).toBeNull();
+      advance(r, none, 1 / 60);
+      expect(r.talker).toBeNull();
+      expect(play(r)).toBeNull();
+    }
+  });
 });

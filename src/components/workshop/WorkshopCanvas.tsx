@@ -48,20 +48,21 @@ import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
 import { Robots } from "./traffic/Robots";
 import { Trains } from "./traffic/Trains";
+import { Marks } from "./village/Marks";
 import { Village } from "./village/Village";
 import { Villagers } from "./village/Villagers";
 import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, mount, play, type RideRef, ring, teleport, visitor } from "./ride-ref";
+import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, endTalk, mount, play, type RideRef, ring, teleport, visitor } from "./ride-ref";
 import { Stats } from "./Stats";
 import { useReading } from "./use-reading";
 
-const onFoot = (ride: RideRef) => ride.walk !== null;
+const onFoot = (ride: RideRef) => ride.walk !== null, inTalk = (ride: RideRef) => ride.talk !== null;
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; walk(): RideRef["walk"]; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"]; villagers(): RideRef["villagers"] } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; walk(): RideRef["walk"]; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"]; villagers(): RideRef["villagers"]; talk(): RideRef["talk"] } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
@@ -96,11 +97,11 @@ function sound(was: Heard, { race, state, courier, lanterns, rang }: RideRef) {
 function Ride({ ride, onBell, onReady }: { ride: RideRef; onBell(): void; onReady(): void }) {
   // The on-screen buttons write to this same input.
   const input = bikeInput;
-  const handlers = useMemo(() => ({ onBell, onMount: () => void mount(ride), onEscape: () => (worldStore.getState().card ? worldStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
+  const handlers = useMemo(() => ({ onBell, onMount: () => void mount(ride), onEscape: () => (worldStore.getState().card ? worldStore.closeCard() : (endTalk(ride), endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, walk: () => ride.walk, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots, villagers: () => ride.villagers };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, walk: () => ride.walk, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots, villagers: () => ride.villagers, talk: () => ride.talk };
     return () => {
       delete window.__workshop;
     };
@@ -141,7 +142,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
   const [gl] = useState(() => rendererFor(onFail));
-  const afoot = useReading(ride, onFoot);
+  const afoot = useReading(ride, onFoot), talking = useReading(ride, inTalk);
   const bell = useCallback(() => {
     ring(ride);
     // On foot it is a wave of the hand.
@@ -195,6 +196,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
         <Trains ride={ride} tier={tier} />
         <Robots ride={ride} tier={tier} />
         <Villagers ride={ride} tier={tier} />
+        <Marks ride={ride} />
         <Rivals ride={ride} tier={tier} />
         <Rival ride={ride} />
         <Pointer ride={ride} />
@@ -214,7 +216,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
       <WorkshopHud ride={ride} />
       <IslandMenu />
       <WorkshopCard />
-      <SprintButton />
+      {!talking && <SprintButton />}
       <TouchControls onBell={bell} afoot={afoot} />
       {stats !== null && <output className="fixed left-3 top-16 z-30 rounded-md bg-[#2b2320]/85 px-3 py-1.5 font-mono text-xs text-[#fff5e0]">{stats}</output>}
     </>

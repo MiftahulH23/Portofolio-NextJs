@@ -11,7 +11,7 @@ import { gateStyle } from "@/lib/gate-color";
 import { fmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AREAS, type AreaKey } from "@/world/workshop/net";
-import { cardLift, liftFor } from "./card-lift";
+import { useCardLift } from "./card-lift";
 import { letGo } from "./let-go";
 import { useWorkshop } from "./useWorkshop";
 
@@ -50,22 +50,10 @@ function useLeave(kept: boolean, waits: boolean) {
 function Card({ area, place }: { area: AreaKey; place: string }) {
   const lang = useLanguage(), hud = lang.ui.world.hud, reduce = usePrefersReducedMotion();
   const titleId = useId(), bodyId = useId();
-  const [open, setOpen] = useState(false), [kept, setKept] = useState(false), [over, setOver] = useState(false), [inside, setInside] = useState(false);
+  const [open, setOpen] = useState(false), [kept, setKept] = useState(() => worldStore.getState().asked), [over, setOver] = useState(false), [inside, setInside] = useState(false);
   useLeave(kept, over || inside);
   const card = useRef<HTMLElement>(null);
-  useEffect(() => {
-    // Offsets rather than the drawn box, which is still sliding in.
-    const measure = () => {
-      const { offsetLeft: left, offsetWidth, offsetTop: top } = card.current!;
-      cardLift.now = window.matchMedia("(pointer: coarse)").matches ? liftFor({ left, right: left + offsetWidth, top }, window.innerWidth, window.innerHeight) : 0;
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => {
-      window.removeEventListener("resize", measure);
-      cardLift.now = 0;
-    };
-  }, [open]);
+  useCardLift(card, open);
   return (
     <motion.aside
       ref={card}

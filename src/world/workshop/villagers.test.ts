@@ -20,10 +20,10 @@ const run = (all: Villager[], seconds: number, visitor: { x: number; z: number }
 const walkers = (all: Villager[]) => all.filter((v) => v.does === "walk");
 const ahead = (v: Villager, d: number) => ({ x: v.x + Math.sin(v.heading) * d, z: v.z + Math.cos(v.heading) * d });
 
-test("about ten people: some walk, some stand, some sit", () => {
+test("a dozen people: some walk, some stand, some sit", () => {
   const all = people(), count = (does: Villager["does"]) => all.filter((v) => v.does === does).length;
   expect(all.length).toBeGreaterThanOrEqual(10);
-  expect(all.length).toBeLessThanOrEqual(12);
+  expect(all.length).toBeLessThanOrEqual(14);
   expect(count("walk")).toBeGreaterThanOrEqual(4);
   expect(count("stand")).toBeGreaterThanOrEqual(4);
   expect(count("sit")).toBeGreaterThanOrEqual(1);
