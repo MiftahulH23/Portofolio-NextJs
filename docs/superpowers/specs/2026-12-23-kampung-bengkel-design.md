@@ -1,7 +1,7 @@
 # Pulau jadi kampung — "Kampung Bengkel"
 
 - **Tanggal:** 2026-12-23
-- **Status:** Draf, menunggu persetujuan Miftahul
+- **Status:** Disetujui Miftahul 2026-12-23
 - **Melanjutkan:** `2026-12-22-bengkel-mesin-design.md`. Semua yang tidak disebut di sini tetap berlaku.
 
 Tanda **[usulan]** berarti keputusan perancang yang belum dibahas satu per satu dan boleh dikoreksi.
