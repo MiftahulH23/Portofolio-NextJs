@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BatchedMesh, type BufferGeometry, type Camera, Color, type Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
+import { type BufferGeometry, type Camera, Color, type Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Tier } from "@/world/store";
 import { groundHeight } from "@/world/workshop/island";
@@ -14,6 +14,7 @@ import { Batch } from "../Batch";
 import { scooterPose } from "../character/poses";
 import { onePiece } from "../instances";
 import { ModelBoundary } from "../ModelBoundary";
+import { PieceMesh } from "../PieceMesh";
 import { lighten, type RideRef } from "../ride-ref";
 import { useModel } from "../useModel";
 import { type Look, partsOf, RIDERS, shapeOf } from "../village/people";
@@ -75,12 +76,12 @@ function fleet(ride: RideRef, tier: Tier, models: Models) {
   const fine = shapes.near && (Object.fromEntries((["scooter", "car"] as const).map((k) => [k, { body: plain(mergeGeometries(shapes.near![k].body.map(plain))), paint: plain(shapes.near![k].paint), wheel: plain(shapes.near![k].wheel) }])) as Record<Wheeled, Record<"body" | "paint" | "wheel", BufferGeometry>>);
   const all = [...shapes.far.scooter, ...shapes.far.car, ...shapes.riders, ...(fine ? Object.values(fine).flatMap((f) => Object.values(f)) : [])];
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12 });
-  const mesh = new BatchedMesh(things.length * 8, all.reduce((n, g) => n + g.getAttribute("position").count, 0), 0, material);
+  const mesh = new PieceMesh(things.length * 8, all.reduce((n, g) => n + g.getAttribute("position").count, 0), 0, material);
   mesh.frustumCulled = false;
   mesh.sortObjects = false;
   mesh.receiveShadow = true;
   // The shadows come from the outlines, which saves most of the triangles.
-  const casts = [shapes.far.scooter[0], shapes.far.car[0], plain(rider(RIDERS[0], false))], unseen = new MeshStandardMaterial({ colorWrite: false, depthWrite: false }), shadow = new BatchedMesh(things.length * 2, casts.reduce((n, g) => n + g.getAttribute("position").count, 0), 0, unseen);
+  const casts = [shapes.far.scooter[0], shapes.far.car[0], plain(rider(RIDERS[0], false))], unseen = new MeshStandardMaterial({ colorWrite: false, depthWrite: false }), shadow = new PieceMesh(things.length * 2, casts.reduce((n, g) => n + g.getAttribute("position").count, 0), 0, unseen);
   shadow.frustumCulled = false;
   shadow.sortObjects = false;
   shadow.castShadow = tier === "high";

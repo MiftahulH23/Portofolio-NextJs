@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BatchedMesh, type Camera, Color, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3 } from "three";
+import { type Camera, Color, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3 } from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Tier } from "@/world/store";
 import { smoothstep } from "@/world/workshop/island";
@@ -10,6 +10,7 @@ import { GREETS, type Villager } from "@/world/workshop/villagers";
 import { glowTexture } from "../../world/painters/signs";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { blend, directPose, type Pose, sitPose, standPose, walkPose, wavePose, workPose } from "../character/poses";
+import { PieceMesh } from "../PieceMesh";
 import type { RideRef } from "../ride-ref";
 import { distanceInView } from "../traffic/many";
 import { LOOKS, partsOf, roomIn, SHAPES, shapeOf } from "./people";
@@ -36,7 +37,7 @@ function crowd(villagers: readonly Villager[], tier: Tier) {
   const shapes = SHAPES.map((name) => ({ name, fine: shapeOf(name, true), plain: shapeOf(name, false) })), dressed = villagers.map((v) => ({ v, look: LOOKS[v.look], pieces: partsOf(LOOKS[v.look], v.does === "sit") }));
   const all = shapes.flatMap((s) => [s.fine, s.plain]), sum = (count: (g: (typeof all)[number]) => number) => all.reduce((n, g) => n + count(g), 0);
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
-  const mesh = new BatchedMesh(dressed.reduce((n, d) => n + d.pieces.length, 0), sum((g) => g.getAttribute("position").count), sum((g) => g.index!.count), material);
+  const mesh = new PieceMesh(dressed.reduce((n, d) => n + d.pieces.length, 0), sum((g) => g.getAttribute("position").count), sum((g) => g.index!.count), material);
   mesh.frustumCulled = false;
   mesh.sortObjects = false;
   mesh.castShadow = tier === "high";
