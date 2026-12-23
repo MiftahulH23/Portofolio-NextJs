@@ -82,4 +82,4 @@ greetVillagers(villagers, visitor): void   // bell or wave
 - [x] E2E: walk through the centre past a resident, race and delivery through it, a missing mosque model; phone size
 - [x] Photos of the centre from the bridge, the road and on foot, desktop and phone; the same eight measurements as in Task 1, and a cause for any drop
 - [x] Whole suite, tsc, eslint, build, a review of the stage's diff; fixes test-first
-- [ ] Report in Indonesian; Miftahul judges before stage 3
+- [x] Report in Indonesian; Miftahul judges before stage 3
