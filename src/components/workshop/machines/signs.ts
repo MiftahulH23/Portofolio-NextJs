@@ -1,6 +1,7 @@
 import { type BufferAttribute, type BufferGeometry, CanvasTexture, type Matrix4, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Ctx } from "../../world/painters/draw";
+import { readable } from "../materials";
 
 export interface Sign { w: number; h: number; at: Matrix4; paint: (g: Ctx, w: number, h: number) => void }
 
@@ -24,6 +25,6 @@ export function signSheet(signs: readonly Sign[], density = 200) {
   const map = new CanvasTexture(cv);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
-  const material = new MeshStandardMaterial({ map, roughness: 0.6 });
+  const material = new MeshStandardMaterial({ map, roughness: 0.6, ...readable(map) });
   return { geometry, material, all: [geometry, map, material] };
 }

@@ -62,11 +62,12 @@ Halaman `/` menjadi pulau bengkel yang cerah, seperti mainan mekanik. Pengunjung
 
 ## 3. Dunia
 
-### 3.1 Gaya visual [usulan]
-- Siang yang hangat, bayangan lembut, langit krem ke biru muda.
-- Bahan: logam bercat, kayu terang, kuningan, sedikit karet. Baut, engsel, dan sambungan terlihat.
-- Palet: krem, merah bata, hijau zamrud, kuning mustard, biru blueprint. Tiap gerbang memiliki satu warna penanda yang cukup kontras untuk teks HUD.
-- Bloom dilepas, atau hanya dipakai tipis pada lampu.
+### 3.1 Gaya visual: senja sinematik
+> Diperbarui 2026-12-23, disetujui Miftahul. Gaya siang yang cerah dinilai terlalu kekanak-kanakan.
+- Matahari rendah, bayangan panjang, awan senja, kabut tipis. Lampu jalan, jendela, dan menara menyala hangat.
+- Warna dalam dan tenang: hijau tua, kayu gelap, batu, kuningan. Permukaan punya noda dan tekstur.
+- Pohon rindang, kelapa, semak, dan rumput yang bergerak oleh angin. Pengendara berproporsi orang dewasa.
+- Bloom dan vignette tipis di tier tinggi. Panel, kartu, dan minimap berlatar gelap.
 
 ### 3.2 Peta
 Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas. Tidak ada jalan buntu dan tidak ada jalan bertumpuk, sehingga setiap titik (x, z) hanya punya satu ketinggian.
@@ -112,30 +113,31 @@ Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas
 - Sepeda mengikuti tinggi dan kemiringan jalan. Tanjakan mengurangi laju tertinggi hingga 20%, turunan menambah hingga 15%. Sepeda tidak pernah berhenti di tanjakan selama gas ditekan. [usulan]
 - Kamera mengikuti ketinggian dengan halus dan tidak menembus tanah.
 
-## 4. Mini game
+## 4. Permainan
 
-> Diperbarui 2026-12-23, disetujui Miftahul: roda gigi yang dikumpulkan menjadi **lentera kuningan**, Mesin Utama menjadi paviliun lentera, dan kelima mesin bisa dimainkan (4.3). Di bagian lain dokumen ini, "roda gigi" yang dikumpulkan dibaca sebagai lentera.
+> Ditulis ulang 2026-12-23. Miftahul menilai kelima permainan mesin kurang seru dan terlalu kekanak-kanakan, lalu memilih balap sepeda ditambah satu teka-teki. Rincian di bawah **menunggu persetujuan**. Permainan mesin yang lama dihapus; bel di mesin kembali memunculkan pertunjukannya.
 
-Semuanya opsional. Informasi portofolio tidak pernah terkunci. Tidak ada tombol gerak baru dan tidak ada game over.
+Semuanya opsional. Informasi portofolio tidak pernah terkunci. Di bagian lain dokumen ini, "roda gigi" yang dikumpulkan dibaca sebagai lentera.
 
-### 4.1 Hidupkan Mesin Utama
-- Enam lentera kuningan, satu di sekitar tiap area: terlihat dari jalan, tetapi perlu sedikit menyimpang. Lentera diambil dengan melewatinya.
-- HUD menampilkan `n/6`. Lentera yang belum diambil tampil samar di minimap setelah area itu dikunjungi. [usulan]
-- Tiap lentera yang diambil tergantung di Mesin Utama, paviliun lentera di danau. Setelah enam, mesin hidup, kincir berputar, dan pulau merayakannya sekitar lima detik. Tidak ada dialog yang menghalangi.
-- Dialog "Penjelajahan selesai" tetap muncul setelah enam gerbang dikunjungi, dan kini juga menampilkan jumlah lentera. "Ulangi dari awal" mengosongkan lentera.
-- Perolehan lentera bertahan selama tab terbuka, sama seperti gerbang yang dikunjungi sekarang.
+### 4.1 Balap Senja [usulan]
+- Satu putaran pulau dari garis start dekat Gerbang Utama, melewati titik wajib berupa gapura lentera. Di antara titik wajib, rute bebas: jalan utama, jembatan, atau jalan pintas di rumput.
+- Bel di garis start memulai hitungan 3-2-1.
+- Sprint memakai tenaga terbatas yang pulih saat mengayuh biasa. Rem sambil berbelok membuat sepeda menikung lebih tajam. Beberapa tanjakan pendek bisa dipakai melompat.
+- Lawannya bayangan rekor sendiri. Medali perunggu, perak, dan emas berdasarkan waktu; emas sulit tetapi bisa dicapai.
+- HUD: waktu, selisih dengan rekor di tiap titik wajib, tenaga, dan tombol berhenti serta ulang cepat.
 
-### 4.2 Balap Uji Coba
-- Lintasan sekitar 10 ring di Lapangan Uji Mesin, lama sekitar 30–45 detik. Lintasan tidak melewati gerbang dan tidak dilalui kereta. [usulan]
-- Waktu mulai saat ring pertama dilewati. Ring harus berurutan, dan ring berikutnya disorot.
-- Selama balapan, panah penunjuk mengarah ke ring berikutnya. HUD menampilkan waktu, ring, dan tombol "Berhenti".
-- Balapan juga berhenti bila pengendara menjauh lebih dari 60 unit dari lintasan. Esc menutup kartu lebih dulu; bila tidak ada kartu, Esc menghentikan balapan. [usulan]
-- Di akhir tampil waktu dan rekor pribadi. Rekor disimpan di `localStorage`; bila tidak tersedia, cukup di memori. "Ulangi dari awal" tidak menghapus rekor.
+### 4.2 Kurir Pos [usulan]
+- Dari Menara Pos: antar lima paket ke alamat yang tersebar sebelum waktu habis. Urutan bebas, jadi pemain merencanakan rutenya sendiri.
+- Bisa gagal bila waktu habis, dan bisa langsung diulang.
 
-### 4.3 Permainan di tiap mesin
-- Bel di dekat mesin memulai permainannya dan menjadi tombol aksinya. Tidak ada tombol baru dan tidak ada kalah; yang dicatat waktu dan rekor pribadi.
-- Skills: bunyikan bel saat cahaya sampai di papan emas. Experience: saat kotak di bawah alat tekan. Projects: saat warna tong cocok dengan sampahnya. Education: bersepeda melewati titik bercahaya. Contact: antar tiga surat ke menara.
-- Pertunjukan mesin menjadi perayaan saat permainannya selesai.
+### 4.3 Alur Data [usulan]
+- Teka-teki di menara Skills: putar potongan jalur supaya data mengalir dari Browser ke Front-End, API, lalu Database. Tiga tingkat, makin rumit.
+- Dimainkan di panel yang bisa dipakai dengan mouse, sentuhan, dan keyboard. Lantai menara menyala saat bagiannya tersambung.
+
+### 4.4 Enam lentera [usulan]
+- Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari medali balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
+- Setelah enam, mesin hidup dan pulau merayakannya sekitar lima detik, tanpa dialog yang menghalangi.
+- Rekor dan lentera disimpan di `localStorage`; bila tidak tersedia, cukup di memori.
 
 ## 5. Model dari 3D Builds
 
@@ -159,7 +161,7 @@ Robot masuk 3D Builds karena bagiannya kaku; geraknya tetap lewat kode. [usulan]
 
 - Tetap memakai Next.js, React Three Fiber, drei, dan three yang sudah ada.
 - Logika dunia tetap TypeScript murni di `src/world/`, tanpa React dan three, dan dites di Node.
-- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 300 ribu segitiga dan ≤ 150 draw call di tier tinggi; ≤ 120 ribu segitiga di tier rendah.
+- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 380 ribu segitiga dan ≤ 180 draw call di tier tinggi; ≤ 210 ribu segitiga di tier rendah (dinaikkan 2026-12-23 untuk gaya senja, setelah diukur).
 - Bayangan dinamis hanya di tier tinggi. Tier rendah memakai bayangan sederhana di bawah benda.
 - Penurunan tier otomatis, layar gagal WebGL, dan layar context hilang dipertahankan. Model yang gagal dimuat tidak boleh menghentikan dunia: pakai bentuk pengganti sederhana.
 

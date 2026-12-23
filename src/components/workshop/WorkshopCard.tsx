@@ -8,17 +8,11 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { fmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { hex } from "@/world/palette";
 import { workshopStore } from "@/world/workshop/areas";
 import { AREAS, type AreaKey } from "@/world/workshop/net";
-import { AREA_COLORS } from "./shapes";
+import { AREA_INKS } from "./shapes";
 import { cardLift, liftFor } from "./card-lift";
 import { useWorkshop } from "./useWorkshop";
-
-/** The shared card content is written for dark panels; on paper its inks turn around. */
-const PAPER = {
-  "--color-ink-50": "#2b2320", "--color-ink-200": "#453a34", "--color-ink-300": "#66564b", "--color-ink-950": "#fff5e0", "--color-white": "#2b2320",
-} as Record<string, string>;
 
 export function WorkshopCard() {
   const lang = useLanguage(), card = useWorkshop((s) => s.card);
@@ -33,7 +27,7 @@ export function WorkshopCard() {
   );
 }
 
-const round = "grid size-11 shrink-0 place-items-center rounded-full text-[#453a34] hover:bg-[#2b2320]/10 hover:text-[#2b2320]";
+const round = "grid size-11 shrink-0 place-items-center rounded-full text-ink-200 hover:bg-white/10 hover:text-ink-50";
 
 /** Not modal: the rider keeps riding while it is open. On touch screens it opens as a strip that can be unfolded. */
 function Card({ area, index, place }: { area: AreaKey; index: number; place: string }) {
@@ -54,19 +48,19 @@ function Card({ area, index, place }: { area: AreaKey; index: number; place: str
       cardLift.now = 0;
     };
   }, [open]);
-  const color = hex(AREA_COLORS[index]);
+  const color = AREA_INKS[index];
   return (
     <motion.aside
       ref={card}
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
-      style={{ ...PAPER, "--gate": color } as CSSProperties}
+      style={{ "--gate": color } as CSSProperties}
       initial={reduce ? false : { opacity: 0, x: 28 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
       className={cn(
-        "fixed right-[18px] top-[18px] z-30 flex max-h-[calc(100dvh-120px)] w-[min(400px,calc(100%-32px))] flex-col rounded-xl border-l-8 border-[var(--gate)] bg-[#fff5e0] text-[#2b2320] shadow-[0_10px_30px_rgba(43,35,32,.3)]",
+        "fixed right-[18px] top-[18px] z-30 flex max-h-[calc(100dvh-120px)] w-[min(400px,calc(100%-32px))] flex-col rounded-xl bg-[#1d191d]/95 text-ink-50 shadow-[0_10px_30px_rgba(0,0,0,.45)]",
         "[@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:bottom-[calc(92px+env(safe-area-inset-bottom))] [@media(pointer:coarse)]:top-auto [@media(pointer:coarse)]:max-h-[44dvh] [@media(pointer:coarse)]:w-[min(400px,calc(100%-24px))] [@media(pointer:coarse)_and_(orientation:landscape)]:w-[min(400px,calc(50%-64px))]",
       )}
     >

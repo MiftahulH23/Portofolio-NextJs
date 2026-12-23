@@ -1,6 +1,6 @@
 import { Color, MeshLambertMaterial, MeshStandardMaterial, type Texture } from "three";
 import type { Tier } from "@/world/store";
-import { age, DUSK, weather } from "./dusk/look";
+import { age, weather } from "./dusk/look";
 
 export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "paint_blue" | "clear" | "tea" | "brass" | "patina" | "glass" | "lamp" | "steel" | "wood" | "rubber";
 
@@ -29,19 +29,22 @@ export function workshopMaterial(name: string): MeshStandardMaterial {
   let material = cache.get(key);
   if (!material) {
     cache.set(key, (material = weather(new MeshStandardMaterial({ name: key, ...PALETTE[key] }), 0.8)));
-    if (DUSK) {
-      if (key === "glass") material.color.setRGB(2.4, 1.05, 0.32);
-      else if (key === "lamp") material.color.setRGB(9, 4.4, 1.4);
-      else age(material.color, PALETTE[key].color);
-    }
+    // Windows and lamps are lit from inside.
+    if (key === "glass") material.color.setRGB(1.9, 0.72, 0.17);
+    else if (key === "lamp") material.color.setRGB(9, 4.4, 1.4);
+    else age(material.color, PALETTE[key].color);
   }
   return material;
 }
+
+/** A little light of its own, so that lettering can be read on the side away from the sun. */
+export const readable = (map: Texture) => ({ emissiveMap: map, emissive: 0xffe2b8, emissiveIntensity: 0.3 });
 
 /** Makes up for the light from the sky, which the cheaper surfaces don't receive. */
 const SKYLIGHT = new Color(1.34, 1.4, 1.62);
 
 /** For the large painted surfaces. Slower devices get a cheaper kind without reflections; the caller disposes it. */
-export function surface(tier: Tier, roughness: number, look: { vertexColors?: boolean; map?: Texture }) {
-  return weather(tier === "high" ? new MeshStandardMaterial({ ...look, roughness }) : new MeshLambertMaterial({ ...look, color: SKYLIGHT }));
+export function surface(tier: Tier, roughness: number, look: { vertexColors?: boolean; map?: Texture }, tint = 0xffffff) {
+  const color = new Color(tint);
+  return weather(tier === "high" ? new MeshStandardMaterial({ ...look, roughness, color }) : new MeshLambertMaterial({ ...look, color: color.multiply(SKYLIGHT) }));
 }

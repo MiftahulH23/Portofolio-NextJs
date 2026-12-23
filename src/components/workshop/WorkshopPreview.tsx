@@ -53,7 +53,7 @@ export function WorkshopPreview() {
 
   const keys = ui.world.intro.controls.filter((c) => !c.keys.includes("Esc"));
   return (
-    <section className="grid min-h-dvh place-items-center bg-[linear-gradient(#a9d0df,#f6e6c9_62%,#c9bd7c)] px-5 py-10 text-[#2b2320]">
+    <section className="grid min-h-dvh place-items-center bg-[linear-gradient(#1b2a44,#4a3350_38%,#a3553f_72%,#d98a4a)] px-5 py-10 text-[#fff1dc]">
       <div className="flex w-full max-w-[560px] flex-col items-start gap-6">
         <h1 className="text-[clamp(44px,9vw,84px)] font-extrabold leading-[.92] tracking-[-0.035em] text-balance">{w.title}</h1>
         {!webgl && <p className="text-lg">{w.noWebgl}</p>}
@@ -64,7 +64,7 @@ export function WorkshopPreview() {
               type="button"
               onClick={start}
               disabled={phase === "loading"}
-              className="min-h-[52px] rounded-full bg-[#a83b28] px-8 text-lg font-bold text-[#fff5e0] hover:bg-[#8f3020] focus-visible:outline-[#2b2320] disabled:opacity-70"
+              className="min-h-[52px] rounded-full bg-[#f3b45c] px-8 text-lg font-bold text-[#231a16] hover:bg-[#ffc677] focus-visible:outline-[#fff1dc] disabled:opacity-70"
             >
               {phase === "loading" ? w.loading : phase === "failed" ? w.retry : w.start}
             </button>
@@ -72,7 +72,7 @@ export function WorkshopPreview() {
               {keys.map((c) => (
                 <li key={c.label} className="flex items-center gap-1.5">
                   {c.keys.map((k) => (
-                    <kbd key={k} className="rounded-md border border-[#2b2320]/30 bg-[#fff5e0] px-2 py-0.5 font-mono text-xs">{k}</kbd>
+                    <kbd key={k} className="rounded-md border border-white/25 bg-[#1d191d]/70 px-2 py-0.5 font-mono text-xs">{k}</kbd>
                   ))}
                   {c.label}
                 </li>

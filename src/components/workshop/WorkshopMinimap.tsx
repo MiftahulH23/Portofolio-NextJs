@@ -67,8 +67,8 @@ function paper({ net, games }: RideRef, visited: readonly AreaKey[]) {
     g.strokeStyle = edge;
     g.stroke();
   };
-  area(shoreline("island"), "#a9c27a", "#e4cf99");
-  area(shoreline("lake"), "#7fbccb", "#e4cf99");
+  area(shoreline("island"), "#46562f", "#a88f62");
+  area(shoreline("lake"), "#27424c", "#a88f62");
   const line = (points: Point[], width: number, color: string) => {
     trace(g, points);
     g.lineWidth = width;
@@ -76,13 +76,13 @@ function paper({ net, games }: RideRef, visited: readonly AreaKey[]) {
     g.stroke();
   };
   const loop = net.loop.samples.map((s) => s.pos), bridge = net.bridge.samples.map((s) => s.pos);
-  for (const [width, color] of [[15, "#8a7348"], [10, "#fff3d6"]] as const) {
+  for (const [width, color] of [[15, "#1f1b1c"], [10, "#dcc79a"]] as const) {
     line(bridge, width, color);
     line(loop, width, color);
   }
   g.lineCap = "butt";
   g.setLineDash([3, 3]);
-  line(net.bridge.samples.map((s) => s.pos).filter((p) => overWater(net.nearestOn("bridge", p.x, p.z))), 10, "#b07a3e");
+  line(net.bridge.samples.map((s) => s.pos).filter((p) => overWater(net.nearestOn("bridge", p.x, p.z))), 10, "#8a5f36");
   g.setLineDash([]);
   g.textAlign = "center";
   g.textBaseline = "middle";
@@ -151,7 +151,7 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       width={SIZE}
       height={SIZE}
       aria-hidden="true"
-      className="size-[196px] rounded-2xl border-[3px] border-[#fff5e0] bg-[#cfe4e6] shadow-[0_6px_20px_rgba(43,35,32,.28)] [@media(pointer:coarse)]:size-24"
+      className="size-[196px] rounded-2xl border border-white/15 bg-[#1c2f38] shadow-[0_6px_20px_rgba(0,0,0,.4)] [@media(pointer:coarse)]:size-24"
     />
   );
 }

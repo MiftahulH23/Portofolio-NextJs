@@ -1,10 +1,12 @@
 // @vitest-environment node
+import { Color } from "three";
 import { expect, test } from "vitest";
+import { age } from "./dusk/look";
 import { PALETTE, workshopMaterial } from "./materials";
 
-test("each name has one shared material in its palette color", () => {
+test("each name has one shared material in its aged color", () => {
   expect(workshopMaterial("brass")).toBe(workshopMaterial("brass"));
-  expect(workshopMaterial("brass").color.getHex()).toBe(PALETTE.brass.color);
+  expect(workshopMaterial("brass").color).toEqual(age(new Color(), PALETTE.brass.color));
   expect(workshopMaterial("brass")).not.toBe(workshopMaterial("steel"));
 });
 

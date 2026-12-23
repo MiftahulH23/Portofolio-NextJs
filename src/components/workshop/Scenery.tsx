@@ -11,19 +11,15 @@ import type { RoadNet } from "@/world/workshop/net";
 import { pointAt } from "@/world/workshop/road";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { Batch } from "./Batch";
-import { DUSK } from "./dusk/look";
 import { surface } from "./materials";
 import type { RideRef } from "./ride-ref";
-import { CREAM, DRAW, RED, sails, SAILS_AT, WOOD } from "./shapes";
+import { CREAM, DRAW, isPlant, RED, sails, SAILS_AT, WOOD } from "./shapes";
 
 /** The island is drawn in squares this wide, so what is out of view costs nothing. */
 const REGION = 72;
 /** Regions whose middle is further off than this are drawn in their simple version. */
 const NEAR = 95, NEAR_LOW = 50;
 const SIDES = [6, 8, Infinity];
-/** Drawn by the trial's Grove instead. */
-const GROWN = new Set(["round", "pine", "bush", "tuft"]);
-const SOFT = new Set(["bush", "flowers", "tuft"]);
 
 function fence(b: Batch, net: RoadNet, { road, from, to, side }: Fence) {
   let last: { x: number; y: number; z: number } | null = null;
@@ -53,9 +49,9 @@ function regions({ net, layout }: RideRef, detail: 0 | 1 | 2): Region[] {
     return b;
   };
   layout.things.forEach((t, i) => {
-    // Drawn by Lamps, all at once.
-    if (t.kind === "lamp" || (DUSK && GROWN.has(t.kind))) return;
-    if (SOFT.has(t.kind) && (detail === 0 || (detail === 1 && i % 2))) return;
+    // Lamps draws the lamps.
+    if (t.kind === "lamp" || isPlant(t.kind)) return;
+    if (t.kind === "flowers" && (detail === 0 || (detail === 1 && i % 2))) return;
     DRAW[t.kind](at(t.x, t.z).from({ at: [t.x, baseOf(net, t), t.z], turn: [0, t.turn, 0], scale: t.scale }), t.tint, detail === 2);
   });
   for (const f of layout.fences) {

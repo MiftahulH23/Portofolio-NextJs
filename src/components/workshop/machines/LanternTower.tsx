@@ -14,10 +14,9 @@ import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
-import { DUSK } from "../dusk/look";
 import { bake, nodeOf } from "../instances";
 import { Machine } from "../Machine";
-import { PALETTE } from "../materials";
+import { PALETTE, readable } from "../materials";
 import type { RideRef } from "../ride-ref";
 import { AREA_COLORS } from "../shapes";
 import { useModel } from "../useModel";
@@ -57,7 +56,7 @@ function lettering(rings: Rings, family: string) {
   const map = new CanvasTexture(cv);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
-  const material = new MeshStandardMaterial({ map, roughness: 0.55 });
+  const material = new MeshStandardMaterial({ map, roughness: 0.55, ...readable(map) });
   return { geometries, material, all: [map, material, ...geometries] };
 }
 
@@ -136,7 +135,7 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
   useFrame((_, dt) => {
     const life = ride.life.skills;
     const cheer = ride.show.skills ? swell(1 - ride.show.skills) : 0;
-    m.glow.emissiveIntensity = (DUSK ? 3 : 0.15) + 1.5 * life + 3 * cheer;
+    m.glow.emissiveIntensity = 3 + 1.5 * life + 3 * cheer;
     if (stateOf(ride.referee, "lanterns")) {
       // The names of the groups turn to the front and wait there for the light.
       const home = Math.round(angle.current / (Math.PI * 2)) * Math.PI * 2;
@@ -159,7 +158,6 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
         <primitive object={m.head} />
         <primitive object={m.lamp} />
       </group>
-      {DUSK && <pointLight color={0xffa14a} intensity={90} distance={30} decay={2} position={[4.5, 4.5, 3]} />}
       {!still && <Show ride={ride} top={FOOT + height} />}
       {text && rings.map((r, i) => (
         <group key={i} ref={(g) => void (names.current[i] = g)} position-y={FOOT + r.y}>

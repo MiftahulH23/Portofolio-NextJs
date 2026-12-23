@@ -42,7 +42,7 @@ function useReading(ride: RideRef) {
   return reading;
 }
 
-const plate = "rounded-xl bg-[#fff5e0]/95 text-[#2b2320] shadow-[0_4px_14px_rgba(43,35,32,.22)]";
+const plate = "rounded-xl bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)]";
 
 export function WorkshopHud({ ride }: { ride: RideRef }) {
   const { ui } = useLanguage();

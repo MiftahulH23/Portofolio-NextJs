@@ -1,25 +1,41 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { BackSide, Color, type DirectionalLight, type Mesh, ShaderMaterial, SphereGeometry, Vector3 } from "three";
+import { BackSide, Color, type DirectionalLight, Matrix4, type Mesh, ShaderMaterial, SphereGeometry, Vector3 } from "three";
 import type { Tier } from "@/world/store";
+import { groundOf } from "@/world/workshop/games/trail";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import type { RideRef } from "../ride-ref";
 import { noiseTexture } from "./look";
 
-export const DUSK_SUN = new Vector3(-38, 27, 82);
+/** Low, to the south, so shadows fall long. */
+const SUN = new Vector3(-38, 27, 82);
 const FOG = 0xc88a68;
+const SHADOW = { half: 38, size: 2048 };
+
+const toLight = new Matrix4().lookAt(SUN, new Vector3(), new Vector3(0, 1, 0)).invert(), fromLight = toLight.clone().invert();
+const spot = new Vector3();
+
+/** Moves the shadow in whole texels, which keeps its edges from crawling while riding. */
+function followSun(light: DirectionalLight, x: number, y: number, z: number) {
+  const texel = (SHADOW.half * 2) / SHADOW.size;
+  spot.set(x, y, z).applyMatrix4(toLight);
+  spot.set(Math.round(spot.x / texel) * texel, Math.round(spot.y / texel) * texel, spot.z).applyMatrix4(fromLight);
+  light.target.position.copy(spot);
+  light.position.copy(spot).add(SUN);
+  light.target.updateMatrixWorld();
+}
 
 /** Evening sky: a low sun, a warm rim and thin lit clouds. */
-export function DuskSky() {
+function Sky() {
   const ref = useRef<Mesh>(null);
   const m = useMemo(() => {
     const geometry = new SphereGeometry(700, 32, 20);
     const material = new ShaderMaterial({
       side: BackSide, depthWrite: false, fog: false,
-      uniforms: { sun: { value: DUSK_SUN.clone().normalize() }, noise: { value: noiseTexture() }, haze: { value: new Color(FOG) } },
+      uniforms: { sun: { value: SUN.clone().normalize() }, noise: { value: noiseTexture() }, haze: { value: new Color(FOG) } },
       vertexShader: "varying vec3 way; void main(){ way = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `varying vec3 way; uniform vec3 sun, haze; uniform sampler2D noise;
       void main(){
@@ -45,28 +61,43 @@ export function DuskSky() {
   return <mesh ref={ref} renderOrder={5} geometry={m.geometry} material={m.material} frustumCulled={false} />;
 }
 
-export function DuskLight({ tier, shadow, sun }: { ride: RideRef; tier: Tier; shadow: { half: number; size: number }; sun: React.RefObject<DirectionalLight | null> }) {
+export function Evening({ ride, tier }: { ride: RideRef; tier: Tier }) {
+  const sun = useRef<DirectionalLight>(null), tower = groundOf(ride.layout, "skills");
+  useEffect(() => {
+    const shadow = sun.current?.shadow;
+    if (tier === "high" || !shadow?.map) return;
+    // The light version draws no shadows, so a slow device gets this memory back.
+    shadow.map.dispose();
+    shadow.map = null;
+  }, [tier]);
+  useFrame(() => {
+    const { bike, y } = ride.state;
+    if (sun.current) followSun(sun.current, bike.x + Math.sin(bike.heading) * 14, y, bike.z + Math.cos(bike.heading) * 14);
+  });
   return (
     <>
       <fog attach="fog" args={[FOG, 60, 520]} />
-      <DuskSky />
+      <Sky />
+      {/* The lantern tower lights its own yard, where there is power to spare. */}
+      {tier === "high" && <pointLight color={0xffa14a} intensity={90} distance={30} decay={2} position={[tower.x + Math.sin(tower.turn) * 5.4, tower.y + 4.5, tower.z + Math.cos(tower.turn) * 5.4]} />}
       <hemisphereLight args={[0xb3bfdc, 0x8a6a4a, 1.9]} />
       <directionalLight
         ref={sun}
         color={0xffa860}
         intensity={7.5}
         castShadow={tier === "high"}
-        shadow-mapSize={[shadow.size, shadow.size]}
-        shadow-camera-left={-shadow.half}
-        shadow-camera-right={shadow.half}
-        shadow-camera-top={shadow.half}
-        shadow-camera-bottom={-shadow.half}
+        shadow-mapSize={[SHADOW.size, SHADOW.size]}
+        shadow-camera-left={-SHADOW.half}
+        shadow-camera-right={SHADOW.half}
+        shadow-camera-top={SHADOW.half}
+        shadow-camera-bottom={-SHADOW.half}
         shadow-camera-near={1}
         shadow-camera-far={200}
         shadow-bias={-0.0004}
         shadow-normalBias={0.06}
         shadow-radius={3}
       />
+      {/* Drawn here once, so nothing is downloaded for reflections. */}
       <Environment frames={1} resolution={128} environmentIntensity={0.85}>
         <color attach="background" args={[0x2c3344]} />
         <Lightformer form="rect" color="#ff9a4a" intensity={5} position={[-4, 2, 8]} scale={[9, 3, 1]} target={[0, 0, 0]} />

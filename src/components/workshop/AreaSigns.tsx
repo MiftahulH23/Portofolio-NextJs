@@ -11,6 +11,7 @@ import { AREAS } from "@/world/workshop/net";
 import { canvasFonts, useFontsReady } from "../world/fonts";
 import { fit } from "../world/painters/draw";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
+import { readable } from "./materials";
 import type { RideRef } from "./ride-ref";
 import { AREA_COLORS, SIGN } from "./shapes";
 
@@ -42,7 +43,7 @@ function lettering(names: string[], family: string) {
   const map = new CanvasTexture(cv);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
-  const material = new MeshStandardMaterial({ map, roughness: 0.55 });
+  const material = new MeshStandardMaterial({ map, roughness: 0.55, ...readable(map) });
   return { material, dispose: () => (map.dispose(), material.dispose()) };
 }
 

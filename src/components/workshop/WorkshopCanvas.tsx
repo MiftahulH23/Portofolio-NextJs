@@ -20,9 +20,8 @@ import { AreaSigns } from "./AreaSigns";
 import { Boards } from "./Boards";
 import { Bridge } from "./Bridge";
 import { ContextWatch } from "./ContextWatch";
-import { Daylight } from "./Daylight";
+import { Evening } from "./dusk/Evening";
 import { Grove, LampGlow } from "./dusk/Grove";
-import { DUSK } from "./dusk/look";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
 import { AssemblyLine } from "./machines/AssemblyLine";
@@ -108,12 +107,14 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <PerformanceMonitor
           bounds={keepSmooth}
           onDecline={() => {
-            setLowDpr(touch ? 1.25 : 0.85);
+            // First the light version, then fewer pixels, a step at a time.
+            const [most, least] = touch ? [1.25, 1] : [0.85, 0.65];
+            setLowDpr((now) => (now > most ? most : tier === "low" ? Math.max(least, now - 0.1) : now));
             setTier("low");
           }}
         />
         <Ride ride={ride} tier={tier} onBell={bell} />
-        <Daylight ride={ride} tier={tier} />
+        <Evening ride={ride} tier={tier} />
         <Ground ride={ride} tier={tier} />
         <Water />
         <Bridge ride={ride} tier={tier} />
@@ -127,15 +128,15 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <DraftingTable ride={ride} />
         <PostTower ride={ride} />
         <WaterMill ride={ride} />
-        {DUSK && <Grove ride={ride} tier={tier} />}
-        {DUSK && <LampGlow ride={ride} />}
+        <Grove ride={ride} tier={tier} />
+        <LampGlow ride={ride} />
         <Lamps ride={ride} tier={tier} />
         <TimingCues ride={ride} />
         <TrailCues ride={ride} />
         <Letters ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
-        {DUSK && tier === "high" && (
+        {tier === "high" && (
           <EffectComposer multisampling={4}>
             <Bloom mipmapBlur intensity={0.55} luminanceThreshold={1} luminanceSmoothing={0.3} />
             <Vignette offset={0.28} darkness={0.5} />
