@@ -49,8 +49,8 @@ function regions({ net, layout }: RideRef, detail: 0 | 1 | 2): Region[] {
     return b;
   };
   layout.things.forEach((t, i) => {
-    // Lamps draws the lamps.
-    if (t.kind === "lamp" || isPlant(t.kind)) return;
+    // Lamps draws the lamps, Village the houses on posts.
+    if (t.kind === "lamp" || t.stilts || isPlant(t.kind)) return;
     if (t.kind === "flowers" && (detail === 0 || (detail === 1 && i % 2))) return;
     DRAW[t.kind](at(t.x, t.z).from({ at: [t.x, baseOf(net, t), t.z], turn: [0, t.turn, 0], scale: t.scale }), t.tint, detail === 2);
   });

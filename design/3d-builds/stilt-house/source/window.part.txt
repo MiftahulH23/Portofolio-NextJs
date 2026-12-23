@@ -1,0 +1,11 @@
+partdown 2
+part "Lit window" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffc46b"
+  made by mold
+  sketch pane_plan on xy(2050) {
+    s0 = rect(980, 30, center: [1620, -1385])
+  }
+  pane = extrude(pane_plan, 1200)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

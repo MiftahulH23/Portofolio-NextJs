@@ -1,0 +1,35 @@
+partdown 2
+part "Floor and steps" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  sketch floor_beam_plan on xy(1020) {
+    s0 = rect(5440, 5160, center: [0, -160])
+  }
+  floor_beam = extrude(floor_beam_plan, 160)
+  sketch floor_plan on xy(1180) {
+    s0 = rect(5640, 5300, center: [0, -150])
+  }
+  floor = extrude(floor_plan, 120)
+  sketch step_plan on xy(1033.3333) {
+    s0 = rect(1240, 265, center: [0, -2902.5])
+  }
+  step = extrude(step_plan, 50)
+  sketch step_2_plan on xy(816.6667) {
+    s0 = rect(1240, 265, center: [0, -3137.5])
+  }
+  step_2 = extrude(step_2_plan, 50)
+  sketch step_3_plan on xy(600) {
+    s0 = rect(1240, 265, center: [0, -3372.5])
+  }
+  step_3 = extrude(step_3_plan, 50)
+  sketch step_4_plan on xy(383.3333) {
+    s0 = rect(1240, 265, center: [0, -3607.5])
+  }
+  step_4 = extrude(step_4_plan, 50)
+  sketch step_5_plan on xy(166.6667) {
+    s0 = rect(1240, 265, center: [0, -3842.5])
+  }
+  step_5 = extrude(step_5_plan, 50)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

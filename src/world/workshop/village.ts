@@ -13,9 +13,9 @@ export const YARD = 10.5;
 
 /** What stops the visitor, as [to the left, forward, radius] from the middle. */
 const SOLID: Record<Building["kind"], [number, number, number][]> = {
-  mosque: [[-2.6, -2.4, 2.5], [2.6, -2.4, 2.5], [-2.6, 2, 2.5], [2.6, 2, 2.5], [0, -0.2, 2.6]],
-  stall: [[-1.4, -0.6, 1.4], [1.4, -0.6, 1.4], [0, -0.6, 1.4], [-1.2, 2.3, 0.6], [0, 2.3, 0.6], [1.2, 2.3, 0.6]],
-  teaCart: [[-0.45, 0, 0.55], [0.45, 0, 0.55]],
+  mosque: [...[-2.3, 0.7, 4.1].flatMap((ahead): [number, number, number][] => [[-2.3, ahead, 2.4], [0, ahead, 2.4], [2.3, ahead, 2.4]]), [5.3, -1.6, 1.1], [5.3, -3, 1.1], [-4.4, -4.4, 1.2]],
+  stall: [[-1.4, -0.85, 1.3], [0, -0.85, 1.2], [1.4, -0.85, 1.3], [-1, 1.1, 1.05], [0, 1.1, 1.05], [1, 1.1, 1.05], [-2.25, 1.9, 0.15], [2.25, 1.9, 0.15]],
+  teaCart: [[-0.45, 0, 0.6], [0.35, 0, 0.6]],
 };
 /** A spot measured from a building: `left` of it and `ahead` of its front. */
 export const from = ({ x, z, turn }: { x: number; z: number; turn: number }, left: number, ahead: number) => ({ x: x + Math.cos(turn) * left + Math.sin(turn) * ahead, z: z - Math.sin(turn) * left + Math.cos(turn) * ahead });
@@ -53,7 +53,7 @@ function stretches(net: RoadNet, solid: readonly Circle[], from: number, to: num
 /** Along both sides of the road through the centre, and from there to the mosque's steps. */
 export function centrePavements(net: RoadNet, solid: readonly Circle[], buildings: readonly Building[]): Pavement[] {
   const s = junctionOf(net), along = [FROM_ROAD, -FROM_ROAD].flatMap((side) => stretches(net, solid, s - 38, s + 40, side));
-  const mosque = buildings.find((b) => b.kind === "mosque")!, door = from(mosque, 0, 6.4);
+  const mosque = buildings.find((b) => b.kind === "mosque")!, door = from(mosque, 0, 7.4);
   const near = along.flatMap((p) => p.points).reduce((a, b) => (Math.hypot(b.x - door.x, b.z - door.z) < Math.hypot(a.x - door.x, a.z - door.z) ? b : a));
   const n = Math.ceil(Math.hypot(near.x - door.x, near.z - door.z));
   const path = Array.from({ length: n + 1 }, (_, i) => {

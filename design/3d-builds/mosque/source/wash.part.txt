@@ -1,0 +1,17 @@
+partdown 2
+part "Washing place" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by saw then "masonry"
+  // Low wall for the taps and a basin edge
+  sketch tap_wall_plan on xy(100) { shape = rect(400, 3000, center: [4600, 2250]) }
+  tap_wall = extrude(tap_wall_plan, 1050)
+  sketch cap_plan on xy(1130) { shape = rect(460, 3100, center: [4630, 2250]) }
+  cap = extrude(cap_plan, 70)
+  sketch kerb_plan on xy(100) { shape = rect(100, 3000, center: [5200, 2250]) }
+  kerb = extrude(kerb_plan, 130)
+  // Stools
+  sketch stools_plan on xy(100) { shape = repeat(rect(340, 340), at: [[5650, 1200], [5650, 1900], [5650, 2600], [5650, 3300]]) }
+  stools = extrude(stools_plan, 380)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

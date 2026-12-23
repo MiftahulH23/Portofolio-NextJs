@@ -1,0 +1,18 @@
+partdown 2
+part "Plinth and steps" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by saw then "masonry"
+  // Raised floor under the hall and the veranda
+  sketch floor_plan on xy { shape = rect(9100, 11050, center: [0, -975]) }
+  floor = extrude(floor_plan, 450)
+  // Two low steps to the door
+  sketch step_low_plan on xy { shape = rect(3500, 900, center: [0, -6850]) }
+  step_low = extrude(step_low_plan, 150)
+  sketch step_high_plan on xy { shape = rect(3100, 500, center: [0, -6650]) }
+  step_high = extrude(step_high_plan, 300)
+  // Slab of the washing place
+  sketch wash_slab_plan on xy { shape = rect(1850, 3500, center: [5425, 2250]) }
+  wash_slab = extrude(wash_slab_plan, 150)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

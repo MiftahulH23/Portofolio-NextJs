@@ -1,0 +1,41 @@
+partdown 2
+part "Roofs" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by form then coat
+  // Lower hipped roof with a soft kick at the eaves
+  sketch eave_a_plan on xy(4200) { shape = rect(10000, 10000) }
+  eave_a = extrude(eave_a_plan, 90)
+  sketch kick_a_low on xy(4290) { shape = rect(10000, 10000) }
+  sketch kick_a_high on xy(4560) { shape = rect(8700, 8700) }
+  kick_a = loft([kick_a_low, kick_a_high])
+  sketch slope_a_low on xy(4560) { shape = rect(8700, 8700) }
+  sketch slope_a_high on xy(5680) { shape = rect(4960, 4960) }
+  slope_a = loft([slope_a_low, slope_a_high])
+  // Upper hipped roof
+  sketch eave_b_plan on xy(6340) { shape = rect(6100, 6100) }
+  eave_b = extrude(eave_b_plan, 80)
+  sketch kick_b_low on xy(6420) { shape = rect(6100, 6100) }
+  sketch kick_b_high on xy(6620) { shape = rect(5200, 5200) }
+  kick_b = loft([kick_b_low, kick_b_high])
+  sketch slope_b_low on xy(6620) { shape = rect(5200, 5200) }
+  sketch slope_b_high on xy(7160) { shape = rect(3000, 3000) }
+  slope_b = loft([slope_b_low, slope_b_high])
+  // Veranda roof
+  sketch eave_v_plan on xy(3380) { shape = rect(9500, 2550, center: [0, -5525]) }
+  eave_v = extrude(eave_v_plan, 80)
+  sketch slope_v_low on xy(3460) { shape = rect(9500, 2550, center: [0, -5525]) }
+  sketch slope_v_high on xy(3960) { shape = rect(8700, 450, center: [0, -4475]) }
+  slope_v = loft([slope_v_low, slope_v_high])
+  // Gable roof over the entrance
+  sketch gable_roof_plan on xz(3500) { shape = polygon([[-1750, 3330], [-1750, 3210], [0, 4760], [1750, 3210], [1750, 3330], [0, 4890]]) }
+  gable_roof = extrude(gable_roof_plan, 3450)
+  // Roof of the prayer niche
+  sketch niche_roof_low on xy(3280) { shape = rect(2400, 1250, center: [0, 4875]) }
+  sketch niche_roof_high on xy(3850) { shape = rect(1000, 250, center: [0, 4375]) }
+  niche_roof = loft([niche_roof_low, niche_roof_high])
+  // Lean-to roof of the washing place
+  sketch wash_roof_plan on xz(-4150) { shape = polygon([[4250, 3000], [6500, 2480], [6500, 2570], [4250, 3100]]) }
+  wash_roof = extrude(wash_roof_plan, 3800)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

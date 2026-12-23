@@ -1,0 +1,22 @@
+partdown 2
+part "Gilded trim" {
+  material "360 brass"
+  color "#dca63a"
+  made by cast then machine
+  // Verge boards of the gable
+  sketch verge_plan on xz(6940) { shape = polygon([[-1790, 3340], [-1790, 3170], [0, 4730], [1790, 3170], [1790, 3340], [0, 4920]]) }
+  verge = extrude(verge_plan, 60)
+  // Selembayung: crossed finials on the gable
+  sketch horns_plan on xz(6930) { shape = polygon([[-90, 4700], [90, 4700], [150, 4980], [330, 5230], [560, 5330], [330, 5400], [90, 5260], [0, 5080], [-90, 5260], [-330, 5400], [-560, 5330], [-330, 5230], [-150, 4980]]) }
+  horns = extrude(horns_plan, 60)
+  // Capitals on the piers of the arches
+  sketch caps_plan on xy(1790) { shape = rect(330, 360, center: [-4180, -6230]) + rect(470, 360, center: [-2710, -6230]) + rect(420, 360, center: [-1115, -6230]) + rect(420, 360, center: [1115, -6230]) + rect(470, 360, center: [2710, -6230]) + rect(330, 360, center: [4180, -6230]) }
+  caps = extrude(caps_plan, 110)
+  // Pucuk rebung: bamboo shoots round the drum
+  sketch shoot_plan on xz(1335) { shape = move(polygon([[-170, 0], [170, 0], [85, 132], [0, 330], [-85, 132]]), by: [0, 7130]) }
+  shoot = extrude(shoot_plan, 45)
+  shoots = spin(shoot, count: 16, about: z)
+  sketch hoop_plan on xy(7495) { shape = ngon(20, across: 2770, turn: 9 deg) }
+  hoop = extrude(hoop_plan, 90)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

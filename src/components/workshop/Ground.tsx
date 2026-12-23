@@ -8,6 +8,7 @@ import type { Tier } from "@/world/store";
 import { groundHeight, overWater, ROAD_WIDTH_HALF, shoreDistance, smoothstep, WATER_LEVEL } from "@/world/workshop/island";
 import type { Layout } from "@/world/workshop/layout";
 import type { RoadNet } from "@/world/workshop/net";
+import { PAVEMENT, pavementGap, YARD } from "@/world/workshop/village";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { surface, workshopMaterial } from "./materials";
 import { ribbon } from "./ribbon";
@@ -15,9 +16,9 @@ import { AREA, tiles } from "./tiles";
 import type { RideRef } from "./ride-ref";
 
 /** How far the land is lowered under the paving, so the two never flicker through each other. */
-const SINK = 0.24;
+const SINK = 0.24, UNDER = 0.16;
 
-function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
+function terrain(net: RoadNet, { things, reserved, village }: Layout, cell: number) {
   const g = new PlaneGeometry(AREA, AREA, Math.round(AREA / cell), Math.round(AREA / cell)).rotateX(-Math.PI / 2);
   const pos = g.getAttribute("position") as BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
@@ -28,7 +29,8 @@ function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
     const y = groundHeight(net, x, z), hit = net.nearest(x, z), away = Math.abs(hit.lateral), shore = shoreDistance(x, z);
     const steep = Math.hypot(groundHeight(net, x + 0.5, z) - y, groundHeight(net, x, z + 0.5) - y) * 2;
     const deck = hit.road === "bridge" && overWater(hit);
-    pos.setY(i, y - (deck ? 0.5 : SINK) * (1 - smoothstep(4.5, 7.5, away)));
+    const mosque = village.buildings[0], paved = Math.min(pavementGap(village.pavements, x, z) - PAVEMENT / 2, Math.hypot(x - mosque.x, z - mosque.z) - YARD);
+    pos.setY(i, y - Math.max((deck ? 0.5 : SINK) * (1 - smoothstep(4.5, 7.5, away)), UNDER * (1 - smoothstep(0.5, 3.5, paved))));
     const patch = 0.5 + 0.5 * Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11);
     const yard = yards.reduce((most, r) => Math.max(most, 1 - smoothstep(r.r - 2, r.r + 2, Math.hypot(x - r.x, z - r.z))), 0);
     c.copy(lush).lerp(dry, patch * 0.55).lerp(deep, smoothstep(0.55, 1, Math.sin(x * 0.05 - z * 0.07) * 0.5 + 0.5) * 0.6);

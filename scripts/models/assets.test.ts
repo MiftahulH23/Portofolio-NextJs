@@ -6,7 +6,7 @@ import { getBounds } from "@gltf-transform/functions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { expect, test } from "vitest";
 
-const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "paint_blue", "clear", "tea", "brass", "patina", "glass", "lamp", "steel", "wood", "rubber", "skin", "hair", "brow", "lip", "eye_white", "eye_dark", "shirt", "denim", "sneaker", "sole", "leather", "helmet", "strap"];
+const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "paint_blue", "clear", "tea", "brass", "patina", "glass", "lamp", "steel", "wood", "wood_dark", "tile", "rubber", "skin", "hair", "brow", "lip", "eye_white", "eye_dark", "shirt", "denim", "sneaker", "sole", "leather", "helmet", "strap"];
 type V3 = [number, number, number];
 interface Contract { name: string; nodes: Record<string, V3>; min: V3; max: V3 }
 
@@ -77,6 +77,30 @@ const MODELS: Contract[] = [
     nodes: { body: [0, 0, 0], lantern: [0, 0.6, -0.22] },
     min: [0.55, 1, 0.75],
     max: [0.75, 1.3, 1],
+  },
+  {
+    name: "mosque",
+    nodes: { mosque: [0, 0, 0], windows: [0, 0, 0] },
+    min: [11.5, 12.7, 12.4],
+    max: [12.2, 13.1, 13],
+  },
+  {
+    name: "food-stall",
+    nodes: { stall: [0, 0, 0], lamp: [0, 2.49, 1] },
+    min: [5.2, 3.7, 4],
+    max: [5.4, 3.9, 4.2],
+  },
+  {
+    name: "tea-cart",
+    nodes: { cart: [0, 0, 0] },
+    min: [1.6, 2.2, 0.8],
+    max: [1.8, 2.4, 0.9],
+  },
+  {
+    name: "stilt-house",
+    nodes: { house: [0, 0, 0], walls: [0, 0, 0], window: [1.62, 2.6, 1.42] },
+    min: [6.3, 7, 6.9],
+    max: [6.6, 7.3, 7.2],
   },
   ...["character", "character-light"].map((name): Contract => ({
     name,

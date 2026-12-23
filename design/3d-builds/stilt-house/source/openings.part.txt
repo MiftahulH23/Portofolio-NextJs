@@ -1,0 +1,130 @@
+partdown 2
+part "Door, shutters and window frames" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  // Double door with a carved head
+  sketch door_frame_plan on xy(1300) {
+    s0 = rect(1440, 70, center: [0, -1385])
+  }
+  door_frame = extrude(door_frame_plan, 2420)
+  sketch door_leaves_plan on xz(1410) {
+    s0 = rect(585, 2020, center: [-307.5, 2350])
+    s1 = rect(585, 2020, center: [307.5, 2350])
+  }
+  door_leaves = extrude(door_leaves_plan, 40)
+  sketch door_panels_plan on xz(1440) {
+    s0 = polygon([[-310, 1550], [-150, 1850], [-310, 2150], [-470, 1850]])
+    s1 = polygon([[-310, 2400], [-150, 2750], [-310, 3100], [-470, 2750]])
+    s2 = polygon([[310, 1550], [470, 1850], [310, 2150], [150, 1850]])
+    s3 = polygon([[310, 2400], [470, 2750], [310, 3100], [150, 2750]])
+  }
+  door_panels = extrude(door_panels_plan, 30)
+  // Closed louvred shutters
+  sketch sill_plan on xy(1960) {
+    s0 = rect(1120, 130, center: [-1620, -1415])
+  }
+  sill = extrude(sill_plan, 70)
+  sketch head_plan on xy(3270) {
+    s0 = rect(1120, 100, center: [-1620, -1400])
+  }
+  head = extrude(head_plan, 100)
+  sketch shutter_plan on yz(-2100) {
+    s0 = polygon([[-1370, 3250], [-1370, 2050], [-1435, 2050], [-1400, 2350], [-1435, 2350], [-1400, 2650], [-1435, 2650], [-1400, 2950], [-1435, 2950], [-1400, 3250]])
+  }
+  shutter = extrude(shutter_plan, 465)
+  sketch shutter_2_plan on yz(-1605) {
+    s0 = polygon([[-1370, 3250], [-1370, 2050], [-1435, 2050], [-1400, 2350], [-1435, 2350], [-1400, 2650], [-1435, 2650], [-1400, 2950], [-1435, 2950], [-1400, 3250]])
+  }
+  shutter_2 = extrude(shutter_2_plan, 465)
+  // Open shutters beside the lit window
+  sketch lit_sill_plan on xy(1960) {
+    s0 = rect(1120, 130, center: [1620, -1415])
+  }
+  lit_sill = extrude(lit_sill_plan, 70)
+  sketch lit_head_plan on xy(3270) {
+    s0 = rect(1120, 100, center: [1620, -1400])
+  }
+  lit_head = extrude(lit_head_plan, 100)
+  sketch open_shutter_plan on yz(800) {
+    s0 = polygon([[-1370, 3250], [-1370, 2050], [-1435, 2050], [-1400, 2350], [-1435, 2350], [-1400, 2650], [-1435, 2650], [-1400, 2950], [-1435, 2950], [-1400, 3250]])
+  }
+  open_shutter = extrude(open_shutter_plan, 330)
+  sketch open_shutter_2_plan on yz(2110) {
+    s0 = polygon([[-1370, 3250], [-1370, 2050], [-1435, 2050], [-1400, 2350], [-1435, 2350], [-1400, 2650], [-1435, 2650], [-1400, 2950], [-1435, 2950], [-1400, 3250]])
+  }
+  open_shutter_2 = extrude(open_shutter_2_plan, 330)
+  sketch mullion_plan on xy(2050) {
+    s0 = rect(40, 70, center: [1620, -1405])
+  }
+  mullion = extrude(mullion_plan, 1200)
+  sketch bar_plan on xy(2750) {
+    s0 = rect(980, 65, center: [1620, -1402.5])
+  }
+  bar = extrude(bar_plan, 40)
+  sketch back_sill_plan on xy(1960) {
+    s0 = rect(1120, 130, center: [-1300, 2415])
+  }
+  back_sill = extrude(back_sill_plan, 70)
+  sketch back_head_plan on xy(3270) {
+    s0 = rect(1120, 100, center: [-1300, 2400])
+  }
+  back_head = extrude(back_head_plan, 100)
+  sketch back_shutter_plan on yz(-1780) {
+    s0 = polygon([[2370, 3250], [2370, 2050], [2435, 2050], [2400, 2350], [2435, 2350], [2400, 2650], [2435, 2650], [2400, 2950], [2435, 2950], [2400, 3250]])
+  }
+  back_shutter = extrude(back_shutter_plan, 465)
+  sketch back_shutter_2_plan on yz(-1285) {
+    s0 = polygon([[2370, 3250], [2370, 2050], [2435, 2050], [2400, 2350], [2435, 2350], [2400, 2650], [2435, 2650], [2400, 2950], [2435, 2950], [2400, 3250]])
+  }
+  back_shutter_2 = extrude(back_shutter_2_plan, 465)
+  sketch back_sill_2_plan on xy(1960) {
+    s0 = rect(1120, 130, center: [1300, 2415])
+  }
+  back_sill_2 = extrude(back_sill_2_plan, 70)
+  sketch back_head_2_plan on xy(3270) {
+    s0 = rect(1120, 100, center: [1300, 2400])
+  }
+  back_head_2 = extrude(back_head_2_plan, 100)
+  sketch back_shutter_3_plan on yz(820) {
+    s0 = polygon([[2370, 3250], [2370, 2050], [2435, 2050], [2400, 2350], [2435, 2350], [2400, 2650], [2435, 2650], [2400, 2950], [2435, 2950], [2400, 3250]])
+  }
+  back_shutter_3 = extrude(back_shutter_3_plan, 465)
+  sketch back_shutter_4_plan on yz(1315) {
+    s0 = polygon([[2370, 3250], [2370, 2050], [2435, 2050], [2400, 2350], [2435, 2350], [2400, 2650], [2435, 2650], [2400, 2950], [2435, 2950], [2400, 3250]])
+  }
+  back_shutter_4 = extrude(back_shutter_4_plan, 465)
+  sketch side_sill_plan on xy(1960) {
+    s0 = rect(130, 1120, center: [-2665, 500])
+  }
+  side_sill = extrude(side_sill_plan, 70)
+  sketch side_head_plan on xy(3270) {
+    s0 = rect(100, 1120, center: [-2650, 500])
+  }
+  side_head = extrude(side_head_plan, 100)
+  sketch side_shutter_plan on xz(-485) {
+    s0 = polygon([[-2620, 3250], [-2620, 2050], [-2685, 2050], [-2650, 2350], [-2685, 2350], [-2650, 2650], [-2685, 2650], [-2650, 2950], [-2685, 2950], [-2650, 3250]])
+  }
+  side_shutter = extrude(side_shutter_plan, 465)
+  sketch side_shutter_2_plan on xz(-980) {
+    s0 = polygon([[-2620, 3250], [-2620, 2050], [-2685, 2050], [-2650, 2350], [-2685, 2350], [-2650, 2650], [-2685, 2650], [-2650, 2950], [-2685, 2950], [-2650, 3250]])
+  }
+  side_shutter_2 = extrude(side_shutter_2_plan, 465)
+  sketch side_sill_2_plan on xy(1960) {
+    s0 = rect(130, 1120, center: [2665, 500])
+  }
+  side_sill_2 = extrude(side_sill_2_plan, 70)
+  sketch side_head_2_plan on xy(3270) {
+    s0 = rect(100, 1120, center: [2650, 500])
+  }
+  side_head_2 = extrude(side_head_2_plan, 100)
+  sketch side_shutter_3_plan on xz(-485) {
+    s0 = polygon([[2620, 3250], [2620, 2050], [2685, 2050], [2650, 2350], [2685, 2350], [2650, 2650], [2685, 2650], [2650, 2950], [2685, 2950], [2650, 3250]])
+  }
+  side_shutter_3 = extrude(side_shutter_3_plan, 465)
+  sketch side_shutter_4_plan on xz(-980) {
+    s0 = polygon([[2620, 3250], [2620, 2050], [2685, 2050], [2650, 2350], [2685, 2350], [2650, 2650], [2685, 2650], [2650, 2950], [2685, 2950], [2650, 3250]])
+  }
+  side_shutter_4 = extrude(side_shutter_4_plan, 465)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -237,14 +237,14 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  raise(net, things);
+  raise(net, things, solids);
 
   return { things, boards, mill, village: { buildings, pavements }, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
 }
 
 const STILTS = 11;
 /** Turns about half of the houses into houses on posts, first those nearest to the centre, where the land is level enough. */
-function raise(net: RoadNet, things: Thing[]) {
+function raise(net: RoadNet, things: Thing[], solids: Layout["solids"]) {
   const { x, z } = net.bridge.samples[0].pos, level = (t: Thing) => {
     const y = [[0, 0], [-3, -2.6], [3, -2.6], [-3, 2.6], [3, 2.6], [0, 4.2]].map(([left, ahead]) => {
       const p = from(t, left * t.scale, ahead * t.scale);
@@ -252,7 +252,12 @@ function raise(net: RoadNet, things: Thing[]) {
     });
     return Math.max(...y) - Math.min(...y) < 0.9;
   };
-  things.filter((t) => t.kind === "house" && level(t)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, STILTS).forEach((t) => (t.stilts = true));
+  things.filter((t) => t.kind === "house" && level(t)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, STILTS).forEach((t) => {
+    t.stilts = true;
+    const [wall] = circlesOf(t), own = solids.find((s) => s.owner === "house" && s.circles.some((c) => c.x === wall.x && c.z === wall.z))!;
+    // The foot of the stairs.
+    own.circles.push({ ...from(t, 0, 3.4 * t.scale), r: t.scale });
+  });
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */

@@ -1,0 +1,35 @@
+partdown 2
+part "Dome" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by form then coat
+  // Pointed dome, a little wider than its drum
+  sketch dome_0_low on xy(7540) { shape = ngon(20, across: 2548.2, turn: 9 deg) }
+  sketch dome_0_high on xy(7720) { shape = ngon(20, across: 2755.7, turn: 9 deg) }
+  dome_0 = loft([dome_0_low, dome_0_high])
+  sketch dome_1_low on xy(7720) { shape = ngon(20, across: 2755.7, turn: 9 deg) }
+  sketch dome_1_high on xy(7900) { shape = ngon(20, across: 2824.8, turn: 9 deg) }
+  dome_1 = loft([dome_1_low, dome_1_high])
+  sketch dome_2_low on xy(7900) { shape = ngon(20, across: 2824.8, turn: 9 deg) }
+  sketch dome_2_high on xy(8120) { shape = ngon(20, across: 2745.8, turn: 9 deg) }
+  dome_2 = loft([dome_2_low, dome_2_high])
+  sketch dome_3_low on xy(8120) { shape = ngon(20, across: 2745.8, turn: 9 deg) }
+  sketch dome_3_high on xy(8330) { shape = ngon(20, across: 2508.7, turn: 9 deg) }
+  dome_3 = loft([dome_3_low, dome_3_high])
+  sketch dome_4_low on xy(8330) { shape = ngon(20, across: 2508.7, turn: 9 deg) }
+  sketch dome_4_high on xy(8540) { shape = ngon(20, across: 2093.9, turn: 9 deg) }
+  dome_4 = loft([dome_4_low, dome_4_high])
+  sketch dome_5_low on xy(8540) { shape = ngon(20, across: 2093.9, turn: 9 deg) }
+  sketch dome_5_high on xy(8720) { shape = ngon(20, across: 1540.8, turn: 9 deg) }
+  dome_5 = loft([dome_5_low, dome_5_high])
+  sketch dome_6_low on xy(8720) { shape = ngon(20, across: 1540.8, turn: 9 deg) }
+  sketch dome_6_high on xy(8880) { shape = ngon(20, across: 888.9, turn: 9 deg) }
+  dome_6 = loft([dome_6_low, dome_6_high])
+  sketch dome_7_low on xy(8880) { shape = ngon(20, across: 888.9, turn: 9 deg) }
+  sketch dome_7_high on xy(9000) { shape = ngon(20, across: 375.3, turn: 9 deg) }
+  dome_7 = loft([dome_7_low, dome_7_high])
+  sketch dome_8_low on xy(9000) { shape = ngon(20, across: 375.3, turn: 9 deg) }
+  sketch dome_8_high on xy(9070) { shape = ngon(20, across: 118.5, turn: 9 deg) }
+  dome_8 = loft([dome_8_low, dome_8_high])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

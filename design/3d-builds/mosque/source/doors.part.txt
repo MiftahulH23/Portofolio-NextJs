@@ -1,0 +1,38 @@
+partdown 2
+part "Doors and railing" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#c08c50"
+  made by saw then "joinery"
+  // Arched frame
+  sketch casing_plan on xz(4270) {
+    outer = polygon([[-960, 440], [960, 440], [960, 2230], [915.6, 2560.8], [785.7, 2868.2], [579.3, 3130.5], [311.1, 3329.1], [0, 3450], [-311.1, 3329.1], [-579.3, 3130.5], [-785.7, 2868.2], [-915.6, 2560.8], [-960, 2230]])
+    inner = polygon([[-800, 430], [800, 430], [800, 2230], [763.1, 2507.6], [655.1, 2765.9], [483.3, 2987], [259.8, 3155.6], [0, 3260], [-259.8, 3155.6], [-483.3, 2987], [-655.1, 2765.9], [-763.1, 2507.6], [-800, 2230]])
+    sill = rect(1700, 90, center: [0, 2210])
+    outline = (outer - inner) + sill
+  }
+  casing = extrude(casing_plan, 180)
+  // Two leaves with raised panels
+  sketch leaves_plan on xz(4270) { shape = rect(780, 1770, center: [-402, 1330]) + rect(780, 1770, center: [402, 1330]) }
+  leaves = extrude(leaves_plan, 120)
+  sketch panels_plan on xz(4380) { shape = repeat(rect(520, 620), at: [[-400, 900], [400, 900], [-400, 1700], [400, 1700]]) }
+  panels = extrude(panels_plan, 40)
+  // Low railing between the arches
+  sketch rails_plan on xz(6190) { shape = rect(1280, 70, center: [-1900, 1130]) + rect(1280, 70, center: [1900, 1130]) + rect(1200, 70, center: [-3480, 1130]) + rect(1200, 70, center: [3480, 1130]) }
+  rails = extrude(rails_plan, 80)
+  sketch balusters_plan on xz(6205) { shape = repeat(rect(60, 720), at: [[-2200, 790], [-1900, 790], [-1600, 790], [1600, 790], [1900, 790], [2200, 790], [-3780, 790], [-3480, 790], [-3180, 790], [3180, 790], [3480, 790], [3780, 790]]) }
+  balusters = extrude(balusters_plan, 50)
+  sketch left_rails_plan on yz(-4210) { shape = rect(1440, 70, center: [-5200, 1130]) }
+  left_rails = extrude(left_rails_plan, 80)
+  sketch left_balusters_plan on yz(-4195) { shape = repeat(rect(60, 720), at: [[-5550, 790], [-5200, 790], [-4850, 790]]) }
+  left_balusters = extrude(left_balusters_plan, 50)
+  sketch right_rails_plan on yz(4130) { shape = rect(1440, 70, center: [-5200, 1130]) }
+  right_rails = extrude(right_rails_plan, 80)
+  sketch right_balusters_plan on yz(4145) { shape = repeat(rect(60, 720), at: [[-5550, 790], [-5200, 790], [-4850, 790]]) }
+  right_balusters = extrude(right_balusters_plan, 50)
+  // Posts and beam of the washing place
+  sketch posts_plan on xy(100) { shape = repeat(rect(130, 130), at: [[6150, 650], [6150, 3850]]) }
+  posts = extrude(posts_plan, 2470)
+  sketch beam_plan on xz(-3950) { shape = rect(110, 110, center: [6150, 2500]) }
+  beam = extrude(beam_plan, 3400)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

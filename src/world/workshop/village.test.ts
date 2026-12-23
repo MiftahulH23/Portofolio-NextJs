@@ -9,7 +9,7 @@ import { machineSolids } from "./machines";
 import { START_LINE } from "./race/course";
 import { createRobots, ROBOT } from "./traffic/robots";
 import { carsOf, createTrains, park } from "./traffic/trains";
-import { pavementGap, PAVEMENT, YARD } from "./village";
+import { from, pavementGap, PAVEMENT, YARD } from "./village";
 import { WALKER_RADIUS } from "./walk";
 
 const net = createNet(), layout = createLayout(net, machineSolids(en)), { village, things, solids } = layout, away = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -54,6 +54,27 @@ test("levelling the plots leaves the road as it was", () => {
 test("no game starts in the mosque's yard, and nothing else stands there", () => {
   for (const at of [START_LINE, POST_POSE, AREAS[1]]) expect(away(at, mosque)).toBeGreaterThan(YARD + 12);
   for (const { owner, circles } of solids) if (owner !== "village") for (const c of circles) expect(away(c, mosque) - c.r, owner).toBeGreaterThan(YARD);
+});
+
+test("nobody walks through the mosque's walls, its washing place or its minaret", () => {
+  const inside = (left: number, ahead: number) => {
+    const p = from(mosque, left, ahead);
+    return mosque.circles.some((c) => away(c, p) < c.r + WALKER_RADIUS);
+  };
+  for (const [left, ahead] of [[0, 0], [4.4, 0], [-4.4, 0], [0, 6.3], [3.6, 5.6], [-3.6, 5.6], [0, -4.6], [6, -2.2], [5.4, -3.8], [-5, -5], [-3.8, -5.1], [2.2, -4.4]]) expect(inside(left, ahead), `${left}, ${ahead}`).toBe(true);
+  expect(inside(0, 7.4)).toBe(false);
+});
+
+test("the stall's benches and the stairs of the stilt houses are solid too", () => {
+  const stall = village.buildings.find((b) => b.kind === "stall")!, all = solids.flatMap((s) => s.circles);
+  for (const [left, ahead] of [[-1.5, 1.77], [0, 1.77], [1.5, 1.77], [-2, -1.6], [2, -1.6], [0, 0.45], [2.25, 1.9], [-2.25, 1.9]]) {
+    const p = from(stall, left, ahead);
+    expect(stall.circles.some((c) => away(c, p) < c.r + WALKER_RADIUS), `${left}, ${ahead}`).toBe(true);
+  }
+  for (const t of things.filter((h) => h.stilts)) for (const left of [-0.6, 0, 0.6]) {
+    const p = from(t, left * t.scale, 4 * t.scale);
+    expect(all.some((c) => away(c, p) < c.r)).toBe(true);
+  }
 });
 
 test("there is pavement on both sides of the centre and near every area", () => {

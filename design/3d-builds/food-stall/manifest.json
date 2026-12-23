@@ -1,0 +1,85 @@
+{
+  "name": "food-stall",
+  "maxTriangles": 4000,
+  "maxBytes": 71680,
+  "nodes": [
+    {
+      "name": "stall",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lamp",
+      "pivot": [
+        0,
+        2.49,
+        1
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "timber.stl",
+      "node": "stall",
+      "material": "wood_dark"
+    },
+    {
+      "file": "planks.stl",
+      "node": "stall",
+      "material": "wood"
+    },
+    {
+      "file": "carving.stl",
+      "node": "stall",
+      "material": "wood"
+    },
+    {
+      "file": "roof.stl",
+      "node": "stall",
+      "material": "tile"
+    },
+    {
+      "file": "awning_light.stl",
+      "node": "stall",
+      "material": "paint_cream"
+    },
+    {
+      "file": "awning_green.stl",
+      "node": "stall",
+      "material": "paint_green"
+    },
+    {
+      "file": "crockery.stl",
+      "node": "stall",
+      "material": "paint_cream"
+    },
+    {
+      "file": "food.stl",
+      "node": "stall",
+      "material": "paint_mustard"
+    },
+    {
+      "file": "glassware.stl",
+      "node": "stall",
+      "material": "clear"
+    },
+    {
+      "file": "enamel.stl",
+      "node": "stall",
+      "material": "paint_green"
+    },
+    {
+      "file": "lamp_shade.stl",
+      "node": "lamp",
+      "material": "paint_green"
+    },
+    {
+      "file": "lamp_bulb.stl",
+      "node": "lamp",
+      "material": "lamp"
+    }
+  ]
+}

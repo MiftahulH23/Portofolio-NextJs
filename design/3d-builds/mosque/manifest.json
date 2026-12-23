@@ -1,0 +1,130 @@
+{
+  "name": "mosque",
+  "maxTriangles": 9000,
+  "maxBytes": 184320,
+  "nodes": [
+    {
+      "name": "mosque",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "windows",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "base.stl",
+      "node": "mosque",
+      "material": "paint_cream"
+    },
+    {
+      "file": "walls.stl",
+      "node": "mosque",
+      "material": "paint_cream"
+    },
+    {
+      "file": "arcade.stl",
+      "node": "mosque",
+      "material": "paint_cream"
+    },
+    {
+      "file": "roofs.stl",
+      "node": "mosque",
+      "material": "paint_green"
+    },
+    {
+      "file": "dome.stl",
+      "node": "mosque",
+      "material": "paint_green"
+    },
+    {
+      "file": "carving.stl",
+      "node": "mosque",
+      "material": "brass"
+    },
+    {
+      "file": "trim.stl",
+      "node": "mosque",
+      "material": "brass"
+    },
+    {
+      "file": "finial.stl",
+      "node": "mosque",
+      "material": "brass"
+    },
+    {
+      "file": "window_light.stl",
+      "node": "windows",
+      "material": "glass"
+    },
+    {
+      "file": "window_frame.stl",
+      "node": "mosque",
+      "material": "paint_green"
+    },
+    {
+      "file": "doors.stl",
+      "node": "mosque",
+      "material": "wood"
+    },
+    {
+      "file": "wash.stl",
+      "node": "mosque",
+      "material": "paint_cream"
+    },
+    {
+      "file": "taps.stl",
+      "node": "mosque",
+      "material": "steel"
+    },
+    {
+      "file": "minaret.stl",
+      "node": "mosque",
+      "material": "paint_cream",
+      "offset": [
+        -4400,
+        4400,
+        0
+      ]
+    },
+    {
+      "file": "minaret_green.stl",
+      "node": "mosque",
+      "material": "paint_green",
+      "offset": [
+        -4400,
+        4400,
+        0
+      ]
+    },
+    {
+      "file": "minaret_brass.stl",
+      "node": "mosque",
+      "material": "brass",
+      "offset": [
+        -4400,
+        4400,
+        0
+      ]
+    },
+    {
+      "file": "minaret_light.stl",
+      "node": "windows",
+      "material": "glass",
+      "offset": [
+        -4400,
+        4400,
+        0
+      ]
+    }
+  ]
+}

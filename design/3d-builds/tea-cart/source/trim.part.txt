@@ -1,0 +1,36 @@
+partdown 2
+part "Hub caps, taps, lids and carved trim" {
+  material "360 brass" (density: 0.0085 g/mm3)
+  color "#dca63a"
+  made by cast
+  // Carved panels on both sides: a lozenge between two leaves
+  sketch carving_plan on xz(300) {
+    s0 = polygon([[-50, 840], [-170, 790], [-50, 740], [70, 790]])
+    s1 = polygon([[-220, 790], [-340, 830], [-620, 790], [-340, 750]])
+    s2 = polygon([[120, 790], [240, 830], [520, 790], [240, 750]])
+  }
+  carving = extrude(carving_plan, 12)
+  sketch carving_2_plan on xz(-312) {
+    s0 = polygon([[-50, 840], [-170, 790], [-50, 740], [70, 790]])
+    s1 = polygon([[-220, 790], [-340, 830], [-620, 790], [-340, 750]])
+    s2 = polygon([[120, 790], [240, 830], [520, 790], [240, 750]])
+  }
+  carving_2 = extrude(carving_2_plan, 12)
+  sketch axle_plan on xz(-430) {
+    s0 = polygon([[-30, 360], [-44.6447, 395.3553], [-80, 410], [-115.3553, 395.3553], [-130, 360], [-115.3553, 324.6447], [-80, 310], [-44.6447, 324.6447]])
+  }
+  axle = extrude(axle_plan, 860)
+  sketch lid_plan on xy(1440) { s = polygon([[-250, -80], [-272.7757, 5], [-335, 67.2243], [-420, 90], [-505, 67.2243], [-567.2243, 5], [-590, -80], [-567.2243, -165], [-505, -227.2243], [-420, -250], [-335, -227.2243], [-272.7757, -165]]) }
+  lid = extrude(lid_plan, 60, draft: 64.4606 deg)
+  sketch lid_2_plan on xy(1320) { s = polygon([[130, -80], [112.5833, -15], [65, 32.5833], [0, 50], [-65, 32.5833], [-112.5833, -15], [-130, -80], [-112.5833, -145], [-65, -192.5833], [0, -210], [65, -192.5833], [112.5833, -145]]) }
+  lid_2 = extrude(lid_2_plan, 50, draft: 60.0945 deg)
+  sketch tap_plan on xy(1070) {
+    s0 = rect(30, 90, center: [-420, -265])
+  }
+  tap = extrude(tap_plan, 30)
+  sketch tap_2_plan on xy(1050) {
+    s0 = rect(30, 90, center: [0, -225])
+  }
+  tap_2 = extrude(tap_2_plan, 30)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

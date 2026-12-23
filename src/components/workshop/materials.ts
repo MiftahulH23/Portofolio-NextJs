@@ -2,7 +2,7 @@ import { Color, MeshLambertMaterial, MeshStandardMaterial, type Texture } from "
 import type { Tier } from "@/world/store";
 import { age, weather } from "./dusk/look";
 
-export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "paint_blue" | "clear" | "tea" | "brass" | "patina" | "glass" | "lamp" | "steel" | "wood" | "rubber";
+export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "paint_blue" | "clear" | "tea" | "brass" | "patina" | "glass" | "lamp" | "steel" | "wood" | "wood_dark" | "tile" | "rubber";
 
 export const PALETTE: Record<MaterialName, { color: number; metalness: number; roughness: number; transparent?: boolean; opacity?: number; depthWrite?: boolean }> = {
   paint_red: { color: 0xb8432f, metalness: 0.1, roughness: 0.38 },
@@ -18,6 +18,8 @@ export const PALETTE: Record<MaterialName, { color: number; metalness: number; r
   lamp: { color: 0xffdf9e, metalness: 0, roughness: 0.4 },
   steel: { color: 0xb9c0c4, metalness: 0.5, roughness: 0.34 },
   wood: { color: 0xc08c50, metalness: 0, roughness: 0.75 },
+  wood_dark: { color: 0x7a5230, metalness: 0, roughness: 0.75 },
+  tile: { color: 0x9a4a32, metalness: 0, roughness: 0.7 },
   rubber: { color: 0x3a3331, metalness: 0, roughness: 0.85 },
 };
 

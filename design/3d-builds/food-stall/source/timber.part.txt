@@ -1,0 +1,74 @@
+partdown 2
+part "Posts and beams" {
+  material "Merbau" (density: 0.0008 g/mm3)
+  color "#7a4d2e"
+  made by saw then glue
+  // Corner posts stand on the ground
+  sketch posts_plan on xy(0) {
+    s0 = rect(120, 120, center: [-2250, 1680])
+    s1 = rect(120, 120, center: [-2250, -60])
+    s2 = rect(120, 120, center: [2250, 1680])
+    s3 = rect(120, 120, center: [2250, -60])
+  }
+  posts = extrude(posts_plan, 2720)
+  sketch front_beam_plan on xy(2720) {
+    s0 = rect(5000, 120, center: [0, -60])
+  }
+  front_beam = extrude(front_beam_plan, 120)
+  sketch back_beam_plan on xy(2720) {
+    s0 = rect(5000, 120, center: [0, 1680])
+  }
+  back_beam = extrude(back_beam_plan, 120)
+  sketch ties_plan on yz(-2300) {
+    s0 = polygon([[-200, 2600], [1800, 2600], [1800, 2700], [-200, 2700]])
+  }
+  ties = extrude(ties_plan, 100)
+  sketch ties_2_plan on yz(2200) {
+    s0 = polygon([[-200, 2600], [1800, 2600], [1800, 2700], [-200, 2700]])
+  }
+  ties_2 = extrude(ties_2_plan, 100)
+  // Slim poles carry the awning
+  sketch awning_poles_plan on xy(0) {
+    s0 = rect(80, 80, center: [-2250, -1900])
+    s1 = rect(80, 80, center: [2250, -1900])
+  }
+  awning_poles = extrude(awning_poles_plan, 2300)
+  sketch awning_beam_plan on xy(2300) {
+    s0 = rect(4840, 80, center: [0, -1900])
+  }
+  awning_beam = extrude(awning_beam_plan, 70)
+  sketch rafter_plan on yz(-2280) {
+    s0 = polygon([[-1900, 2360], [-100, 2620], [-100, 2700], [-1900, 2440]])
+  }
+  rafter = extrude(rafter_plan, 60)
+  sketch rafter_2_plan on yz(-30) {
+    s0 = polygon([[-1900, 2360], [-100, 2620], [-100, 2700], [-1900, 2440]])
+  }
+  rafter_2 = extrude(rafter_2_plan, 60)
+  sketch rafter_3_plan on yz(2220) {
+    s0 = polygon([[-1900, 2360], [-100, 2620], [-100, 2700], [-1900, 2440]])
+  }
+  rafter_3 = extrude(rafter_3_plan, 60)
+  // Curved braces under the beams
+  sketch brace_plan on xz(30) {
+    s0 = polygon([[-2200, 2200], [-2200, 2340], [-2100, 2520], [-1900, 2660], [-1720, 2720], [-1620, 2720], [-1860, 2580], [-2060, 2400]])
+  }
+  brace = extrude(brace_plan, 60)
+  sketch brace_2_plan on xz(30) {
+    s0 = polygon([[2200, 2200], [2200, 2340], [2100, 2520], [1900, 2660], [1720, 2720], [1620, 2720], [1860, 2580], [2060, 2400]])
+  }
+  brace_2 = extrude(brace_2_plan, 60)
+  // Counter legs and trim
+  sketch counter_foot_plan on xy(0) {
+    s0 = rect(3400, 420, center: [-300, 250])
+  }
+  counter_foot = extrude(counter_foot_plan, 100)
+  sketch counter_trim_plan on xz(-30) {
+    s0 = rect(100, 860, center: [-1930, 530])
+    s1 = rect(100, 860, center: [-820, 530])
+    s2 = rect(100, 860, center: [220, 530])
+    s3 = rect(100, 860, center: [1330, 530])
+  }
+  counter_trim = extrude(counter_trim_plan, 30)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

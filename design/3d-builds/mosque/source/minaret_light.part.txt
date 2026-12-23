@@ -1,0 +1,19 @@
+partdown 2
+part "Minaret lights" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffc46b"
+  made by "casting"
+  // Lit room
+  sketch room_plan on xy(9600) { shape = ngon(8, across: 820, turn: 22.5 deg) }
+  room = extrude(room_plan, 1460)
+  // Slit windows
+  sketch low_plan on xz(640) { shape = polygon([[-120, 7000], [120, 7000], [120, 7320], [87.7, 7436.6], [0, 7520], [-87.7, 7436.6], [-120, 7320]]) }
+  low = extrude(low_plan, 40)
+  sketch high_plan on xz(640) { shape = polygon([[-120, 7900], [120, 7900], [120, 8220], [87.7, 8336.6], [0, 8420], [-87.7, 8336.6], [-120, 8220]]) }
+  high = extrude(high_plan, 40)
+  low_round = spin(low + high, count: 4, about: z)
+  sketch foot_slit_plan on xz(760) { shape = polygon([[-170, 2300], [170, 2300], [170, 2900], [124.5, 3072.4], [0, 3200], [-124.5, 3072.4], [-170, 2900]]) }
+  foot_slit = extrude(foot_slit_plan, 45)
+  foot_slits = spin(foot_slit, count: 4, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

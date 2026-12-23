@@ -1,0 +1,45 @@
+partdown 2
+part "Overlapping wall boards" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  // Each board leans out over the one below
+  sketch board_low on xy(1300.0000) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_high on xy(1605.5556) { s = rect(5200, 3700, center: [0, 500]) }
+  board = loft([board_low, board_high])
+  sketch board_2_low on xy(1605.5556) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_2_high on xy(1911.1111) { s = rect(5200, 3700, center: [0, 500]) }
+  board_2 = loft([board_2_low, board_2_high])
+  sketch board_3_low on xy(1911.1111) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_3_high on xy(2216.6667) { s = rect(5200, 3700, center: [0, 500]) }
+  board_3 = loft([board_3_low, board_3_high])
+  sketch board_4_low on xy(2216.6667) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_4_high on xy(2522.2222) { s = rect(5200, 3700, center: [0, 500]) }
+  board_4 = loft([board_4_low, board_4_high])
+  sketch board_5_low on xy(2522.2222) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_5_high on xy(2827.7778) { s = rect(5200, 3700, center: [0, 500]) }
+  board_5 = loft([board_5_low, board_5_high])
+  sketch board_6_low on xy(2827.7778) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_6_high on xy(3133.3333) { s = rect(5200, 3700, center: [0, 500]) }
+  board_6 = loft([board_6_low, board_6_high])
+  sketch board_7_low on xy(3133.3333) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_7_high on xy(3438.8889) { s = rect(5200, 3700, center: [0, 500]) }
+  board_7 = loft([board_7_low, board_7_high])
+  sketch board_8_low on xy(3438.8889) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_8_high on xy(3744.4444) { s = rect(5200, 3700, center: [0, 500]) }
+  board_8 = loft([board_8_low, board_8_high])
+  sketch board_9_low on xy(3744.4444) { s = rect(5260, 3760, center: [0, 500]) }
+  sketch board_9_high on xy(4050.0000) { s = rect(5200, 3700, center: [0, 500]) }
+  board_9 = loft([board_9_low, board_9_high])
+  // Gable ends reach up under the roof
+  sketch gables_plan on yz(-2600) {
+    s0 = polygon([[-1350, 4050], [2350, 4050], [2350, 4280], [500, 6020], [-1350, 4280]])
+  }
+  gables = extrude(gables_plan, 5200)
+  // Front gable over the stairs
+  sketch entry_gable_plan on xz(2800) {
+    s0 = polygon([[-860, 3840], [860, 3840], [0, 4720]])
+  }
+  entry_gable = extrude(entry_gable_plan, 60)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

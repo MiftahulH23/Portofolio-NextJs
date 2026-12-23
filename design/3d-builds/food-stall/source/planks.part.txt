@@ -1,0 +1,135 @@
+partdown 2
+part "Plank walls, counter, table and benches" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  // Half walls of upright planks at the back and the sides
+  sketch back_wall_plan on xz(-1700) {
+    s0 = rect(353, 970, center: [-2007.5, 565])
+    s1 = rect(353, 970, center: [-1642.5, 565])
+    s2 = rect(353, 970, center: [-1277.5, 565])
+    s3 = rect(353, 970, center: [-912.5, 565])
+    s4 = rect(353, 970, center: [-547.5, 565])
+    s5 = rect(353, 970, center: [-182.5, 565])
+    s6 = rect(353, 970, center: [182.5, 565])
+    s7 = rect(353, 970, center: [547.5, 565])
+    s8 = rect(353, 970, center: [912.5, 565])
+    s9 = rect(353, 970, center: [1277.5, 565])
+    s10 = rect(353, 970, center: [1642.5, 565])
+    s11 = rect(353, 970, center: [2007.5, 565])
+  }
+  back_wall = extrude(back_wall_plan, 40)
+  sketch left_wall_plan on yz(-2270) {
+    s0 = rect(312, 970, center: [162, 565])
+    s1 = rect(312, 970, center: [486, 565])
+    s2 = rect(312, 970, center: [810, 565])
+    s3 = rect(312, 970, center: [1134, 565])
+    s4 = rect(312, 970, center: [1458, 565])
+  }
+  left_wall = extrude(left_wall_plan, 40)
+  sketch right_wall_plan on yz(2230) {
+    s0 = rect(312, 970, center: [162, 565])
+    s1 = rect(312, 970, center: [486, 565])
+    s2 = rect(312, 970, center: [810, 565])
+    s3 = rect(312, 970, center: [1134, 565])
+    s4 = rect(312, 970, center: [1458, 565])
+  }
+  right_wall = extrude(right_wall_plan, 40)
+  sketch back_cap_plan on xy(1050) {
+    s0 = rect(4380, 140, center: [0, 1680])
+  }
+  back_cap = extrude(back_cap_plan, 50)
+  sketch left_cap_plan on xy(1050) {
+    s0 = rect(140, 1620, center: [-2250, 810])
+  }
+  left_cap = extrude(left_cap_plan, 50)
+  sketch right_cap_plan on xy(1050) {
+    s0 = rect(140, 1620, center: [2250, 810])
+  }
+  right_cap = extrude(right_cap_plan, 50)
+  sketch back_shelf_plan on xy(1720) {
+    s0 = rect(4380, 260, center: [0, 1530])
+  }
+  back_shelf = extrude(back_shelf_plan, 40)
+  // Counter
+  sketch counter_body_plan on xy(100) {
+    s0 = rect(3320, 410, center: [-300, 235])
+  }
+  counter_body = extrude(counter_body_plan, 860)
+  sketch counter_top_plan on xy(960) {
+    s0 = rect(3560, 580, center: [-300, 230])
+  }
+  counter_top = extrude(counter_top_plan, 60)
+  // Closed gable ends under the roof
+  sketch gable_plan on yz(-2280) {
+    s0 = polygon([[20, 2840], [1580, 2840], [800, 3310]])
+  }
+  gable = extrude(gable_plan, 60)
+  sketch gable_2_plan on yz(2220) {
+    s0 = polygon([[20, 2840], [1580, 2840], [800, 3310]])
+  }
+  gable_2 = extrude(gable_2_plan, 60)
+  // Long table in front, 0.88 high
+  sketch table_top_plan on xy(830) {
+    s0 = rect(3200, 620, center: [0, -1110])
+  }
+  table_top = extrude(table_top_plan, 50)
+  sketch table_rail_plan on xz(1090) {
+    s0 = rect(2600, 80, center: [0, 320])
+  }
+  table_rail = extrude(table_rail_plan, 40)
+  sketch table_leg_plan on yz(-1335) {
+    s0 = polygon([[-1400, 0], [-1310, 0], [-1120, 750], [-1100, 750], [-910, 0], [-820, 0], [-1000, 750], [-880, 750], [-880, 830], [-1340, 830], [-1340, 750], [-1220, 750]])
+  }
+  table_leg = extrude(table_leg_plan, 70)
+  sketch table_leg_2_plan on yz(1265) {
+    s0 = polygon([[-1400, 0], [-1310, 0], [-1120, 750], [-1100, 750], [-910, 0], [-820, 0], [-1000, 750], [-880, 750], [-880, 830], [-1340, 830], [-1340, 750], [-1220, 750]])
+  }
+  table_leg_2 = extrude(table_leg_2_plan, 70)
+  // Two benches, 0.55 high
+  sketch bench_plan on xy(500) {
+    s0 = rect(3100, 300, center: [0, -450])
+  }
+  bench = extrude(bench_plan, 50)
+  sketch bench_legs_plan on yz(-1270) {
+    s0 = polygon([[-590, 0], [-520, 0], [-500, 400], [-400, 400], [-380, 0], [-310, 0], [-350, 500], [-550, 500]])
+  }
+  bench_legs = extrude(bench_legs_plan, 60)
+  sketch bench_legs_2_plan on yz(1210) {
+    s0 = polygon([[-590, 0], [-520, 0], [-500, 400], [-400, 400], [-380, 0], [-310, 0], [-350, 500], [-550, 500]])
+  }
+  bench_legs_2 = extrude(bench_legs_2_plan, 60)
+  sketch bench_2_plan on xy(500) {
+    s0 = rect(3100, 300, center: [0, -1770])
+  }
+  bench_2 = extrude(bench_2_plan, 50)
+  sketch bench_legs_3_plan on yz(-1270) {
+    s0 = polygon([[-1910, 0], [-1840, 0], [-1820, 400], [-1720, 400], [-1700, 0], [-1630, 0], [-1670, 500], [-1870, 500]])
+  }
+  bench_legs_3 = extrude(bench_legs_3_plan, 60)
+  sketch bench_legs_4_plan on yz(1210) {
+    s0 = polygon([[-1910, 0], [-1840, 0], [-1820, 400], [-1720, 400], [-1700, 0], [-1630, 0], [-1670, 500], [-1870, 500]])
+  }
+  bench_legs_4 = extrude(bench_legs_4_plan, 60)
+  // Frame and shelves of the food cupboard
+  sketch case_floor_plan on xy(1020) {
+    s0 = rect(1200, 380, center: [-1250, 230])
+  }
+  case_floor = extrude(case_floor_plan, 50)
+  sketch case_top_plan on xy(1780) {
+    s0 = rect(1260, 440, center: [-1250, 230])
+  }
+  case_top = extrude(case_top_plan, 50)
+  sketch case_shelf_plan on xy(1400) {
+    s0 = rect(1140, 300, center: [-1250, 240])
+  }
+  case_shelf = extrude(case_shelf_plan, 20)
+  sketch case_posts_plan on xy(1070) {
+    s0 = rect(40, 40, center: [-1830, 60])
+    s1 = rect(40, 40, center: [-1830, 400])
+    s2 = rect(40, 40, center: [-670, 60])
+    s3 = rect(40, 40, center: [-670, 400])
+  }
+  case_posts = extrude(case_posts_plan, 710)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

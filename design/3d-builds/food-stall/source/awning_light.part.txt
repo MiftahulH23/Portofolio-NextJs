@@ -1,0 +1,47 @@
+partdown 2
+part "Cream awning strips" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch strip_plan on yz(-2025) {
+    s0 = polygon([[-2000, 2440], [-360, 2677], [-360, 2692], [-2015, 2455]])
+  }
+  strip = extrude(strip_plan, 450)
+  sketch flap_plan on xz(2010) {
+    s0 = polygon([[-2025, 2455], [-2025, 2300], [-1935, 2250], [-1800, 2230], [-1665, 2250], [-1575, 2300], [-1575, 2455]])
+  }
+  flap = extrude(flap_plan, 20)
+  sketch strip_2_plan on yz(-1125) {
+    s0 = polygon([[-2000, 2440], [-360, 2677], [-360, 2692], [-2015, 2455]])
+  }
+  strip_2 = extrude(strip_2_plan, 450)
+  sketch flap_2_plan on xz(2010) {
+    s0 = polygon([[-1125, 2455], [-1125, 2300], [-1035, 2250], [-900, 2230], [-765, 2250], [-675, 2300], [-675, 2455]])
+  }
+  flap_2 = extrude(flap_2_plan, 20)
+  sketch strip_3_plan on yz(-225) {
+    s0 = polygon([[-2000, 2440], [-360, 2677], [-360, 2692], [-2015, 2455]])
+  }
+  strip_3 = extrude(strip_3_plan, 450)
+  sketch flap_3_plan on xz(2010) {
+    s0 = polygon([[-225, 2455], [-225, 2300], [-135, 2250], [0, 2230], [135, 2250], [225, 2300], [225, 2455]])
+  }
+  flap_3 = extrude(flap_3_plan, 20)
+  sketch strip_4_plan on yz(675) {
+    s0 = polygon([[-2000, 2440], [-360, 2677], [-360, 2692], [-2015, 2455]])
+  }
+  strip_4 = extrude(strip_4_plan, 450)
+  sketch flap_4_plan on xz(2010) {
+    s0 = polygon([[675, 2455], [675, 2300], [765, 2250], [900, 2230], [1035, 2250], [1125, 2300], [1125, 2455]])
+  }
+  flap_4 = extrude(flap_4_plan, 20)
+  sketch strip_5_plan on yz(1575) {
+    s0 = polygon([[-2000, 2440], [-360, 2677], [-360, 2692], [-2015, 2455]])
+  }
+  strip_5 = extrude(strip_5_plan, 450)
+  sketch flap_5_plan on xz(2010) {
+    s0 = polygon([[1575, 2455], [1575, 2300], [1665, 2250], [1800, 2230], [1935, 2250], [2025, 2300], [2025, 2455]])
+  }
+  flap_5 = extrude(flap_5_plan, 20)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

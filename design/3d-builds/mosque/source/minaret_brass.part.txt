@@ -1,0 +1,34 @@
+partdown 2
+part "Minaret trim" {
+  material "360 brass"
+  color "#dca63a"
+  made by cast then machine
+  // Gallery railing
+  sketch rail_plan on xy(10150) { shape = ngon(8, across: 2060, turn: 22.5 deg) - ngon(8, across: 1950, turn: 22.5 deg) }
+  rail = extrude(rail_plan, 60)
+  sketch posts_plan on xy(9600) { shape = spin(rect(45, 44, center: [997.5, -430]) + rect(45, 44, center: [997.5, 0]), count: 8, step: 45 deg) }
+  posts = extrude(posts_plan, 570)
+  // Hanging carving under the eave
+  sketch bees_plan on xz(895) { shape = repeat(polygon([[-170, 30], [170, 30], [71.4, -95], [0, -190], [-71.4, -95]]), at: [[-190, 11190], [190, 11190]]) }
+  bees = extrude(bees_plan, 35)
+  bees_round = spin(bees, count: 8, about: z)
+  // Finial
+  sketch stem_0_low on xy(12230) { shape = ngon(8, across: 240.2, turn: 22.5 deg) }
+  sketch stem_0_high on xy(12380) { shape = ngon(8, across: 92.4, turn: 22.5 deg) }
+  stem_0 = loft([stem_0_low, stem_0_high])
+  sketch stem_1_low on xy(12380) { shape = ngon(8, across: 92.4, turn: 22.5 deg) }
+  sketch stem_1_high on xy(12440) { shape = ngon(8, across: 166.3, turn: 22.5 deg) }
+  stem_1 = loft([stem_1_low, stem_1_high])
+  sketch stem_2_low on xy(12440) { shape = ngon(8, across: 166.3, turn: 22.5 deg) }
+  sketch stem_2_high on xy(12490) { shape = ngon(8, across: 166.3, turn: 22.5 deg) }
+  stem_2 = loft([stem_2_low, stem_2_high])
+  sketch stem_3_low on xy(12490) { shape = ngon(8, across: 166.3, turn: 22.5 deg) }
+  sketch stem_3_high on xy(12540) { shape = ngon(8, across: 46.2, turn: 22.5 deg) }
+  stem_3 = loft([stem_3_low, stem_3_high])
+  sketch stem_4_low on xy(12540) { shape = ngon(8, across: 46.2, turn: 22.5 deg) }
+  sketch stem_4_high on xy(12700) { shape = ngon(8, across: 37, turn: 22.5 deg) }
+  stem_4 = loft([stem_4_low, stem_4_high])
+  sketch crescent_plan on xz(-20) { shape = ngon(16, across: 270, center: [0, 12805]) - ngon(12, across: 215, center: [0, 12853]) }
+  crescent = extrude(crescent_plan, 40)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

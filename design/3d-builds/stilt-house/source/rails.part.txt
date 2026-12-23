@@ -1,0 +1,59 @@
+partdown 2
+part "Rails and stringers" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  sketch porch_beam_plan on xy(3600) {
+    s0 = rect(5500, 100, center: [0, -2650])
+  }
+  porch_beam = extrude(porch_beam_plan, 140)
+  sketch hand_rail_plan on xy(2020) {
+    s0 = rect(1610, 90, center: [-1735, -2650])
+  }
+  hand_rail = extrude(hand_rail_plan, 70)
+  sketch low_rail_plan on xy(1420) {
+    s0 = rect(1610, 60, center: [-1735, -2650])
+  }
+  low_rail = extrude(low_rail_plan, 60)
+  sketch side_rail_plan on xy(2020) {
+    s0 = rect(90, 1205, center: [-2600, -1982.5])
+  }
+  side_rail = extrude(side_rail_plan, 70)
+  sketch side_low_rail_plan on xy(1420) {
+    s0 = rect(60, 1205, center: [-2600, -1982.5])
+  }
+  side_low_rail = extrude(side_low_rail_plan, 60)
+  sketch hand_rail_2_plan on xy(2020) {
+    s0 = rect(1610, 90, center: [1735, -2650])
+  }
+  hand_rail_2 = extrude(hand_rail_2_plan, 70)
+  sketch low_rail_2_plan on xy(1420) {
+    s0 = rect(1610, 60, center: [1735, -2650])
+  }
+  low_rail_2 = extrude(low_rail_2_plan, 60)
+  sketch side_rail_2_plan on xy(2020) {
+    s0 = rect(90, 1205, center: [2600, -1982.5])
+  }
+  side_rail_2 = extrude(side_rail_2_plan, 70)
+  sketch side_low_rail_2_plan on xy(1420) {
+    s0 = rect(60, 1205, center: [2600, -1982.5])
+  }
+  side_low_rail_2 = extrude(side_low_rail_2_plan, 60)
+  sketch stringer_plan on yz(-680) {
+    s0 = polygon([[-2800, 1290], [-2800, 1000], [-3900, 0], [-4100, 0], [-4100, 100]])
+  }
+  stringer = extrude(stringer_plan, 60)
+  sketch stair_rail_plan on yz(-680) {
+    s0 = polygon([[-4070, 840], [-2710, 1980], [-2710, 2060], [-4070, 920]])
+  }
+  stair_rail = extrude(stair_rail_plan, 60)
+  sketch stringer_2_plan on yz(620) {
+    s0 = polygon([[-2800, 1290], [-2800, 1000], [-3900, 0], [-4100, 0], [-4100, 100]])
+  }
+  stringer_2 = extrude(stringer_2_plan, 60)
+  sketch stair_rail_2_plan on yz(620) {
+    s0 = polygon([[-4070, 840], [-2710, 1980], [-2710, 2060], [-4070, 920]])
+  }
+  stair_rail_2 = extrude(stair_rail_2_plan, 60)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

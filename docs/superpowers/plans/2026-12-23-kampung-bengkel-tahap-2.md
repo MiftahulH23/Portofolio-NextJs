@@ -58,10 +58,10 @@ createVillage(net): { buildings: Building[]; pavements: Pavement[] }
 
 ## Task 3: the buildings
 **Files:** `design/3d-builds/{mosque,food-stall,tea-cart,stilt-house}/`, `public/models/`, `scripts/models/assets.test.ts`, new `src/components/workshop/village/`
-- [ ] Shape the four in 3D Builds, on private pages without a name, then convert: mosque ≤ 9k triangles, stall ≤ 4k, tea cart ≤ 2k, stilt house ≤ 3k
-- [ ] Mosque: green and white, gold crown, carved Malay motifs on the eaves, lit windows; stall: tiled roof, benches, glass cupboard, hanging lamp; stilt house: wooden walls, stairs, porch, carved eaves
-- [ ] About half of the 21 houses become stilt houses, with laundry and a few chickens made in code
-- [ ] Pavement drawn as one strip that follows the ground; simple shapes stand in for missing models
+- [x] Shape the four in 3D Builds, on private pages without a name, then convert: mosque ≤ 9k triangles, stall ≤ 4k, tea cart ≤ 2k, stilt house ≤ 3k
+- [x] Mosque: green and white, gold crown, carved Malay motifs on the eaves, lit windows; stall: tiled roof, benches, glass cupboard, hanging lamp; stilt house: wooden walls, stairs, porch, carved eaves
+- [x] About half of the 21 houses become stilt houses, with laundry and a few chickens made in code
+- [x] Pavement drawn as one strip that follows the ground; simple shapes stand in for missing models
 - [ ] **Stop: Miftahul judges the centre without people**, from pictures and in the browser; commit
 
 ## Task 4: the first residents

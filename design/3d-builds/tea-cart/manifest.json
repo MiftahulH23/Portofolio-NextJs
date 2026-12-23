@@ -1,0 +1,52 @@
+{
+  "name": "tea-cart",
+  "maxTriangles": 2000,
+  "maxBytes": 71680,
+  "nodes": [
+    {
+      "name": "cart",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "timber.stl",
+      "node": "cart",
+      "material": "wood"
+    },
+    {
+      "file": "body.stl",
+      "node": "cart",
+      "material": "paint_green"
+    },
+    {
+      "file": "trim.stl",
+      "node": "cart",
+      "material": "brass"
+    },
+    {
+      "file": "glassware.stl",
+      "node": "cart",
+      "material": "clear"
+    },
+    {
+      "file": "tea.stl",
+      "node": "cart",
+      "material": "tea"
+    },
+    {
+      "file": "cloth_light.stl",
+      "node": "cart",
+      "material": "paint_cream"
+    },
+    {
+      "file": "cloth_red.stl",
+      "node": "cart",
+      "material": "paint_red"
+    }
+  ]
+}

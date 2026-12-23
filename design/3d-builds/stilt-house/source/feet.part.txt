@@ -1,0 +1,31 @@
+partdown 2
+part "Stone feet" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch foot_plan on xy(0) { s = polygon([[-2437.3654, -2487.3654], [-2762.6346, -2487.3654], [-2762.6346, -2812.6346], [-2437.3654, -2812.6346]]) }
+  foot = extrude(foot_plan, 220, draft: 10.9153 deg)
+  sketch foot_2_plan on xy(0) { s = polygon([[-2437.3654, 12.6346], [-2762.6346, 12.6346], [-2762.6346, -312.6346], [-2437.3654, -312.6346]]) }
+  foot_2 = extrude(foot_2_plan, 220, draft: 10.9153 deg)
+  sketch foot_3_plan on xy(0) { s = polygon([[-2437.3654, 2462.6346], [-2762.6346, 2462.6346], [-2762.6346, 2137.3654], [-2437.3654, 2137.3654]]) }
+  foot_3 = extrude(foot_3_plan, 220, draft: 10.9153 deg)
+  sketch foot_4_plan on xy(0) { s = polygon([[-707.3654, -2487.3654], [-1032.6346, -2487.3654], [-1032.6346, -2812.6346], [-707.3654, -2812.6346]]) }
+  foot_4 = extrude(foot_4_plan, 220, draft: 10.9153 deg)
+  sketch foot_5_plan on xy(0) { s = polygon([[-707.3654, 12.6346], [-1032.6346, 12.6346], [-1032.6346, -312.6346], [-707.3654, -312.6346]]) }
+  foot_5 = extrude(foot_5_plan, 220, draft: 10.9153 deg)
+  sketch foot_6_plan on xy(0) { s = polygon([[-707.3654, 2462.6346], [-1032.6346, 2462.6346], [-1032.6346, 2137.3654], [-707.3654, 2137.3654]]) }
+  foot_6 = extrude(foot_6_plan, 220, draft: 10.9153 deg)
+  sketch foot_7_plan on xy(0) { s = polygon([[1032.6346, -2487.3654], [707.3654, -2487.3654], [707.3654, -2812.6346], [1032.6346, -2812.6346]]) }
+  foot_7 = extrude(foot_7_plan, 220, draft: 10.9153 deg)
+  sketch foot_8_plan on xy(0) { s = polygon([[1032.6346, 12.6346], [707.3654, 12.6346], [707.3654, -312.6346], [1032.6346, -312.6346]]) }
+  foot_8 = extrude(foot_8_plan, 220, draft: 10.9153 deg)
+  sketch foot_9_plan on xy(0) { s = polygon([[1032.6346, 2462.6346], [707.3654, 2462.6346], [707.3654, 2137.3654], [1032.6346, 2137.3654]]) }
+  foot_9 = extrude(foot_9_plan, 220, draft: 10.9153 deg)
+  sketch foot_10_plan on xy(0) { s = polygon([[2762.6346, -2487.3654], [2437.3654, -2487.3654], [2437.3654, -2812.6346], [2762.6346, -2812.6346]]) }
+  foot_10 = extrude(foot_10_plan, 220, draft: 10.9153 deg)
+  sketch foot_11_plan on xy(0) { s = polygon([[2762.6346, 12.6346], [2437.3654, 12.6346], [2437.3654, -312.6346], [2762.6346, -312.6346]]) }
+  foot_11 = extrude(foot_11_plan, 220, draft: 10.9153 deg)
+  sketch foot_12_plan on xy(0) { s = polygon([[2762.6346, 2462.6346], [2437.3654, 2462.6346], [2437.3654, 2137.3654], [2762.6346, 2137.3654]]) }
+  foot_12 = extrude(foot_12_plan, 220, draft: 10.9153 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

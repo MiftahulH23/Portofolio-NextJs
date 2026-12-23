@@ -48,6 +48,7 @@ import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
 import { Robots } from "./traffic/Robots";
 import { Trains } from "./traffic/Trains";
+import { Village } from "./village/Village";
 import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
@@ -174,6 +175,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
         <Water />
         <Bridge ride={ride} tier={tier} />
         <Scenery ride={ride} tier={tier} />
+        <Village ride={ride} tier={tier} />
         <AreaSigns ride={ride} />
         <Boards ride={ride} />
         <MainGate ride={ride} />

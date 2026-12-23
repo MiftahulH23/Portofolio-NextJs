@@ -1,0 +1,39 @@
+partdown 2
+part "Minaret roof and bands" {
+  material "1018 steel"
+  color "#2f7d5b"
+  made by form then coat
+  // Eave and small dome
+  sketch eave_plan on xy(11180) { shape = ngon(8, across: 1900, turn: 22.5 deg) }
+  eave = extrude(eave_plan, 70)
+  sketch skirt_low on xy(11250) { shape = ngon(8, across: 1900, turn: 22.5 deg) }
+  sketch skirt_high on xy(11480) { shape = ngon(8, across: 1180, turn: 22.5 deg) }
+  skirt = loft([skirt_low, skirt_high])
+  sketch dome_0_low on xy(11460) { shape = ngon(16, across: 1098.5, turn: 11.25 deg) }
+  sketch dome_0_high on xy(11580) { shape = ngon(16, across: 1226, turn: 11.25 deg) }
+  dome_0 = loft([dome_0_low, dome_0_high])
+  sketch dome_1_low on xy(11580) { shape = ngon(16, across: 1226, turn: 11.25 deg) }
+  sketch dome_1_high on xy(11690) { shape = ngon(16, across: 1255.4, turn: 11.25 deg) }
+  dome_1 = loft([dome_1_low, dome_1_high])
+  sketch dome_2_low on xy(11690) { shape = ngon(16, across: 1255.4, turn: 11.25 deg) }
+  sketch dome_2_high on xy(11850) { shape = ngon(16, across: 1157.3, turn: 11.25 deg) }
+  dome_2 = loft([dome_2_low, dome_2_high])
+  sketch dome_3_low on xy(11850) { shape = ngon(16, across: 1157.3, turn: 11.25 deg) }
+  sketch dome_3_high on xy(11990) { shape = ngon(16, across: 921.9, turn: 11.25 deg) }
+  dome_3 = loft([dome_3_low, dome_3_high])
+  sketch dome_4_low on xy(11990) { shape = ngon(16, across: 921.9, turn: 11.25 deg) }
+  sketch dome_4_high on xy(12130) { shape = ngon(16, across: 588.5, turn: 11.25 deg) }
+  dome_4 = loft([dome_4_low, dome_4_high])
+  sketch dome_5_low on xy(12130) { shape = ngon(16, across: 588.5, turn: 11.25 deg) }
+  sketch dome_5_high on xy(12250) { shape = ngon(16, across: 255, turn: 11.25 deg) }
+  dome_5 = loft([dome_5_low, dome_5_high])
+  sketch dome_6_low on xy(12250) { shape = ngon(16, across: 255, turn: 11.25 deg) }
+  sketch dome_6_high on xy(12310) { shape = ngon(16, across: 78.5, turn: 11.25 deg) }
+  dome_6 = loft([dome_6_low, dome_6_high])
+  // Bands round the shaft
+  sketch bands_plan on xy(6050) { shape = ngon(8, across: 1400, turn: 22.5 deg) }
+  bands = extrude(bands_plan, 120)
+  sketch band_high_plan on xy(8750) { shape = ngon(8, across: 1400, turn: 22.5 deg) }
+  band_high = extrude(band_high_plan, 120)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

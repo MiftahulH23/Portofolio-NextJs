@@ -1,0 +1,48 @@
+partdown 2
+part "Stilts and posts" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  // Stilts on the stone feet
+  sketch stilts_plan on xy(220) {
+    s0 = rect(170, 170, center: [-2600, -2650])
+    s1 = rect(170, 170, center: [-2600, -150])
+    s2 = rect(170, 170, center: [-2600, 2300])
+    s3 = rect(170, 170, center: [-870, -2650])
+    s4 = rect(170, 170, center: [-870, -150])
+    s5 = rect(170, 170, center: [-870, 2300])
+    s6 = rect(170, 170, center: [870, -2650])
+    s7 = rect(170, 170, center: [870, -150])
+    s8 = rect(170, 170, center: [870, 2300])
+    s9 = rect(170, 170, center: [2600, -2650])
+    s10 = rect(170, 170, center: [2600, -150])
+    s11 = rect(170, 170, center: [2600, 2300])
+  }
+  stilts = extrude(stilts_plan, 800)
+  // Porch posts
+  sketch porch_posts_plan on xy(1300) {
+    s0 = rect(130, 130, center: [-2600, -2650])
+    s1 = rect(130, 130, center: [-870, -2650])
+    s2 = rect(130, 130, center: [870, -2650])
+    s3 = rect(130, 130, center: [2600, -2650])
+  }
+  porch_posts = extrude(porch_posts_plan, 2420)
+  // Corner posts of the house
+  sketch corner_posts_plan on xy(1300) {
+    s0 = rect(150, 150, center: [-2600, -1350])
+    s1 = rect(150, 150, center: [-2600, 2350])
+    s2 = rect(150, 150, center: [2600, -1350])
+    s3 = rect(150, 150, center: [2600, 2350])
+  }
+  corner_posts = extrude(corner_posts_plan, 2850)
+  // Posts at the foot of the stairs
+  sketch newel_plan on xy(0) {
+    s0 = rect(100, 100, center: [-650, -4070])
+  }
+  newel = extrude(newel_plan, 1000)
+  sketch newel_2_plan on xy(0) {
+    s0 = rect(100, 100, center: [650, -4070])
+  }
+  newel_2 = extrude(newel_2_plan, 1000)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

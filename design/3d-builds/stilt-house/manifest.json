@@ -1,0 +1,83 @@
+{
+  "name": "stilt-house",
+  "maxTriangles": 3000,
+  "maxBytes": 71680,
+  "nodes": [
+    {
+      "name": "house",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "walls",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "window",
+      "pivot": [
+        1.62,
+        2.6,
+        1.42
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "walls.stl",
+      "node": "walls",
+      "material": "paint_cream"
+    },
+    {
+      "file": "feet.stl",
+      "node": "house",
+      "material": "paint_cream"
+    },
+    {
+      "file": "posts.stl",
+      "node": "house",
+      "material": "wood"
+    },
+    {
+      "file": "floor.stl",
+      "node": "house",
+      "material": "wood"
+    },
+    {
+      "file": "rails.stl",
+      "node": "house",
+      "material": "wood"
+    },
+    {
+      "file": "balusters.stl",
+      "node": "house",
+      "material": "wood"
+    },
+    {
+      "file": "openings.stl",
+      "node": "house",
+      "material": "wood"
+    },
+    {
+      "file": "window.stl",
+      "node": "window",
+      "material": "glass"
+    },
+    {
+      "file": "carving.stl",
+      "node": "house",
+      "material": "wood"
+    },
+    {
+      "file": "roof.stl",
+      "node": "house",
+      "material": "tile"
+    }
+  ]
+}

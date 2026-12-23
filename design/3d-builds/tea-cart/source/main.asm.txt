@@ -1,0 +1,18 @@
+partdown 2
+assembly "Iced tea cart" {
+  use timber = part("timber.part")
+  use body = part("body.part")
+  use trim = part("trim.part")
+  use glassware = part("glassware.part")
+  use tea = part("tea.part")
+  use cloth_light = part("cloth_light.part")
+  use cloth_red = part("cloth_red.part")
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  joint j1 = fixed(origin, timber.base, same_way: true)
+  joint j2 = fixed(origin, body.base, same_way: true)
+  joint j3 = fixed(origin, trim.base, same_way: true)
+  joint j4 = fixed(origin, glassware.base, same_way: true)
+  joint j5 = fixed(origin, tea.base, same_way: true)
+  joint j6 = fixed(origin, cloth_light.base, same_way: true)
+  joint j7 = fixed(origin, cloth_red.base, same_way: true)
+}

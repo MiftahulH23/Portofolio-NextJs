@@ -1,0 +1,12 @@
+partdown 2
+part "Taps" {
+  material "1018 steel"
+  color "#b9c0c4"
+  made by turn
+  // Four taps
+  sketch bodies_plan on yz(4780) { shape = repeat(rect(60, 60), at: [[1200, 900], [1900, 900], [2600, 900], [3300, 900]]) }
+  bodies = extrude(bodies_plan, 190)
+  sketch spouts_plan on xy(790) { shape = repeat(rect(50, 50), at: [[4935, 1200], [4935, 1900], [4935, 2600], [4935, 3300]]) }
+  spouts = extrude(spouts_plan, 110)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

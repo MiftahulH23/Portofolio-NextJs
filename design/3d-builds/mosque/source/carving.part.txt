@@ -1,0 +1,25 @@
+partdown 2
+part "Carved eaves" {
+  material "360 brass"
+  color "#dca63a"
+  made by cast then machine
+  // Lebah bergayut: hanging carving round the lower roof
+  sketch bees_a_plan on xz(4920) { shape = repeat(polygon([[-200, 30], [200, 30], [84, -135], [0, -270], [-84, -135]]), at: [[-4700, 4200], [-4147.1, 4200], [-3594.1, 4200], [-3041.2, 4200], [-2488.2, 4200], [-1935.3, 4200], [-1382.4, 4200], [-829.4, 4200], [-276.5, 4200], [276.5, 4200], [829.4, 4200], [1382.4, 4200], [1935.3, 4200], [2488.2, 4200], [3041.2, 4200], [3594.1, 4200], [4147.1, 4200], [4700, 4200]]) }
+  bees_a = extrude(bees_a_plan, 45)
+  bees_a_round = spin(bees_a, count: 4, about: z)
+  // The same round the upper roof
+  sketch bees_b_plan on xz(2980) { shape = repeat(polygon([[-165, 30], [165, 30], [0, -190]]), at: [[-2780, 6340], [-2316.7, 6340], [-1853.3, 6340], [-1390, 6340], [-926.7, 6340], [-463.3, 6340], [0, 6340], [463.3, 6340], [926.7, 6340], [1390, 6340], [1853.3, 6340], [2316.7, 6340], [2780, 6340]]) }
+  bees_b = extrude(bees_b_plan, 40)
+  bees_b_round = spin(bees_b, count: 4, about: z)
+  // The same along the veranda
+  sketch bees_v_plan on xz(6720) { shape = repeat(polygon([[-180, 30], [180, 30], [75.6, -115], [0, -230], [-75.6, -115]]), at: [[-4540, 3380], [-4086, 3380], [-3632, 3380], [-3178, 3380], [-2724, 3380], [-2270, 3380], [-1816, 3380], [1816, 3380], [2270, 3380], [2724, 3380], [3178, 3380], [3632, 3380], [4086, 3380], [4540, 3380]]) }
+  bees_v = extrude(bees_v_plan, 45)
+  sketch bees_vl_plan on yz(-4710) { shape = repeat(polygon([[-180, 30], [180, 30], [75.6, -115], [0, -230], [-75.6, -115]]), at: [[-6560, 3380], [-6110, 3380], [-5660, 3380], [-5210, 3380], [-4760, 3380]]) }
+  bees_vl = extrude(bees_vl_plan, 45)
+  sketch bees_vr_plan on yz(4665) { shape = repeat(polygon([[-180, 30], [180, 30], [75.6, -115], [0, -230], [-75.6, -115]]), at: [[-6560, 3380], [-6110, 3380], [-5660, 3380], [-5210, 3380], [-4760, 3380]]) }
+  bees_vr = extrude(bees_vr_plan, 45)
+  // The same along the washing place
+  sketch bees_w_plan on yz(6440) { shape = repeat(polygon([[-180, 30], [180, 30], [0, -210]]), at: [[560, 2490], [1042.9, 2490], [1525.7, 2490], [2008.6, 2490], [2491.4, 2490], [2974.3, 2490], [3457.1, 2490], [3940, 2490]]) }
+  bees_w = extrude(bees_w_plan, 40)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
