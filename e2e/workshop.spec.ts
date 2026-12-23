@@ -105,17 +105,43 @@ test("riding past an area opens its card, and again on the next pass", async ({ 
   await expect(card).toBeVisible();
 });
 
-test("the bell is offered near a machine until it has been rung there", async ({ page }) => {
+/** Stands near an area's machine and starts its game. */
+async function play(page: Page, key: (typeof AREA_LINES)[number]["key"], title: string) {
+  const a = AREA_LINES.find((l) => l.key === key)!;
+  await page.evaluate(([x, z, h]) => window.__workshop!.tp(x, z, h), [a.x - a.dx * 8, a.z - a.dz * 8, Math.atan2(a.dx, a.dz)]);
+  await expect(page.getByText(new RegExp(`to play: ${title}$`)).filter({ visible: true })).toBeVisible();
+}
+
+test("the bell starts a game and Escape stops it", async ({ page }) => {
   await start(page);
-  const hint = page.getByText("Press Space to ring the bell and see what happens");
-  await expect(hint).toBeHidden();
-  for (const key of ["education", "contact"] as const) {
-    const a = AREA_LINES.find((l) => l.key === key)!;
-    await page.evaluate(([x, z, h]) => window.__workshop!.tp(x, z, h), [a.x - a.dx * 8, a.z - a.dz * 8, Math.atan2(a.dx, a.dz)]);
-    await expect(hint).toBeVisible();
-    await page.keyboard.press("Space");
-    await expect(hint).toBeHidden();
+  await play(page, "skills", "Light the lanterns");
+  await page.keyboard.press("Space");
+  const panel = page.getByRole("region", { name: "Light the lanterns" });
+  await expect(panel).toContainText("0/4");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page.getByText("Press Space to play: Light the lanterns")).toBeVisible();
+});
+
+/** Puts the bike on one dot after another. */
+async function visitDots(page: Page) {
+  for (let i = 0; i < 8; i++) {
+    await page.evaluate((n) => {
+      const { x, z } = window.__workshop!.game().play!.game.stops![n];
+      window.__workshop!.tp(x, z, 0);
+    }, i);
+    await page.waitForFunction((n) => (window.__workshop!.game().play?.state.done ?? 8) > n, i);
   }
+}
+
+test("riding over the dots finishes the drawing, and the time is kept as the record", async ({ page }) => {
+  await start(page);
+  await play(page, "education", "Draw the blueprint");
+  await page.keyboard.press("Space");
+  await visitDots(page);
+  await expect(page.getByText("A new personal best!")).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("bengkel:records")!).drawing)).toBeGreaterThan(0);
+  await expect(page.getByText("Press Space to play: Draw the blueprint")).toBeVisible({ timeout: 10_000 });
 });
 
 test("without any machine model the areas and cards still work", async ({ page }) => {
@@ -129,6 +155,10 @@ test("without any machine model the areas and cards still work", async ({ page }
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
   }
+  await play(page, "education", "Draw the blueprint");
+  await page.keyboard.press("Space");
+  await visitDots(page);
+  await expect(page.getByText("A new personal best!")).toBeVisible();
   await expect(page.getByText("The preview couldn't load.")).toBeHidden();
   expect(errors).toEqual([]);
 });
@@ -165,6 +195,20 @@ test.describe("phone", () => {
 
 test.describe("phone held sideways", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+
+  test("a game can be played by touch without anything covering anything", async ({ page }) => {
+    await start(page);
+    await play(page, "projects", "Sort the waste");
+    await page.getByRole("button", { name: "Ring bell" }).tap();
+    const panel = page.getByRole("region", { name: "Sort the waste" });
+    await expect(panel).toContainText("0/6");
+    // The bin and the waste are in the middle of the screen.
+    const box = (await panel.boundingBox())!;
+    expect(box.x + box.width).toBeLessThan(844 / 2 - 60);
+    expect(box.y + box.height).toBeLessThan(300);
+    await panel.getByRole("button", { name: "Stop" }).tap();
+    await expect(panel).toBeHidden();
+  });
 
   test("the card stays beside the bike and clear of the map and the buttons", async ({ page }) => {
     await start(page);
