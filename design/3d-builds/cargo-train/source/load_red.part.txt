@@ -1,0 +1,9 @@
+partdown 2
+part "Red cloth" {
+  material "Cotton" (density: 0.0004 g/mm3)
+  color "#b8432f"
+  made by "fabrication"
+  sketch s72 on xz(-320) { shape = polygon([[-290, 1160], [-210, 1090], [250, 1090], [330, 1160], [330, 1290], [210, 1400], [-170, 1400], [-290, 1290]]) }
+  b72 = extrude(s72, 590)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Lantern roof" {
+  material "1018 steel"
+  color "#2f6b52"
+  made by "fabrication"
+  sketch s137 on xy(1038) { shape = move(ngon(6, across: 185), by: [0, 220]) }
+  b137 = extrude(s137, 74, draft: 47.409 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

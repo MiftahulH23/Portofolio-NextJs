@@ -2,12 +2,12 @@
 
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { type Camera, Color, Euler, type Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { type Camera, Color, Euler, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
+import type { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Tier } from "@/world/store";
 import { type Rival, RIDERS } from "@/world/workshop/race/rivals";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
-import { bake } from "../instances";
+import { onePiece } from "../instances";
 import { ModelBoundary } from "../ModelBoundary";
 import { limbParts, riderPose, torso } from "../Rider";
 import type { RideRef } from "../ride-ref";
@@ -63,13 +63,6 @@ function Plain({ ride, near, shadow }: { ride: RideRef; near: number; shadow: bo
   return <><primitive object={m.shown} /><primitive object={m.shade} /></>;
 }
 
-/** One mesh for a whole part of the bicycle, paint and metal together, for all rivals. */
-function part(model: Group, name: string) {
-  const baked = bake(model, name), geometry = mergeGeometries(baked.meshes.map((m) => m.geometry));
-  baked.all.forEach((d) => d.dispose());
-  return geometry;
-}
-
 function Fine({ ride, near }: { ride: RideRef; near: number }) {
   const model = useModel("/models/bike.glb");
   const m = useMemo(() => {
@@ -83,7 +76,7 @@ function Fine({ ride, near }: { ride: RideRef; near: number }) {
     const forkAt = pivot("fork").matrixWorld.clone(), crankAt = pivot("crank").matrixWorld.clone(), rearAt = spot("wheel_rear");
     const wheelTurn = new Matrix4().extractRotation(pivot("wheel_front").matrixWorld), frontIn = forkAt.clone().invert().multiply(pivot("wheel_front").matrixWorld);
     pivot("wheel_front").removeFromParent();
-    const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 }), geometries = ["frame", "fork", "wheel_rear", "crank"].map((n) => part(source, n)), limbs = limbParts(0xffffff);
+    const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 }), geometries = ["frame", "fork", "wheel_rear", "crank"].map((n) => onePiece(source, n)), limbs = limbParts(0xffffff);
     const many = (g: Parameters<typeof mergeGeometries>[0][number], n: number) => {
       const mesh = new InstancedMesh(g, paint, n);
       mesh.frustumCulled = false;

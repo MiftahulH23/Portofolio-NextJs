@@ -1,0 +1,13 @@
+partdown 2
+part "Mast and frame" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch s133 on xy(600) { shape = move(ngon(6, across: 26), by: [0, 220]) }
+  b133 = extrude(s133, 280)
+  sketch s134 on xy(872) { shape = move(ngon(6, across: 150), by: [0, 220]) }
+  b134 = extrude(s134, 20)
+  sketch s135 on xy(1108) { shape = move(ngon(6, across: 18), by: [0, 220]) }
+  b135 = extrude(s135, 42)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

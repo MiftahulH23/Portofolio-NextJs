@@ -17,8 +17,8 @@ import { CREAM, DRAW, isPlant, RED, sails, SAILS_AT, WOOD } from "./shapes";
 
 /** The island is drawn in squares this wide, so what is out of view costs nothing. */
 const REGION = 72;
-/** Regions whose middle is further off than this are drawn in their simple version. */
-const NEAR = 95, NEAR_LOW = 50;
+/** Regions whose edge is further off than this are drawn in their simple version. */
+const NEAR = 32, NEAR_LOW = 3;
 const SIDES = [6, 8, Infinity];
 
 function fence(b: Batch, net: RoadNet, { road, from, to, side }: Fence) {
@@ -97,7 +97,8 @@ export function Scenery({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const nearby = useRef<Group>(null), distant = useRef<Group>(null);
   useFrame(({ camera }) => {
     const reach = high ? NEAR : NEAR_LOW;
-    const close = (r: Region) => Math.hypot(r.x - camera.position.x, r.z - camera.position.z) < reach;
+    // Measured to the region's edge, so nothing this near is ever the simple version.
+    const gap = (d: number) => Math.max(0, Math.abs(d) - REGION / 2), close = (r: Region) => Math.hypot(gap(r.x - camera.position.x), gap(r.z - camera.position.z)) < reach;
     nearby.current?.children.forEach((m, i) => (m.visible = close(near[i])));
     distant.current?.children.forEach((m, i) => (m.visible = !close(far[i])));
   });

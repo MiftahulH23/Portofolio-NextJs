@@ -1,0 +1,13 @@
+partdown 2
+part "Deck and ends" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#8a5a34"
+  made by "fabrication"
+  sketch s39 on xy(575) { shape = rect(1350, 2300, center: [0, 0]) }
+  b39 = extrude(s39, 70)
+  sketch s40 on xy(645) { shape = rect(1250, 40, center: [0, -1080]) }
+  b40 = extrude(s40, 345)
+  sketch s41 on xy(645) { shape = rect(1250, 40, center: [0, 1080]) }
+  b41 = extrude(s41, 345)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

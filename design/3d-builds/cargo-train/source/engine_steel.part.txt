@@ -1,0 +1,25 @@
+partdown 2
+part "Rails, bumper, axles and hook" {
+  material "1018 steel"
+  color "#9aa0a4"
+  made by "fabrication"
+  sketch s9 on xy(400) { shape = rect(100, 2410, center: [-380, 25]) }
+  b9 = extrude(s9, 175)
+  sketch s10 on xy(400) { shape = rect(100, 2410, center: [380, 25]) }
+  b10 = extrude(s10, 175)
+  sketch s11 on xy(440) { shape = rect(1200, 70, center: [0, -1215]) }
+  b11 = extrude(s11, 130)
+  sketch s12 on xy(250) { shape = rect(1030, 60, center: [0, -720]) }
+  b12 = extrude(s12, 60)
+  sketch s13 on xy(250) { shape = rect(1030, 60, center: [0, 720]) }
+  b13 = extrude(s13, 60)
+  sketch s14 on xy(400) { shape = rect(120, 70, center: [0, 1265]) }
+  b14 = extrude(s14, 50)
+  sketch s15 on xy(450) { shape = rect(60, 40, center: [0, 1280]) }
+  b15 = extrude(s15, 60)
+  sketch s16 on xy(1150) { shape = rect(50, 50, center: [0, -135]) }
+  b16 = extrude(s16, 140)
+  sketch s17 on xy(1270) { shape = move(ngon(8, across: 380) - ngon(8, across: 310), by: [0, -130]) }
+  b17 = extrude(s17, 28)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

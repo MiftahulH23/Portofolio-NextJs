@@ -1,0 +1,9 @@
+partdown 2
+part "Lantern glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffdf9e"
+  made by "fabrication"
+  sketch s136 on xy(1040) { shape = move(ngon(6, across: 135), by: [0, 220]) }
+  b136 = extrude(s136, 150, down: true, draft: 7.595 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

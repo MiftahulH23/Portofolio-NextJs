@@ -1,0 +1,13 @@
+partdown 2
+part "Lid and side panels" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#8a5a34"
+  made by "fabrication"
+  sketch s113 on xy(552) { shape = polygon([[-170, -360], [170, -360], [250, -280], [250, 280], [170, 360], [-170, 360], [-250, 280], [-250, -280]]) }
+  b113 = extrude(s113, 48, draft: 20 deg)
+  sketch s114 on xy(285) { shape = rect(12, 530, center: [-284, 0]) }
+  b114 = extrude(s114, 205)
+  sketch s115 on xy(285) { shape = rect(12, 530, center: [284, 0]) }
+  b115 = extrude(s115, 205)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

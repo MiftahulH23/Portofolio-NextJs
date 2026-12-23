@@ -104,9 +104,10 @@ Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas
 - Papan informasi tetap delapan buah, dua sisi, dengan isi yang sama. Tampilannya menjadi papan bengkel bercat dan blueprint.
 
 ### 3.4 Penghuni
-- **Kereta barang kecil** menggantikan mobil dan berjalan di lajur kiri. Perilaku berhenti, mengklakson, dan lepas dari kemacetan dipertahankan.
-- **Robot putar** menggantikan pejalan kaki, berjalan di jalur dekat area, dan berhenti bila sepeda mendekat.
-- Pesan "Utamakan pejalan kaki" dan sejenisnya disesuaikan dengan penghuni baru.
+> Diperbarui 2026-12-23, disetujui Miftahul: robot kurir menggantikan robot putar.
+- **Empat kereta barang kecil** (lokomotif listrik dan dua gerobak) berjalan di lajur kiri mengelilingi pulau, tidak lewat jembatan. Bila sepeda menghalangi, kereta berhenti, membunyikan lonceng, lalu memutari sepeda yang tetap diam. Gerbang Utama terbuka juga untuk kereta.
+- **Enam robot kurir**, satu per area, mondar-mandir di tepi jalan. Robot berhenti bila sepeda mendekat, dan bel membuat lenteranya menoleh dan berkedip.
+- Selama Balap Senja dan Kurir Pos, kereta menunggu di tepi jalan.
 
 ### 3.5 Gerak
 - Kontrol dan rasa berkendara di jalan datar tidak berubah.

@@ -1,0 +1,15 @@
+partdown 2
+part "Leaves over the baskets" {
+  material "1018 steel"
+  color "#2f6b52"
+  made by "fabrication"
+  sketch s82 on xy(1050) { shape = move(ngon(4, across: 530), by: [-300, -540]) }
+  b82 = extrude(s82, 45)
+  sketch s83 on xy(1050) { shape = move(ngon(4, across: 530), by: [300, -540]) }
+  b83 = extrude(s83, 45)
+  sketch s84 on xy(1050) { shape = move(ngon(4, across: 530), by: [-300, 540]) }
+  b84 = extrude(s84, 45)
+  sketch s85 on xy(1050) { shape = move(ngon(4, across: 530), by: [300, 540]) }
+  b85 = extrude(s85, 45)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

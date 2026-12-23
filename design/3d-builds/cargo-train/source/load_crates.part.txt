@@ -1,0 +1,17 @@
+partdown 2
+part "Crates" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#8a5a34"
+  made by "fabrication"
+  sketch s55 on xy(645) { shape = rect(610, 610, center: [-265, -705]) }
+  b55 = extrude(s55, 595)
+  sketch s56 on xy(645) { shape = rect(460, 510, center: [330, -735]) }
+  b56 = extrude(s56, 445)
+  sketch s57 on xy(1092) { shape = rect(370, 410, center: [315, -745]) }
+  b57 = extrude(s57, 298)
+  sketch s58 on xy(645) { shape = rect(510, 560, center: [315, 720]) }
+  b58 = extrude(s58, 545)
+  sketch s59 on xy(645) { shape = move(ngon(10, across: 500), by: [-290, 730]) }
+  b59 = extrude(s59, 585)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,182 @@
+{
+  "name": "cargo-train",
+  "maxTriangles": 3800,
+  "maxBytes": 225280,
+  "nodes": [
+    {
+      "name": "engine",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wagon_crates",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wagon_harvest",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wheel",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "engine_green.stl",
+      "node": "engine",
+      "material": "paint_green"
+    },
+    {
+      "file": "engine_wood.stl",
+      "node": "engine",
+      "material": "wood"
+    },
+    {
+      "file": "engine_seat.stl",
+      "node": "engine",
+      "material": "rubber"
+    },
+    {
+      "file": "engine_steel.stl",
+      "node": "engine",
+      "material": "steel"
+    },
+    {
+      "file": "engine_brass.stl",
+      "node": "engine",
+      "material": "brass"
+    },
+    {
+      "file": "engine_bell.stl",
+      "node": "engine",
+      "material": "brass",
+      "maxTriangles": 110
+    },
+    {
+      "file": "engine_lamp.stl",
+      "node": "engine",
+      "material": "lamp"
+    },
+    {
+      "file": "wagon_green.stl",
+      "node": "wagon_crates",
+      "material": "paint_green"
+    },
+    {
+      "file": "wagon_wood.stl",
+      "node": "wagon_crates",
+      "material": "wood"
+    },
+    {
+      "file": "wagon_steel.stl",
+      "node": "wagon_crates",
+      "material": "steel"
+    },
+    {
+      "file": "wagon_brass.stl",
+      "node": "wagon_crates",
+      "material": "brass"
+    },
+    {
+      "file": "load_crates.stl",
+      "node": "wagon_crates",
+      "material": "wood"
+    },
+    {
+      "file": "load_bands.stl",
+      "node": "wagon_crates",
+      "material": "brass"
+    },
+    {
+      "file": "load_cream.stl",
+      "node": "wagon_crates",
+      "material": "paint_cream"
+    },
+    {
+      "file": "load_red.stl",
+      "node": "wagon_crates",
+      "material": "paint_red"
+    },
+    {
+      "file": "load_cord.stl",
+      "node": "wagon_crates",
+      "material": "wood"
+    },
+    {
+      "file": "wagon_green.stl",
+      "node": "wagon_harvest",
+      "material": "paint_green"
+    },
+    {
+      "file": "wagon_wood.stl",
+      "node": "wagon_harvest",
+      "material": "wood"
+    },
+    {
+      "file": "wagon_steel.stl",
+      "node": "wagon_harvest",
+      "material": "steel"
+    },
+    {
+      "file": "wagon_brass.stl",
+      "node": "wagon_harvest",
+      "material": "brass"
+    },
+    {
+      "file": "harvest_baskets.stl",
+      "node": "wagon_harvest",
+      "material": "wood"
+    },
+    {
+      "file": "harvest_rims.stl",
+      "node": "wagon_harvest",
+      "material": "paint_green"
+    },
+    {
+      "file": "harvest_pineapple.stl",
+      "node": "wagon_harvest",
+      "material": "paint_mustard"
+    },
+    {
+      "file": "harvest_crown.stl",
+      "node": "wagon_harvest",
+      "material": "paint_green"
+    },
+    {
+      "file": "harvest_coconut.stl",
+      "node": "wagon_harvest",
+      "material": "tea"
+    },
+    {
+      "file": "wheel_tire.stl",
+      "node": "wheel",
+      "material": "rubber"
+    },
+    {
+      "file": "wheel_spoke_a.stl",
+      "node": "wheel",
+      "material": "brass"
+    },
+    {
+      "file": "wheel_spoke_b.stl",
+      "node": "wheel",
+      "material": "brass"
+    }
+  ]
+}

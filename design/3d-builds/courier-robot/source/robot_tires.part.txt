@@ -1,0 +1,19 @@
+partdown 2
+part "Tyres" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#5a504c"
+  made by "fabrication"
+  sketch s121 on yz(-304) { shape = move(ngon(10, across: 209), by: [-255, 110]) }
+  b121 = extrude(s121, 66)
+  sketch s122 on yz(-304) { shape = move(ngon(10, across: 209), by: [0, 110]) }
+  b122 = extrude(s122, 66)
+  sketch s123 on yz(-304) { shape = move(ngon(10, across: 209), by: [255, 110]) }
+  b123 = extrude(s123, 66)
+  sketch s124 on yz(238) { shape = move(ngon(10, across: 209), by: [-255, 110]) }
+  b124 = extrude(s124, 66)
+  sketch s125 on yz(238) { shape = move(ngon(10, across: 209), by: [0, 110]) }
+  b125 = extrude(s125, 66)
+  sketch s126 on yz(238) { shape = move(ngon(10, across: 209), by: [255, 110]) }
+  b126 = extrude(s126, 66)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

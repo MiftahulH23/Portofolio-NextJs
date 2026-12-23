@@ -1,0 +1,11 @@
+partdown 2
+part "Bonnet and canopy" {
+  material "1018 steel"
+  color "#2f6b52"
+  made by "fabrication"
+  sketch s1 on yz(-560) { shape = polygon([[-1160, 640], [-1185, 800], [-1150, 930], [-1050, 1010], [-300, 1090], [-300, 640]]) }
+  b1 = extrude(s1, 1120)
+  sketch s2 on xz(-1200) { shape = polygon([[-675, 1640], [-420, 1705], [0, 1730], [420, 1705], [675, 1640], [675, 1675], [430, 1745], [0, 1772], [-430, 1745], [-675, 1675]]) }
+  b2 = extrude(s2, 1620)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

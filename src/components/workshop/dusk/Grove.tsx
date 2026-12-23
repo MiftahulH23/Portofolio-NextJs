@@ -16,7 +16,7 @@ import { foliage, wind } from "./look";
 import { grass, palm, plantSheet, shadeTree, shrub } from "./plants";
 
 /** Nearer than NEAR a tree is drawn leaf by leaf; further than FAR it is lost in the haze. */
-const NEAR = { high: 40, low: 26 }, FAR = 330;
+const NEAR = { high: 34, low: 21 }, FAR = 330;
 const LAWN = { high: 50, low: 28 }, SHARE = { high: 1, low: 0.45 }, ROOM = { high: 16000, low: 3500 };
 
 /** The grass around the camera, on one mesh. New patches grow one per frame, so riding never stutters. */
@@ -85,7 +85,7 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
     const near = NEAR[tier];
     for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 1 : 0.6), of("round", v, 2, 1.25), 0, near, true);
     plant(palm(0, 1), of("pine", 0, 1, 1.05), 0, near, true);
-    plant(shadeTree(0, high ? 0.3 : 0.17), of("round", 0, 1, 1.25), near, FAR, false);
+    plant(shadeTree(0, high ? 0.27 : 0.16), of("round", 0, 1, 1.25), near, FAR, false);
     plant(palm(0, 0.5), of("pine", 0, 1, 1.05), near, FAR, false);
     plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 45, false);
     const lawn = createGrass(ride, tier, blades);

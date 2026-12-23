@@ -66,6 +66,13 @@ export function bake(model: Group, name: string, count = 1) {
   };
 }
 
+/** A whole node as one geometry, paint and metal together. The caller disposes it. */
+export function onePiece(model: Group, name: string) {
+  const baked = bake(model, name), geometry = mergeGeometries(baked.meshes.map((m) => m.geometry));
+  baked.all.forEach((d) => d.dispose());
+  return geometry;
+}
+
 /** A copy of the model with one or two meshes in place of the many of each named part, which stay free to move. The caller disposes `all`. */
 export function fuse(source: Group, names: readonly string[]): { model: Group; all: { dispose(): void }[] } {
   const model = source.clone(true);

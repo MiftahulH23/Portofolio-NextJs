@@ -1,0 +1,9 @@
+partdown 2
+part "Bell" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch s34 on xz { shape = polygon([[0, 1060], [22, 1060], [22, 1105], [105, 1110], [92, 1150], [62, 1200], [48, 1260], [0, 1285]]) }
+  b34 = revolve(s34, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

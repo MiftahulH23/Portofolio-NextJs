@@ -1,0 +1,70 @@
+{
+  "name": "courier-robot",
+  "maxTriangles": 900,
+  "maxBytes": 102400,
+  "nodes": [
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lantern",
+      "pivot": [
+        0,
+        0.6,
+        -0.22
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "robot_green.stl",
+      "node": "body",
+      "material": "paint_green"
+    },
+    {
+      "file": "robot_chassis.stl",
+      "node": "body",
+      "material": "steel"
+    },
+    {
+      "file": "robot_wood.stl",
+      "node": "body",
+      "material": "wood"
+    },
+    {
+      "file": "robot_brass.stl",
+      "node": "body",
+      "material": "brass"
+    },
+    {
+      "file": "robot_tires.stl",
+      "node": "body",
+      "material": "rubber"
+    },
+    {
+      "file": "robot_hubs.stl",
+      "node": "body",
+      "material": "paint_cream"
+    },
+    {
+      "file": "lantern_brass.stl",
+      "node": "lantern",
+      "material": "brass"
+    },
+    {
+      "file": "lantern_lamp.stl",
+      "node": "lantern",
+      "material": "lamp"
+    },
+    {
+      "file": "lantern_roof.stl",
+      "node": "lantern",
+      "material": "paint_green"
+    }
+  ]
+}

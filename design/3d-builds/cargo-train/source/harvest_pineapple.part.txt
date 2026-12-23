@@ -1,0 +1,19 @@
+partdown 2
+part "Pineapples" {
+  material "Pineapple" (density: 0.0009 g/mm3)
+  color "#e0a526"
+  made by "fabrication"
+  sketch s86 on xy(1060) { shape = move(ngon(6, across: 215), by: [-425, -650]) }
+  b86 = extrude(s86, 225, draft: 10.697 deg)
+  sketch s87 on xy(1060) { shape = move(ngon(6, across: 215), by: [-170, -600]) }
+  b87 = extrude(s87, 240, draft: 10.042 deg)
+  sketch s88 on xy(1060) { shape = move(ngon(6, across: 215), by: [-310, -410]) }
+  b88 = extrude(s88, 255, draft: 9.462 deg)
+  sketch s89 on xy(1060) { shape = move(ngon(6, across: 215), by: [175, 430]) }
+  b89 = extrude(s89, 225, draft: 10.697 deg)
+  sketch s90 on xy(1060) { shape = move(ngon(6, across: 215), by: [430, 480]) }
+  b90 = extrude(s90, 240, draft: 10.042 deg)
+  sketch s91 on xy(1060) { shape = move(ngon(6, across: 215), by: [290, 670]) }
+  b91 = extrude(s91, 255, draft: 9.462 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

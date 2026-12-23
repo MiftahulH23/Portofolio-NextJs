@@ -1,0 +1,21 @@
+partdown 2
+part "Rails, axles, drawbar and hook" {
+  material "1018 steel"
+  color "#9aa0a4"
+  made by "fabrication"
+  sketch s42 on xy(410) { shape = rect(100, 2280, center: [-380, 0]) }
+  b42 = extrude(s42, 165)
+  sketch s43 on xy(410) { shape = rect(100, 2280, center: [380, 0]) }
+  b43 = extrude(s43, 165)
+  sketch s44 on xy(250) { shape = rect(1030, 60, center: [0, -720]) }
+  b44 = extrude(s44, 60)
+  sketch s45 on xy(250) { shape = rect(1030, 60, center: [0, 720]) }
+  b45 = extrude(s45, 60)
+  sketch s46 on xy(470) { shape = polygon([[-360, -1130], [-40, -1450], [40, -1450], [360, -1130]]) - polygon([[-220, -1130], [-20, -1370], [20, -1370], [220, -1130]]) }
+  b46 = extrude(s46, 45)
+  sketch s47 on xy(410) { shape = rect(120, 160, center: [0, 1220]) }
+  b47 = extrude(s47, 45)
+  sketch s48 on xy(455) { shape = rect(60, 40, center: [0, 1280]) }
+  b48 = extrude(s48, 55)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

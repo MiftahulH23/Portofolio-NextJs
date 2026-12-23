@@ -1,0 +1,15 @@
+partdown 2
+part "Baskets" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#8a5a34"
+  made by "fabrication"
+  sketch s78 on xy(1080) { shape = move(ngon(8, across: 550), by: [-300, -540]) }
+  b78 = extrude(s78, 435, down: true, draft: 8.499 deg)
+  sketch s79 on xy(1080) { shape = move(ngon(8, across: 550), by: [300, -540]) }
+  b79 = extrude(s79, 435, down: true, draft: 8.499 deg)
+  sketch s80 on xy(1080) { shape = move(ngon(8, across: 550), by: [-300, 540]) }
+  b80 = extrude(s80, 435, down: true, draft: 8.499 deg)
+  sketch s81 on xy(1080) { shape = move(ngon(8, across: 550), by: [300, 540]) }
+  b81 = extrude(s81, 435, down: true, draft: 8.499 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Spoke" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch s105 on xy(-31) { shape = rect(64, 472, center: [0, 0]) }
+  b105 = extrude(s105, 62)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

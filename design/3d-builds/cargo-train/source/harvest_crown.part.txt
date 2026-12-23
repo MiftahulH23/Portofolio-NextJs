@@ -1,0 +1,19 @@
+partdown 2
+part "Pineapple crowns" {
+  material "1018 steel"
+  color "#2f6b52"
+  made by "fabrication"
+  sketch s92 on xy(1270) { shape = move(ngon(4, across: 135), by: [-425, -650]) }
+  b92 = extrude(s92, 150, draft: 22.294 deg)
+  sketch s93 on xy(1285) { shape = move(ngon(4, across: 135), by: [-170, -600]) }
+  b93 = extrude(s93, 150, draft: 22.294 deg)
+  sketch s94 on xy(1300) { shape = move(ngon(4, across: 135), by: [-310, -410]) }
+  b94 = extrude(s94, 150, draft: 22.294 deg)
+  sketch s95 on xy(1270) { shape = move(ngon(4, across: 135), by: [175, 430]) }
+  b95 = extrude(s95, 150, draft: 22.294 deg)
+  sketch s96 on xy(1285) { shape = move(ngon(4, across: 135), by: [430, 480]) }
+  b96 = extrude(s96, 150, draft: 22.294 deg)
+  sketch s97 on xy(1300) { shape = move(ngon(4, across: 135), by: [290, 670]) }
+  b97 = extrude(s97, 150, draft: 22.294 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

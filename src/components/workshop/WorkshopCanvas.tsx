@@ -44,6 +44,8 @@ import { SprintButton } from "./SprintButton";
 import { Lamps } from "./Lamps";
 import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
+import { Robots } from "./traffic/Robots";
+import { Trains } from "./traffic/Trains";
 import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
@@ -52,7 +54,7 @@ import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourie
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"] } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
@@ -70,8 +72,9 @@ function post(before: Courier, now: Courier) {
 }
 
 /** The race by ear: the countdown, each arch, landing after a jump, and the end. */
-function sound(was: Heard, { race, state, courier, lanterns }: RideRef) {
+function sound(was: Heard, { race, state, courier, lanterns, rang }: RideRef) {
   const audio = getAudio(), before = was.race;
+  if (rang) audio.tram();
   if (was.air > 0 && state.air === 0) audio.bump();
   if (was.courier && courier) post(was.courier, courier);
   if (lanterns.filter(Boolean).length > was.lit) audio.chime();
@@ -90,7 +93,7 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots };
     return () => {
       delete window.__workshop;
     };
@@ -170,6 +173,8 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <Lamps ride={ride} tier={tier} />
         <Arches ride={ride} tier={tier} />
         <Ramps ride={ride} />
+        <Trains ride={ride} tier={tier} />
+        <Robots ride={ride} tier={tier} />
         <Rivals ride={ride} tier={tier} />
         <Rival ride={ride} />
         <Pointer ride={ride} />

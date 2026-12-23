@@ -1,0 +1,11 @@
+partdown 2
+part "Seat cushions" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#5a504c"
+  made by "fabrication"
+  sketch s7 on xy(900) { shape = rect(1040, 500, center: [0, 490]) }
+  b7 = extrude(s7, 85)
+  sketch s8 on yz(-520) { shape = polygon([[690, 985], [780, 985], [860, 1370], [790, 1370]]) }
+  b8 = extrude(s8, 1040)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

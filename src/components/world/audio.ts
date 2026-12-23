@@ -34,6 +34,8 @@ export function createAudio() {
     count: () => tone(523, 0.16, "triangle", 0.13),
     go: () => (tone(1047, 0.5, "triangle", 0.14), tone(1568, 0.5, "triangle", 0.07)),
     pass: () => (tone(784, 0.18, "triangle", 0.12), tone(1175, 0.3, "triangle", 0.1, 0.07)),
+    /** A small train's brass bell: twice, lower than a bicycle's. */
+    tram: () => (tone(988, 0.7, "triangle", 0.1), tone(1482, 0.5, "triangle", 0.05), tone(988, 0.8, "triangle", 0.1, 0.32), tone(1482, 0.6, "triangle", 0.05, 0.32)),
     horn: () => (tone(392, 0.35, "square", 0.05), tone(494, 0.35, "square", 0.04)),
     bump: () => tone(110, 0.18, "sine", 0.2),
   };

@@ -1,0 +1,19 @@
+partdown 2
+part "Hubs" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by "fabrication"
+  sketch s127 on yz(-310) { shape = move(ngon(6, across: 105), by: [-255, 110]) }
+  b127 = extrude(s127, 10)
+  sketch s128 on yz(-310) { shape = move(ngon(6, across: 105), by: [0, 110]) }
+  b128 = extrude(s128, 10)
+  sketch s129 on yz(-310) { shape = move(ngon(6, across: 105), by: [255, 110]) }
+  b129 = extrude(s129, 10)
+  sketch s130 on yz(300) { shape = move(ngon(6, across: 105), by: [-255, 110]) }
+  b130 = extrude(s130, 10)
+  sketch s131 on yz(300) { shape = move(ngon(6, across: 105), by: [0, 110]) }
+  b131 = extrude(s131, 10)
+  sketch s132 on yz(300) { shape = move(ngon(6, across: 105), by: [255, 110]) }
+  b132 = extrude(s132, 10)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

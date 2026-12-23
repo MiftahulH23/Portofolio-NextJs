@@ -1,0 +1,15 @@
+partdown 2
+part "Deck, dashboard and seat box" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#8a5a34"
+  made by "fabrication"
+  sketch s3 on xy(575) { shape = rect(1350, 2420, center: [0, 20]) }
+  b3 = extrude(s3, 70)
+  sketch s4 on xy(645) { shape = rect(1120, 55, center: [0, -272.5]) }
+  b4 = extrude(s4, 515)
+  sketch s5 on xy(645) { shape = rect(1080, 500, center: [0, 510]) }
+  b5 = extrude(s5, 255)
+  sketch s6 on xy(645) { shape = rect(1120, 400, center: [0, 1000]) }
+  b6 = extrude(s6, 315)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

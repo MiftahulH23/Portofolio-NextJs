@@ -1,0 +1,27 @@
+partdown 2
+part "Crate bands" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch s60 on xy(647) { shape = rect(626, 50, center: [-265, -915]) }
+  b60 = extrude(s60, 601)
+  sketch s61 on xy(647) { shape = rect(626, 50, center: [-265, -495]) }
+  b61 = extrude(s61, 601)
+  sketch s62 on xy(647) { shape = rect(476, 50, center: [330, -895]) }
+  b62 = extrude(s62, 451)
+  sketch s63 on xy(647) { shape = rect(476, 50, center: [330, -575]) }
+  b63 = extrude(s63, 451)
+  sketch s64 on xy(1094) { shape = rect(386, 50, center: [315, -855]) }
+  b64 = extrude(s64, 304)
+  sketch s65 on xy(1094) { shape = rect(386, 50, center: [315, -635]) }
+  b65 = extrude(s65, 304)
+  sketch s66 on xy(647) { shape = rect(526, 50, center: [315, 535]) }
+  b66 = extrude(s66, 551)
+  sketch s67 on xy(647) { shape = rect(526, 50, center: [315, 905]) }
+  b67 = extrude(s67, 551)
+  sketch s68 on xy(780) { shape = move(ngon(10, across: 516), by: [-290, 730]) }
+  b68 = extrude(s68, 40)
+  sketch s69 on xy(1060) { shape = move(ngon(10, across: 516), by: [-290, 730]) }
+  b69 = extrude(s69, 40)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

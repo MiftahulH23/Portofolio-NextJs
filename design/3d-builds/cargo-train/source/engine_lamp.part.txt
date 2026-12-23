@@ -1,0 +1,11 @@
+partdown 2
+part "Headlamps" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffdf9e"
+  made by "fabrication"
+  sketch s35 on xz(1258) { shape = move(ngon(8, across: 180), by: [-400, 830]) }
+  b35 = extrude(s35, 16)
+  sketch s36 on xz(1258) { shape = move(ngon(8, across: 180), by: [400, 830]) }
+  b36 = extrude(s36, 16)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

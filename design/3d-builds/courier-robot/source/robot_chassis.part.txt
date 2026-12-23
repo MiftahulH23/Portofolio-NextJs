@@ -1,0 +1,9 @@
+partdown 2
+part "Chassis" {
+  material "1018 steel"
+  color "#9aa0a4"
+  made by "fabrication"
+  sketch s112 on xy(130) { shape = rect(470, 680, center: [0, 0]) }
+  b112 = extrude(s112, 116)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

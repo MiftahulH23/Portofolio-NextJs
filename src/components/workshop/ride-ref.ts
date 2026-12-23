@@ -17,7 +17,9 @@ import { atLake, FETE_SECONDS, lanternsLit, NOTICE_SECONDS } from "@/world/works
 import { createRivals, jostle, type LevelKey, progressOf, type Rival, stepRivals } from "@/world/workshop/race/rivals";
 import { createSettings, type Settings } from "@/world/workshop/race/settings";
 import { allowed, type Race, startRace, stepRace } from "@/world/workshop/race/race";
-import { createRide, type RideState, stepRide } from "@/world/workshop/ride";
+import { createRide, MAIN_GATE, type RideState, stepRide } from "@/world/workshop/ride";
+import { createRobots, hail, type Robot, robotAt, robotSolid, stepRobots } from "@/world/workshop/traffic/robots";
+import { type Car, carsOf, createTrains, park, solidsOf, stepTrains, type Train } from "@/world/workshop/traffic/trains";
 
 /** Mutable on purpose: advanced once per frame, and only read by the renderers. */
 export interface RideRef {
@@ -39,6 +41,11 @@ export interface RideRef {
   notice: number;
   /** What is left of the celebration, 1 to 0, and whether one is waiting for the puzzle to be closed. */
   fete: number; feteDue: boolean;
+  trains: Train[]; robots: Robot[];
+  /** Where each train's cars are right now. */
+  cars: Car[][];
+  /** A train near enough to be heard rang just now. */
+  rang: boolean;
   /** Sprinting right now. */
   sprinting: boolean;
   tracker: ReturnType<typeof createAreaTracker>;
@@ -49,9 +56,9 @@ const shelf = () => window.localStorage;
 const lanternsOf = ({ settings, log, flowLog }: Pick<RideRef, "settings" | "log" | "flowLog">) => lanternsLit({ places: settings.get().places, post: log.get(), solved: flowLog.get() });
 
 export function createRideRef(): RideRef {
-  const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf);
+  const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf), trains = createTrains(net);
   return {
-    net, state, layout, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
 }
@@ -92,11 +99,27 @@ function tend(ride: RideRef, dt: number) {
   if (ride.feteDue && !busy(ride)) celebrate(ride);
 }
 
+/** The bike notices trains and robots only this near; the gate opens for a train at this distance. */
+const TOUCHES = 12, GATE_FOR_TRAIN = 13, HEARD = 45;
+const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+/** What stops the bike: everything that stands on the island, and whatever drives by. */
+function obstaclesNow({ net, layout, state: { bike }, trains, robots, cars }: RideRef) {
+  const moving = [...trains.flatMap((t, i) => (apart(cars[i][1], bike) < TOUCHES ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), bike) < TOUCHES ? [robotSolid(r)] : []))];
+  return moving.length ? { ...layout.obstacles, circles: [...layout.obstacles.circles, ...moving] } : layout.obstacles;
+}
+/** Trains and robots go about; during a game the trains stand on their sidings. */
+function traffic(ride: RideRef, dt: number, away: boolean) {
+  const { bike } = ride.state;
+  ride.rang = stepTrains(ride.net, ride.trains, bike, dt, away) && ride.cars.some(([engine]) => apart(engine, bike) < HEARD);
+  ride.cars = ride.trains.map((t) => carsOf(ride.net, t));
+  stepRobots(ride.robots, bike, dt);
+}
+
 const HANDS_OFF: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
 
 export function advance(ride: RideRef, input: BikeInput, dt: number) {
   const raced = racing(ride), keys = ride.flow ? HANDS_OFF : tired(ride.courier, allowed(ride.race, input)), on = busy(ride);
-  ride.state = stepRide(ride.net, ride.layout.obstacles, ride.state, keys, dt, on);
+  ride.state = stepRide(ride.net, obstaclesNow(ride), ride.state, keys, dt, on || ride.cars.some((cars) => cars.some((c) => apart(c, MAIN_GATE) < GATE_FOR_TRAIN)));
   if (ride.rivals.length) race(ride, dt);
   const { bike: { x, z, heading, v }, y, air } = ride.state, step = Math.min(dt, BIKE.maxDt);
   ride.sprinting = keys.boost && keys.gas && v > 2;
@@ -105,6 +128,7 @@ export function advance(ride: RideRef, input: BikeInput, dt: number) {
   if (raced && ride.race?.phase === "over") ride.settings.finished(ride.settings.get().level, ride.race.place);
   if (!ride.race) ride.rivals = [];
   ride.courier = stepCourier(ride.courier, { x, z, v, air, sprinting: ride.sprinting }, dt, ride.log);
+  traffic(ride, step, racing(ride) || delivering(ride.courier));
   ride.life = stepLife(ride.life, x, z, step);
   ride.show = stepShow(ride.show, step);
   tend(ride, step);
@@ -119,6 +143,7 @@ export function beginRace(ride: RideRef) {
   teleport(ride, START_POSE.x, START_POSE.z, START_POSE.heading);
   ride.courier = null;
   ride.race = startRace();
+  park(ride.net, ride.layout, ride.trains);
   ride.rivals = createRivals(ride.settings.get().level, Math.floor(Math.random() * 1e6));
   ride.along = 0;
   workshopStore.closeCard();
@@ -135,6 +160,7 @@ export function beginCourier(ride: RideRef, again = false) {
   endRace(ride);
   teleport(ride, POST_POSE.x, POST_POSE.z, POST_POSE.heading);
   ride.courier = startCourier(round);
+  park(ride.net, ride.layout, ride.trains);
   workshopStore.closeCard();
 }
 /** Gives a delivery up, or puts its result away. */
@@ -169,6 +195,7 @@ export function storeysLit({ flow, flowLog }: RideRef) {
 
 /** The bell: calls the race at the start line, hands out parcels at the post tower, opens the puzzle at the skills tower, or starts the show of the machine nearby. Tells what it did. */
 export function ring(ride: RideRef): "race" | "courier" | "flow" | "fete" | "show" | null {
+  hail(ride.robots, ride.state.bike);
   if (busy(ride)) return null;
   const { x, z } = ride.state.bike;
   if (atStart(x, z)) {

@@ -1,0 +1,19 @@
+partdown 2
+part "Coconuts" {
+  material "Coconut" (density: 0.0009 g/mm3)
+  color "#b4561a"
+  made by "fabrication"
+  sketch s98 on xy(1070) { shape = move(ngon(6, across: 222), by: [170, -630]) }
+  b98 = extrude(s98, 145, draft: 22.816 deg)
+  sketch s99 on xy(1070) { shape = move(ngon(6, across: 222), by: [425, -645]) }
+  b99 = extrude(s99, 145, draft: 22.816 deg)
+  sketch s100 on xy(1070) { shape = move(ngon(6, across: 222), by: [305, -410]) }
+  b100 = extrude(s100, 145, draft: 22.816 deg)
+  sketch s101 on xy(1070) { shape = move(ngon(6, across: 222), by: [-430, 450]) }
+  b101 = extrude(s101, 145, draft: 22.816 deg)
+  sketch s102 on xy(1070) { shape = move(ngon(6, across: 222), by: [-175, 435]) }
+  b102 = extrude(s102, 145, draft: 22.816 deg)
+  sketch s103 on xy(1070) { shape = move(ngon(6, across: 222), by: [-295, 670]) }
+  b103 = extrude(s103, 145, draft: 22.816 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Body" {
+  material "1018 steel"
+  color "#2f6b52"
+  made by "fabrication"
+  sketch s111 on xy(245) { shape = polygon([[-190, -390], [190, -390], [280, -300], [280, 300], [190, 390], [-190, 390], [-280, 300], [-280, -300]]) }
+  b111 = extrude(s111, 285)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

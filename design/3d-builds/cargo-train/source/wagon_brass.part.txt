@@ -1,0 +1,19 @@
+partdown 2
+part "Top rails" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch s49 on xy(992) { shape = rect(57, 2220, center: [-643.5, 0]) }
+  b49 = extrude(s49, 30)
+  sketch s50 on xy(992) { shape = rect(57, 2220, center: [643.5, 0]) }
+  b50 = extrude(s50, 30)
+  sketch s51 on xy(990) { shape = rect(1228, 60, center: [0, -1080]) }
+  b51 = extrude(s51, 30)
+  sketch s52 on xy(990) { shape = rect(1228, 60, center: [0, 1080]) }
+  b52 = extrude(s52, 30)
+  sketch s53 on xy(595) { shape = rect(13, 2300, center: [-681.5, 0]) }
+  b53 = extrude(s53, 33)
+  sketch s54 on xy(595) { shape = rect(13, 2300, center: [681.5, 0]) }
+  b54 = extrude(s54, 33)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

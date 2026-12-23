@@ -1,0 +1,9 @@
+partdown 2
+part "Spoke across" {
+  material "360 brass"
+  color "#dca63a"
+  made by "fabrication"
+  sketch s106 on xy(-236) { shape = rect(56, 62, center: [0, 0]) }
+  b106 = extrude(s106, 472)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

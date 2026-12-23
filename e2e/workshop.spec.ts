@@ -261,6 +261,28 @@ test("the lanterns on the lake follow from the games, and the bell on the bridge
   await expect(list).toBeVisible({ timeout: 15_000 });
 });
 
+test("a train stops for a rider in its way and goes round one who stays, and stands aside for the race", async ({ page }) => {
+  await start(page);
+  const engine = () => page.evaluate(() => window.__workshop!.trains()[0][0]);
+  await page.evaluate(() => {
+    const w = window.__workshop!, c = w.trains()[0][0];
+    w.tp(c.x + Math.sin(c.turn) * 14, c.z + Math.cos(c.turn) * 14, c.turn);
+  });
+  const { bike } = await state(page), gap = async () => (({ x, z }) => Math.hypot(x - bike.x, z - bike.z))(await engine());
+  await expect.poll(gap).toBeLessThan(10);
+  const still = await engine();
+  await page.waitForTimeout(700);
+  expect(Math.hypot((await engine()).x - still.x, (await engine()).z - still.z)).toBeLessThan(3);
+  expect(await gap()).toBeGreaterThan(3);
+  await expect.poll(gap, { timeout: 25_000 }).toBeGreaterThan(18);
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [START_LINE.x, START_LINE.z]);
+  await page.keyboard.press("Space");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.race()?.phase)).toBe("countdown");
+  const stood = await engine();
+  await page.waitForTimeout(1500);
+  expect(await engine()).toEqual(stood);
+});
+
 test("without any machine model the areas and cards still work", async ({ page }) => {
   const errors: string[] = [];
   // That a model is missing is reported; nothing else may break.

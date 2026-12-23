@@ -1,0 +1,11 @@
+partdown 2
+part "Cloth bales" {
+  material "Limestone" (density: 0.0025 g/mm3)
+  color "#efe3c8"
+  made by "fabrication"
+  sketch s70 on xz(-380) { shape = polygon([[-570, 715], [-490, 645], [-110, 645], [-30, 715], [-30, 985], [-150, 1095], [-450, 1095], [-570, 985]]) }
+  b70 = extrude(s70, 710)
+  sketch s71 on xz(-380) { shape = polygon([[30, 715], [110, 645], [490, 645], [570, 715], [570, 985], [450, 1095], [150, 1095], [30, 985]]) }
+  b71 = extrude(s71, 710)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
