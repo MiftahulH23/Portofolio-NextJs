@@ -1,4 +1,4 @@
-import type { Circle } from "../city";
+import type { Circle } from "../geometry";
 import { between, mulberry32, pick, type Rand } from "../random";
 import { type Board, BOARD, placeBoards } from "./boards";
 import { type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";

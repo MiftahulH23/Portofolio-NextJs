@@ -1,8 +1,8 @@
+import { worldStore } from "@/world/store";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { workshopStore } from "@/world/workshop/areas";
 import { boardOf, FLOW_LEVELS, type FlowLevel, trace, turned } from "@/world/workshop/flow/flow";
 import { AREAS } from "@/world/workshop/net";
 import { START_POSE } from "@/world/workshop/race/course";
@@ -70,7 +70,7 @@ test("starting opens it, facing the tower, and the bike holds still meanwhile", 
   for (let i = 0; i < 60; i++) advance(ride, { ...idle, gas: true, left: true }, 1 / 60);
   expect(ride.state.bike).toMatchObject({ x, z });
   expect(play(ride)).toBeNull();
-  expect(workshopStore.getState().card).toBeNull();
+  expect(worldStore.getState().card).toBeNull();
 });
 
 test("clicking a piece turns it, and its name says which way it lies", () => {

@@ -1,5 +1,5 @@
 import type { Experience, PortfolioContent, Project, SkillGroup } from "@/content/types";
-import type { Circle } from "../city";
+import type { Circle } from "../geometry";
 import type { AreaKey } from "./net";
 
 /** Sizes the tower's 3D model is drawn to: a storey's height, its width, where its ring hangs, and the ring's radius. */

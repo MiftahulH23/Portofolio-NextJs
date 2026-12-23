@@ -57,7 +57,7 @@ function listenForDrag(el: HTMLElement, orbit: Orbit) {
   };
 }
 
-/** Follows like the city's camera, plus the slope of the road and the visitor's own drag, and never dips into the ground. */
+/** Follows the bike, the slope of the road and the visitor's own drag, and never dips into the ground. */
 export function FollowCamera({ ride }: { ride: RideRef }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);

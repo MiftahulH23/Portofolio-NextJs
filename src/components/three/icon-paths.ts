@@ -1,4 +1,4 @@
-/** Developer glyphs as 24×24 stroke paths (lucide geometry), drawn as neon tubes in 3D and as SVG in the CSS fallback. */
+/** Developer glyphs as 24×24 stroke paths (lucide geometry), drawn as glowing tubes in 3D and as SVG in the CSS fallback. */
 export const ICONS: { name: string; paths: string[] }[] = [
   { name: "code", paths: ["M16 18L22 12L16 6", "M8 6L2 12L8 18"] },
   { name: "braces", paths: ["M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1", "M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"] },

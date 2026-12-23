@@ -1,8 +1,8 @@
-import type { Circle, Rect } from "./city";
+import type { Circle, Rect } from "./geometry";
 
 export const BIKE_RADIUS = 0.6;
 
-/** Pushes a point (with radius r) out of boxes and circles and keeps it inside the city. */
+/** Pushes a point (with radius r) out of boxes and circles and keeps it inside the bounds. */
 export function resolveCollisions(
   x: number, z: number, rects: readonly Rect[], circles: readonly Circle[], bounds: { lo: number; hi: number }, r = BIKE_RADIUS,
 ): { x: number; z: number; hit: boolean } {

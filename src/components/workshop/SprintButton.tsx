@@ -2,14 +2,14 @@
 
 import { ChevronsUp } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { getRuntime } from "@/world/runtime";
+import { bikeInput } from "@/world/input";
 import { useWorkshop } from "./useWorkshop";
 
 /** Held to sprint, above the ride button on touch screens; it pedals as well, so one thumb is enough. */
 export function SprintButton() {
   const { ui } = useLanguage(), card = useWorkshop((s) => s.card);
   const set = (on: boolean) => (e: React.PointerEvent<HTMLButtonElement>) => {
-    const { input } = getRuntime();
+    const input = bikeInput;
     input.boost = input.gas = on;
     e.currentTarget.dataset.on = String(on);
     if (on) e.currentTarget.setPointerCapture?.(e.pointerId);

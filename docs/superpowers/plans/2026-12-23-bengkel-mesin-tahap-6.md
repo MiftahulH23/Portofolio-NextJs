@@ -1,6 +1,6 @@
 # Tahap 6: Bengkel Mesin menjadi halaman utama
 
-**Status:** awaiting approval
+**Status:** approved 2026-12-23
 **Goal:** The island replaces Kota Neon at `/`, with an opening screen, the controls every page needs, matching colours in `/ringkas`, and the final checks done.
 **Spec:** docs/superpowers/specs/2026-12-22-bengkel-mesin-design.md §6–§9
 
@@ -21,11 +21,11 @@
 - Old links to `/bengkel`; structured data, sitemap and preview picture of `/`.
 
 ## Tasks
-- [ ] 1. Opening screen with server-rendered content and a new picture (`Intro` test, e2e without JavaScript)
-- [ ] 2. Controls while riding: sound, language, compact version; phone menu (component tests, e2e)
-- [ ] 3. `/` shows the island, `/bengkel` redirects; metadata, sitemap, preview picture, README; `world.spec.ts` carried over
-- [ ] 4. Colours of `/ringkas` and case studies, with a contrast test over every pair used
-- [ ] 5. Accessibility: announcements, reduced motion, focus order, contrast in the HUD (test each)
-- [ ] 6. Light version within 210k triangles; photos of every area on desktop and phone; fps in both versions; Lighthouse mobile LCP of `/` ≤ 2.5 s
-- [ ] 7. Remove Kota Neon's code, picture and tests in one separate commit
+- [x] 1. Opening screen with server-rendered content and a new picture (`Intro` test, e2e without JavaScript)
+- [x] 2. Controls while riding: sound, language, compact version; phone menu (component tests, e2e)
+- [x] 3. `/` shows the island, `/bengkel` redirects; metadata, sitemap, preview picture, README; `world.spec.ts` carried over
+- [x] 4. Colours of `/ringkas` and case studies, with a contrast test over every pair used
+- [x] 5. Accessibility: announcements, reduced motion, focus order, contrast in the HUD (test each)
+- [x] 6. Light version within 210k triangles; photos of every area on desktop and phone; fps in both versions; Lighthouse mobile LCP of `/` ≤ 2.5 s
+- [x] 7. Remove Kota Neon's code, picture and tests in one separate commit
 - [ ] 8. Whole suite, one fresh review of the whole branch, fixes, final report with every ruling and open minor

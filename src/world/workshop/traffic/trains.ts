@@ -1,4 +1,4 @@
-import type { Circle } from "../../city";
+import type { Circle } from "../../geometry";
 import type { Layout } from "../layout";
 import type { RoadNet } from "../net";
 import { rampBetween } from "../ramps";

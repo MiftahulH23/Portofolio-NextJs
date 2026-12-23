@@ -1,9 +1,9 @@
+import { worldStore } from "@/world/store";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { POST_POSE } from "@/world/workshop/courier/addresses";
-import { workshopStore } from "@/world/workshop/areas";
 import { START_POSE } from "@/world/workshop/race/course";
 import { advance, beginCourier, createRideRef, play, type RideRef, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
@@ -141,8 +141,8 @@ test("no card opens on the way, though the area counts as visited", () => {
   const ride = atThePost();
   beginCourier(ride);
   step(ride, 0.1, { ...idle, gas: true });
-  expect(workshopStore.getState().card).toBeNull();
-  expect(workshopStore.getState().visited).toContain("contact");
+  expect(worldStore.getState().card).toBeNull();
+  expect(worldStore.getState().visited).toContain("contact");
 });
 
 test("the best delivery is on the offer at the next visit", () => {

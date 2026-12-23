@@ -1,9 +1,10 @@
+import { worldStore } from "@/world/store";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AREAS } from "@/world/workshop/net";
-import { AREA_LINES, workshopStore } from "@/world/workshop/areas";
+import { AREA_LINES } from "@/world/workshop/areas";
 import { COURSE, START_LINE, START_POSE } from "@/world/workshop/race/course";
 import { COUNTDOWN } from "@/world/workshop/race/race";
 import { advance, createRideRef, play, ring, teleport } from "./ride-ref";
@@ -169,13 +170,13 @@ test("the result tells the time, the medal and the record, and can be closed", a
 });
 
 test("riding past an area during the race counts the visit but opens no card", () => {
-  workshopStore.reset();
+  worldStore.reset();
   const ride = race(), a = AREA_LINES[1];
   teleport(ride, a.x - a.dx * 4, a.z - a.dz * 4, 0);
   step(ride);
   teleport(ride, a.x, a.z, 0);
   step(ride);
-  expect(workshopStore.getState()).toMatchObject({ visited: ["skills"], card: null });
+  expect(worldStore.getState()).toMatchObject({ visited: ["skills"], card: null });
 });
 
 test("a bell far from everything only rings", () => {

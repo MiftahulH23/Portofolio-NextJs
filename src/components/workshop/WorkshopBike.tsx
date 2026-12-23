@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { type Group, Light, type Material, Mesh, Sprite } from "three";
 import type { BikeState } from "@/world/bike";
-import { getRuntime } from "@/world/runtime";
+import { bikeInput } from "@/world/input";
 import type { Tier } from "@/world/store";
 import { applyBikePose, createBikeModel } from "../world/models/bike";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
@@ -48,7 +48,7 @@ function DetailedBike({ ride }: { ride: RideRef }) {
     const { bike: b } = ride.state;
     if (group.current) stand(group.current, ride);
     bike.pose(b, Math.min(dt, MAX_DT));
-    rider.pose(b.crank, b.v, getRuntime().input.gas, b.steer * STEER);
+    rider.pose(b.crank, b.v, bikeInput.gas, b.steer * STEER);
   });
   return (
     <group ref={group}>
@@ -58,7 +58,7 @@ function DetailedBike({ ride }: { ride: RideRef }) {
   );
 }
 
-/** The city's bike without its headlight and glow: by day they do nothing but slow the first seconds down. */
+/** The bike built in code, without its headlight and glow: by day they do nothing but slow the first seconds down. */
 function plainBike() {
   const model = createBikeModel();
   model.group.traverse((o) => {
@@ -79,7 +79,7 @@ function SimpleBike({ ride }: { ride: RideRef }) {
   const model = useMemo(() => plainBike(), []);
   useDisposeOnChange(useMemo(() => [{ dispose: () => dropBike(model.group) }], [model]));
   useFrame((_, dt) => {
-    applyBikePose(model, ride.state.bike, getRuntime().input, true, Math.min(dt, MAX_DT));
+    applyBikePose(model, ride.state.bike, bikeInput, true, Math.min(dt, MAX_DT));
     stand(model.group, ride);
   });
   return <primitive object={model.group} />;

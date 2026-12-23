@@ -1,5 +1,6 @@
 "use client";
 
+import { worldStore } from "@/world/store";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronUp, X } from "lucide-react";
 import { motion } from "motion/react";
@@ -9,7 +10,6 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gateStyle } from "@/lib/gate-color";
 import { fmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { workshopStore } from "@/world/workshop/areas";
 import { AREAS, type AreaKey } from "@/world/workshop/net";
 import { cardLift, liftFor } from "./card-lift";
 import { useWorkshop } from "./useWorkshop";
@@ -71,7 +71,7 @@ function Card({ area, place }: { area: AreaKey; place: string }) {
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={bodyId} aria-label={open ? hud.hideDetails : hud.details} className={cn(round, "hidden [@media(pointer:coarse)]:grid")}>
           <ChevronUp aria-hidden="true" className={cn("size-6 transition-transform", open && "rotate-180")} />
         </button>
-        <button type="button" onClick={() => workshopStore.closeCard()} aria-label={hud.close} className={round}>
+        <button type="button" onClick={() => worldStore.closeCard()} aria-label={hud.close} className={round}>
           <X aria-hidden="true" className="size-5" />
         </button>
       </header>

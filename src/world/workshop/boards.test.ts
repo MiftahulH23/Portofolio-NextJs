@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { en } from "@/content/en";
-import { BOARDS as CITY } from "../billboards";
+import { BOARDS as FACES } from "../billboards";
 import { BOARD, placeBoards } from "./boards";
 import { createLayout } from "./layout";
 import { machineSolids } from "./machines";
@@ -11,8 +11,8 @@ import { pointAt } from "./road";
 
 const net = createNet(), { boards, solids, things } = createLayout(net, machineSolids(en));
 
-test("eight boards, two faces each, with the same content as before", () => {
-  expect(boards.map(({ form, front, back }) => ({ form, front, back }))).toEqual(CITY.map(({ form, front, back }) => ({ form, front, back })));
+test("eight boards, two faces each", () => {
+  expect(boards.map(({ form, front, back }) => ({ form, front, back }))).toEqual(FACES.map(({ form, front, back }) => ({ form, front, back })));
   expect(new Set(boards.map((b) => b.style))).toEqual(new Set(["painted", "blueprint"]));
 });
 

@@ -1,4 +1,4 @@
-import type { Circle, Vec2 } from "../city";
+import type { Circle, Vec2 } from "../geometry";
 
 /** Where the visitor has dragged the camera, relative to its usual place behind the rider. Mutable. */
 export interface Orbit {

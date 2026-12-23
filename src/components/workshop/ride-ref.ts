@@ -1,7 +1,8 @@
+import { worldStore } from "@/world/store";
 import type { Object3D } from "three";
 import { en } from "@/content/en";
 import { BIKE, type BikeInput } from "@/world/bike";
-import { asleep, createAreaTracker, hears, type Life, stepLife, stepShow, workshopStore } from "@/world/workshop/areas";
+import { asleep, createAreaTracker, hears, type Life, stepLife, stepShow } from "@/world/workshop/areas";
 import { rideHeight } from "@/world/workshop/island";
 import { createLayout, type Layout } from "@/world/workshop/layout";
 import { machineSolids } from "@/world/workshop/machines";
@@ -134,9 +135,9 @@ export function advance(ride: RideRef, input: BikeInput, dt: number) {
   tend(ride, step);
   const entered = ride.tracker.update(x, z);
   if (!entered) return;
-  workshopStore.enterGate(entered);
+  worldStore.enterGate(entered);
   // The visit counts, but a card would cover the road.
-  if (on) workshopStore.closeCard();
+  if (on) worldStore.closeCard();
 }
 
 export function beginRace(ride: RideRef) {
@@ -146,7 +147,7 @@ export function beginRace(ride: RideRef) {
   park(ride.net, ride.layout, ride.trains);
   ride.rivals = createRivals(ride.settings.get().level, Math.floor(Math.random() * 1e6));
   ride.along = 0;
-  workshopStore.closeCard();
+  worldStore.closeCard();
 }
 /** Gives a race up, or puts its result away. */
 export function endRace(ride: RideRef) {
@@ -161,7 +162,7 @@ export function beginCourier(ride: RideRef, again = false) {
   teleport(ride, POST_POSE.x, POST_POSE.z, POST_POSE.heading);
   ride.courier = startCourier(round);
   park(ride.net, ride.layout, ride.trains);
-  workshopStore.closeCard();
+  worldStore.closeCard();
 }
 /** Gives a delivery up, or puts its result away. */
 export const endCourier = (ride: RideRef) => void (ride.courier = null);
@@ -176,7 +177,7 @@ export function beginFlow(ride: RideRef) {
   endCourier(ride);
   teleport(ride, x, z, Math.atan2(tower.x - x, tower.z - z));
   ride.flow = { reached: 1 };
-  workshopStore.closeCard();
+  worldStore.closeCard();
 }
 export const endFlow = (ride: RideRef) => void (ride.flow = null);
 /** The data gets this far now; all the way is kept, and the tower celebrates. */

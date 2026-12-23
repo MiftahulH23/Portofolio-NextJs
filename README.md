@@ -5,14 +5,15 @@ Production: https://miftahulhuda.vercel.app
 
 The site has two ways in:
 
-- **`/`: Kota Neon.** An interactive night city that visitors explore by bicycle. W/↑ rides, S/↓ brakes, A/D steers, Shift sprints, Space rings the bell, and touch screens get on-screen buttons. Six gates open the profile, skills, experience, projects, education and contact cards (again on every pass), and eight two-sided billboards show information from the content files. A minimap, a route bar and a green arrow lead to the next gate.
+- **`/`: Bengkel Mesin.** A small island at dusk that visitors explore by bicycle. W/↑ rides, S/↓ brakes, A/D steers, Shift sprints, Space rings the bell, Enter starts a game, and touch screens get on-screen buttons. Six areas open the profile, skills, experience, projects, education and contact cards, and eight two-sided boards show information from the content files. There is a race against three riders (Dusk Race), a mail round (Post Run) and a puzzle (Data Flow); together they light six lanterns on the lake.
 - **`/ringkas`: the compact version.** The same information as a dark bento page with a contact form, case studies and a ⌘K palette. It is meant for recruiters, search engines and devices without WebGL.
 
-### How the city is built
+### How the island is built
 
-- `src/world/`: pure TypeScript with no React or three. It covers the city layout, the road graph, bike physics, collision, left-lane traffic, pedestrians, gates, billboards, the minimap and a small store, and it is unit-tested in Node.
-- `src/components/world/`: React Three Fiber renderers that draw that state each frame. Building geometry is merged, billboards and signs are canvas textures, bloom runs only on the high tier, and the world drops to a low tier automatically when the frame rate falls.
-- `src/components/hud/`: the accessible DOM layer (intro, route bar, info card, minimap, touch controls). The world chunk loads only after "Start exploring".
+- `src/world/workshop/`: pure TypeScript with no React or three. It covers the terrain and roads, the ride, the layout, trains and robots, and the rules of the games, and it is unit-tested in Node. `src/world/` holds what it builds on: bike physics, collision and a small store.
+- `src/components/workshop/`: React Three Fiber renderers that draw that state each frame, and the panels over them. The island drops to a light version by itself when the frame rate falls. `src/components/hud/` and `src/components/world/` hold smaller shared parts such as the touch controls, the card contents and the sounds.
+- `public/models/`: models designed in Claude 3D Builds. Their sources are in `design/3d-builds/`, and `scripts/models/` converts and checks them. A model that fails to load is replaced by a plain shape.
+- The 3D code and the models load only after "Start riding"; with a mouse the code is fetched while the visitor reads.
 
 ## Run locally
 
@@ -29,10 +30,10 @@ The site has two ways in:
 | `npm run test` | Unit & component tests (Vitest) |
 | `npm run test:e2e` | Builds and runs Playwright smoke tests (contact form in dry-run mode) |
 | `npm run build` | Production build |
-| `node scripts/world-shot.mjs <url> <prefix> [x,z,heading …]` | Screenshots the city from a running dev server, teleporting to each spot |
-| `node scripts/intro-bg.mjs` | Re-renders `public/world/intro-bg.jpg` from the running dev server |
+| `node scripts/island-picture.mjs` | Re-renders `public/world/island.jpg` from the running dev server |
+| `node scripts/share-picture.mjs` | Re-renders the picture shown when the site is shared |
 
-The teleport hook `window.__world.tp(x, z, heading)` exists in development, and in production builds made with `NEXT_PUBLIC_E2E=1`, which the e2e config sets. It is never present in a normal production build.
+The teleport hook `window.__workshop.tp(x, z, heading)` exists in development, and in production builds made with `NEXT_PUBLIC_E2E=1`, which the e2e config sets. It is never present in a normal production build.
 
 ## Environment
 

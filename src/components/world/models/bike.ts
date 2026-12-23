@@ -1,7 +1,6 @@
 import { BoxGeometry, CylinderGeometry, Group, type Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, SpotLight, Sprite, SpriteMaterial, TorusGeometry, AdditiveBlending, Vector3 } from "three";
 import type { BikeInput, BikeState } from "@/world/bike";
-import { NEON } from "@/world/palette";
-import { LIGHT } from "../lighting";
+import { HEADLIGHT } from "../lighting";
 import { glowTexture } from "../painters/signs";
 
 const UP = new Vector3(0, 1, 0);
@@ -32,9 +31,9 @@ export function glowSprite(color: number, size: number, opacity = 1) {
 }
 
 export function createBikeModel() {
-  const frameM = new MeshStandardMaterial({ color: NEON.lime, emissive: 0x2c4a00, metalness: 0.5, roughness: 0.35 });
+  const frameM = new MeshStandardMaterial({ color: 0x24594a, emissive: 0x0b1f19, metalness: 0.5, roughness: 0.35 });
   const tyreM = new MeshStandardMaterial({ color: 0x0d0d14, roughness: 0.7 });
-  const rimM = new MeshBasicMaterial({ color: NEON.cyan });
+  const rimM = new MeshBasicMaterial({ color: 0xc9973a });
   const skinM = new MeshStandardMaterial({ color: 0xc98f6b, roughness: 0.7 });
   const shirtM = new MeshStandardMaterial({ color: 0x2b2550, roughness: 0.8 });
   const pantM = new MeshStandardMaterial({ color: 0x15131f, roughness: 0.8 });
@@ -92,7 +91,7 @@ export function createBikeModel() {
   tailGlow.position.copy(tail.position);
   group.add(tailGlow);
 
-  const h = LIGHT.headlight;
+  const h = HEADLIGHT;
   const spot = new SpotLight(0xfff0cc, h.intensity, h.distance, h.angle, h.penumbra, h.decay);
   spot.position.set(0, 1.2, 0.7);
   spot.target.position.set(0, 0, 12);

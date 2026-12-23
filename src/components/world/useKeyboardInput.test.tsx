@@ -45,4 +45,15 @@ describe("useKeyboardInput", () => {
     fireEvent.keyDown(window, { code: "KeyW" });
     expect(input.gas).toBe(false);
   });
+
+  it("Space on a focused button presses the button instead of the bell", () => {
+    const onBell = vi.fn(), button = document.createElement("button");
+    renderHook(() => useKeyboardInput(fresh(), { onBell, onEscape: vi.fn() }, true));
+    document.body.append(button);
+    const e = new KeyboardEvent("keydown", { code: "Space", bubbles: true, cancelable: true });
+    button.dispatchEvent(e);
+    expect(onBell).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
+    button.remove();
+  });
 });

@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import type { BikeInput } from "../bike";
-import { worldStore } from "../store";
-import { AREA_LINES, asleep, createAreaTracker, hears, SHOW_SECONDS, stepLife, stepShow, workshopStore } from "./areas";
+import { AREA_LINES, asleep, createAreaTracker, hears, SHOW_SECONDS, stepLife, stepShow } from "@/world/workshop/areas";
 import { AREAS, type AreaKey } from "./net";
 import { createLayout } from "./layout";
 import { createRide, stepRide, type RideState } from "./ride";
@@ -79,12 +78,6 @@ test("a machine wakes within 45, sleeps past 60 and does not flicker in between"
   expect(awake.education).toBe(0);
 });
 
-test("visiting areas here leaves the city's visited gates alone", () => {
-  workshopStore.enterGate("skills");
-  expect(workshopStore.getState().visited).toEqual(["skills"]);
-  expect(worldStore.getState().visited).toEqual([]);
-  expect(worldStore.getState().card).toBeNull();
-});
 
 test("the machine nearby is the one to play, and none from afar", () => {
   const { x, z } = AREAS[1];

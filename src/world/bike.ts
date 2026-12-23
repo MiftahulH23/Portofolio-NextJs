@@ -1,9 +1,8 @@
-import type { Vec2 } from "./city";
+import type { Vec2 } from "./geometry";
 
 export interface BikeInput { gas: boolean; brake: boolean; left: boolean; right: boolean; boost: boolean }
 export interface BikeState { x: number; z: number; heading: number; v: number; steer: number; lean: number; crank: number }
 
-/** Tuned in the approved prototype (docs/superpowers/prototypes/kota-neon-v3.html). */
 export const BIKE = {
   max: 22, boostMax: 32, accel: 11, boostAccel: 16, brake: 24, reverse: 6, drag: 0.28, rolling: 0.9,
   minV: -5, steerResponse: 7, turnRate: 1.55, leanMax: 0.42, maxDt: 1 / 30,

@@ -8,7 +8,7 @@ export class WorldErrorBoundary extends Component<{ onError: () => void; childre
     return { failed: true };
   }
   componentDidCatch(error: unknown) {
-    console.error("[kota-neon] world failed to load", error);
+    console.error("[island] stopped", error);
     this.props.onError();
   }
   render() {

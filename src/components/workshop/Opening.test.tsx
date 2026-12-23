@@ -1,6 +1,9 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { renderWithLanguage } from "@/test/render";
 
 const env = vi.hoisted(() => ({ webgl: true, reduce: false }));
@@ -52,4 +55,13 @@ test("the language can be switched before the ride", async () => {
   renderWithLanguage(<Opening phase="intro" onStart={() => {}} />);
   await userEvent.click(screen.getByRole("button", { name: "Switch language to Indonesian" }));
   expect(screen.getByRole("button", { name: "Mulai bersepeda" })).toBeInTheDocument();
+});
+
+test("what the server draws is taken over without a mismatch", async () => {
+  const tree = <LanguageProvider><Opening phase="intro" onStart={() => {}} /></LanguageProvider>, box = document.createElement("div"), errors: unknown[] = [];
+  box.innerHTML = renderToString(tree);
+  document.body.append(box);
+  await act(async () => void hydrateRoot(box, tree, { onRecoverableError: (e) => errors.push(e) }));
+  expect(errors).toEqual([]);
+  box.remove();
 });

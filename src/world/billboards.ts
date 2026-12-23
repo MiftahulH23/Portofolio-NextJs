@@ -1,38 +1,20 @@
 import type { PortfolioContent } from "@/content/types";
-import { ROAD_HALF, SIDEWALK, type Circle, type Vec2 } from "./city";
-import { NEON } from "./palette";
 
 export type BoardDesign = "profile" | "values" | "stack" | "terminal" | "stat" | "contact" | "timeline" | "process" | "browser" | "projects";
 export interface BoardFace { design: BoardDesign; project?: string }
-export interface BoardSpec { at: Vec2; dir: Vec2; form: "wide" | "tall"; color: number; front: BoardFace; back: BoardFace }
+export interface BoardSpec { form: "wide" | "tall"; front: BoardFace; back: BoardFace }
 
-/** Placement and face pairing from the approved prototype v3. */
+/** The eight boards in the order they stand round the island. */
 export const BOARDS: BoardSpec[] = [
-  { at: { x: 140, z: 152 }, dir: { x: 0, z: 1 }, form: "wide", color: NEON.lime, front: { design: "profile" }, back: { design: "values" } },
-  { at: { x: 175, z: 140 }, dir: { x: 1, z: 0 }, form: "tall", color: NEON.cyan, front: { design: "stack" }, back: { design: "terminal" } },
-  { at: { x: 105, z: 140 }, dir: { x: -1, z: 0 }, form: "tall", color: NEON.amber, front: { design: "stat" }, back: { design: "contact" } },
-  { at: { x: 140, z: 105 }, dir: { x: 0, z: -1 }, form: "wide", color: NEON.magenta, front: { design: "timeline" }, back: { design: "process" } },
-  { at: { x: 210, z: 245 }, dir: { x: 0, z: 1 }, form: "wide", color: NEON.violet, front: { design: "browser", project: "sipresma" }, back: { design: "browser", project: "lps" } },
-  { at: { x: 70, z: 105 }, dir: { x: 0, z: -1 }, form: "tall", color: NEON.cyan, front: { design: "projects" }, back: { design: "terminal" } },
-  { at: { x: 245, z: 70 }, dir: { x: 1, z: 0 }, form: "wide", color: NEON.lime, front: { design: "process" }, back: { design: "profile" } },
-  { at: { x: 35, z: 210 }, dir: { x: -1, z: 0 }, form: "tall", color: NEON.magenta, front: { design: "contact" }, back: { design: "stack" } },
+  { form: "wide", front: { design: "profile" }, back: { design: "values" } },
+  { form: "tall", front: { design: "stack" }, back: { design: "terminal" } },
+  { form: "tall", front: { design: "stat" }, back: { design: "contact" } },
+  { form: "wide", front: { design: "timeline" }, back: { design: "process" } },
+  { form: "wide", front: { design: "browser", project: "sipresma" }, back: { design: "browser", project: "lps" } },
+  { form: "tall", front: { design: "projects" }, back: { design: "terminal" } },
+  { form: "wide", front: { design: "process" }, back: { design: "profile" } },
+  { form: "tall", front: { design: "contact" }, back: { design: "stack" } },
 ];
-
-/** Pole on the left sidewalk; the face looks at oncoming riders, angled toward the lane. */
-export function placeBoard(spec: BoardSpec): { x: number; z: number; yaw: number } {
-  const off = ROAD_HALF + SIDEWALK / 2;
-  return {
-    x: spec.at.x + spec.dir.z * off,
-    z: spec.at.z - spec.dir.x * off,
-    // `0 - x` (not `-x`) avoids -0, which would make atan2 return -π instead of π.
-    yaw: Math.atan2(0 - spec.dir.x, 0 - spec.dir.z) + (spec.form === "tall" ? 0.6 : 0.35),
-  };
-}
-
-export function boardPole(spec: BoardSpec): Circle {
-  const p = placeBoard(spec);
-  return { x: p.x, z: p.z, r: spec.form === "tall" ? 1.3 : 0.7 };
-}
 
 export interface TimelineEntry { year: string; title: string; org: string; graduated?: boolean }
 

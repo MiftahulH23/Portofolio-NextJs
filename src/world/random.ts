@@ -1,6 +1,6 @@
 export type Rand = () => number;
 
-/** Small deterministic PRNG so the city looks the same on every visit and in tests. */
+/** Small deterministic PRNG so the island looks the same on every visit and in tests. */
 export function mulberry32(seed: number): Rand {
   let a = seed >>> 0;
   return () => {

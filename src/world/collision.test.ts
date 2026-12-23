@@ -20,7 +20,7 @@ describe("resolveCollisions", () => {
     expect(r.hit).toBe(true);
     expect(Math.hypot(r.x, r.z)).toBeCloseTo(1.6);
   });
-  it("clamps to the city bounds", () => {
+  it("clamps to the bounds", () => {
     const r = resolveCollisions(400, -50, [], [], bounds);
     expect(r).toEqual({ x: 288.4, z: -8.4, hit: true });
   });

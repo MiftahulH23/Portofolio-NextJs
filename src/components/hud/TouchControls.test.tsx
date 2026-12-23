@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderWithLanguage } from "@/test/render";
-import { getRuntime } from "@/world/runtime";
+import { bikeInput } from "@/world/input";
 import { TouchControls } from "./TouchControls";
 
 describe("TouchControls", () => {
@@ -9,12 +9,12 @@ describe("TouchControls", () => {
     renderWithLanguage(<TouchControls />);
     const gas = screen.getByRole("button", { name: "Ride" });
     fireEvent.pointerDown(gas, { pointerId: 1 });
-    expect(getRuntime().input.gas).toBe(true);
+    expect(bikeInput.gas).toBe(true);
     fireEvent.pointerUp(gas, { pointerId: 1 });
-    expect(getRuntime().input.gas).toBe(false);
+    expect(bikeInput.gas).toBe(false);
     const left = screen.getByRole("button", { name: "Steer left" });
     fireEvent.pointerDown(left, { pointerId: 2 });
     fireEvent.pointerCancel(left, { pointerId: 2 });
-    expect(getRuntime().input.left).toBe(false);
+    expect(bikeInput.left).toBe(false);
   });
 });

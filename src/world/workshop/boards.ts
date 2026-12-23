@@ -11,7 +11,7 @@ export interface Board { x: number; z: number; turn: number; form: BoardForm; st
 
 const FROM_AREA = 25, APART = 45;
 
-/** The eight boards of Kota Neon, spread around the lap on the left of the road, each at the first spot where `put` finds room. */
+/** The eight boards, spread around the lap on the left of the road, each at the first spot where `put` finds room. */
 export function placeBoards(net: RoadNet, put: (board: Board) => boolean): Board[] {
   const out: Board[] = [], lap = net.loop.length;
   BOARDS.forEach(({ form, front, back }, i) => {

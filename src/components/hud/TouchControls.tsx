@@ -4,14 +4,14 @@ import { Bell, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { BikeInput } from "@/world/bike";
-import { getRuntime } from "@/world/runtime";
+import { bikeInput } from "@/world/input";
 
 const base = "grid select-none touch-none place-items-center text-ink-50 transition-colors";
 const icon = "size-6 pointer-events-none";
 
 function Hold({ k, label, className, children }: { k: keyof BikeInput; label: string; className: string; children: React.ReactNode }) {
   const set = (on: boolean) => (e: React.PointerEvent<HTMLButtonElement>) => {
-    getRuntime().input[k] = on;
+    bikeInput[k] = on;
     e.currentTarget.dataset.on = String(on);
     if (on) e.currentTarget.setPointerCapture?.(e.pointerId);
   };

@@ -1,22 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { en } from "@/content/en";
-import { BOARDS, boardPole, placeBoard, resolveFace, timelineEntries, yearsOf } from "./billboards";
-import { ROAD_HALF, SIDEWALK } from "./city";
+import { BOARDS, resolveFace, timelineEntries, yearsOf } from "./billboards";
 
 describe("billboards", () => {
   it("has 8 boards, half wide and half tall", () => {
     expect(BOARDS).toHaveLength(8);
     expect(BOARDS.filter((b) => b.form === "tall")).toHaveLength(4);
-  });
-
-  it("stands on the left sidewalk facing oncoming riders", () => {
-    const spec = BOARDS[0]; // at (140,152) heading +z
-    const p = placeBoard(spec);
-    expect(p.x).toBeCloseTo(140 + ROAD_HALF + SIDEWALK / 2);
-    expect(p.z).toBeCloseTo(152);
-    expect(p.yaw).toBeCloseTo(Math.PI + 0.35);
-    expect(boardPole(spec).r).toBeCloseTo(0.7);
   });
 
   it("uses every design at least once", () => {

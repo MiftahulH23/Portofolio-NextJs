@@ -1,5 +1,6 @@
 "use client";
 
+import { worldStore } from "@/world/store";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
@@ -8,9 +9,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { ACESFilmicToneMapping } from "three";
 import { TouchControls } from "@/components/hud/TouchControls";
 import { useLanguage } from "@/context/LanguageContext";
-import { getRuntime } from "@/world/runtime";
+import { bikeInput } from "@/world/input";
 import type { Tier } from "@/world/store";
-import { workshopStore } from "@/world/workshop/areas";
 import type { Layout } from "@/world/workshop/layout";
 import { atStart } from "@/world/workshop/race/course";
 import { LEVEL_KEYS } from "@/world/workshop/race/settings";
@@ -88,10 +88,10 @@ function sound(was: Heard, { race, state, courier, lanterns, rang }: RideRef) {
 }
 
 /** The single per-frame tick; priority -1 runs before every renderer. */
-function Ride({ ride, tier, onBell, onReady }: { ride: RideRef; tier: Tier; onBell(): void; onReady(): void }) {
+function Ride({ ride, onBell, onReady }: { ride: RideRef; onBell(): void; onReady(): void }) {
   // The on-screen buttons write to this same input.
-  const input = getRuntime(tier).input;
-  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
+  const input = bikeInput;
+  const handlers = useMemo(() => ({ onBell, onEscape: () => (worldStore.getState().card ? worldStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
@@ -140,7 +140,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady }: { onBell(): 
     onBell();
   }, [onBell, ride]);
   // Visited areas are kept when leaving the page; an open card is not.
-  useEffect(() => () => workshopStore.closeCard(), []);
+  useEffect(() => () => worldStore.closeCard(), []);
   return (
     <>
       <Canvas
@@ -162,7 +162,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady }: { onBell(): 
             setTier("low");
           }}
         />
-        <Ride ride={ride} tier={tier} onBell={bell} onReady={onReady} />
+        <Ride ride={ride} onBell={bell} onReady={onReady} />
         <Evening ride={ride} tier={tier} />
         <Ground ride={ride} tier={tier} />
         <Water />

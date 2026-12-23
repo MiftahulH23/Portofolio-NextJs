@@ -1,4 +1,3 @@
-import { createWorldStore, type WorldStore } from "../store";
 import { ROAD_WIDTH_HALF } from "./island";
 import { AREAS, createNet, type AreaKey } from "./net";
 
@@ -73,6 +72,3 @@ export function stepShow(show: Life, dt: number): Life {
   }
   return next;
 }
-
-/** Visited areas and the open card; Kota Neon keeps its own. */
-export const workshopStore: WorldStore = createWorldStore();

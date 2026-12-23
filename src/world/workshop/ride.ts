@@ -1,5 +1,5 @@
 import { BIKE, createBike, forward, stepBike, type BikeInput, type BikeState } from "../bike";
-import type { Circle, Rect } from "../city";
+import type { Circle, Rect } from "../geometry";
 import { resolveCollisions } from "../collision";
 import { gatePose } from "./gate-motion";
 import { BEACH, onBridge, overWater, rideHeight, ROAD_WIDTH_HALF, shoreDistance } from "./island";
