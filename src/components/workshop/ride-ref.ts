@@ -25,7 +25,7 @@ import { createRobots, hail, type Robot, robotAt, robotSolid, stepRobots } from 
 import { talks } from "@/content/talks";
 import { type Talk, type TalkerId, talkerNear, within } from "@/world/workshop/talks";
 import { createVillagers, greetVillagers, stepVillagers, type Villager, villagerSolids } from "@/world/workshop/villagers";
-import { type Car, carsOf, createTrains, park, solidsOf, stepTrains, type Train } from "@/world/workshop/traffic/trains";
+import { type Car, carsOf, createTraffic, fewer, type Kind, park, solidsOf, stepTrains, type Train } from "@/world/workshop/traffic/trains";
 
 /** Mutable on purpose: advanced once per frame, and only read by the renderers. */
 export interface RideRef {
@@ -63,10 +63,10 @@ export interface RideRef {
   talker: TalkerId | null; talk: Talk | null; met: Set<TalkerId>;
   /** Less motion is wanted: the villagers stay where they are. */
   calm: boolean;
-  /** Where each train's cars are right now. */
+  /** Where the cars of each of them are right now. */
   cars: Car[][];
-  /** A train near enough to be heard rang just now. */
-  rang: boolean;
+  /** What rang or honked just now, near enough to be heard. */
+  rang: Kind | null;
   /** Sprinting right now. */
   sprinting: boolean;
   tracker: ReturnType<typeof createAreaTracker>;
@@ -77,9 +77,9 @@ const shelf = () => window.localStorage;
 const lanternsOf = ({ settings, log, flowLog }: Pick<RideRef, "settings" | "log" | "flowLog">) => lanternsLit({ places: settings.get().places, post: log.get(), solved: flowLog.get() });
 
 export function createRideRef(): RideRef {
-  const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf), trains = createTrains(net);
+  const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf), trains = createTraffic(net);
   return {
-    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), villagers: createVillagers(net, layout), talker: null, talk: null, met: new Set(), calm: false, cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), villagers: createVillagers(net, layout), talker: null, talk: null, met: new Set(), calm: false, cars: trains.map((t) => carsOf(net, t)), rang: null, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
 }
@@ -134,13 +134,19 @@ const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math
 /** What stops the bike: everything that stands on the island, and whatever drives by. */
 function obstaclesNow(ride: RideRef) {
   const { net, layout, trains, robots, cars } = ride, at = visitor(ride);
-  const moving = [...trains.flatMap((t, i) => (apart(cars[i][1], at) < TOUCHES ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), at) < TOUCHES ? [robotSolid(r)] : [])), ...villagerSolids(ride.villagers, at, TOUCHES)];
+  const moving = [...trains.flatMap((t, i) => (cars[i].some((c) => apart(c, at) < TOUCHES) ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), at) < TOUCHES ? [robotSolid(r)] : [])), ...villagerSolids(ride.villagers, at, TOUCHES)];
   return moving.length ? { ...layout.obstacles, circles: [...layout.obstacles.circles, ...moving] } : layout.obstacles;
 }
-/** Trains and robots go about; during a game the trains stand on their sidings. */
+/** For the light version. */
+export function lighten(ride: RideRef) {
+  ride.trains = fewer(ride.trains);
+  ride.cars = ride.trains.map((t) => carsOf(ride.net, t));
+}
+/** Trains, scooters, cars and robots go about; during a game all but the robots stand on the verge. */
 function traffic(ride: RideRef, dt: number, away: boolean) {
   const at = visitor(ride);
-  ride.rang = stepTrains(ride.net, ride.trains, ride.walk ? [at, ride.state.bike] : at, dt, away) && ride.cars.some(([engine]) => apart(engine, at) < HEARD);
+  const who = stepTrains(ride.net, ride.trains, ride.walk ? [at, ride.state.bike] : at, dt, away);
+  ride.rang = who && apart(ride.cars[ride.trains.indexOf(who)][0], at) < HEARD ? who.kind : null;
   ride.cars = ride.trains.map((t) => carsOf(ride.net, t));
   stepRobots(ride.robots, at, dt);
   for (const v of ride.villagers) v.talking = v.look === ride.talk?.who;

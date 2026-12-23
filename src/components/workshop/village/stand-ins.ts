@@ -11,6 +11,18 @@ function stall(b: Batch) {
   b.box(WOOD, [4.6, 1.2, 0.1], [0, 0.6, -1.6]).box(WOOD, [4.2, 1, 0.6], [0, 0.5, 0.6]).box(TILE, [5.4, 0.16, 4], [0, 3, 0], [0.16, 0, 0]);
 }
 
+/** A scooter and a car with the outline of the models, wheels and all, seen from far off or while the models are missing. */
+export function plainScooter(b: Batch, color: number) {
+  for (const z of [-0.72, 0.72]) b.cylinder(0x201c1a, [0.31, 0.31, 0.12], [0, 0.31, z], [0, 0, FLAT], 9);
+  b.box(color, [0.3, 0.42, 0.95], [0, 0.6, -0.42]).box(0x2a2422, [0.28, 0.1, 0.78], [0, 0.84, -0.4]).box(color, [0.36, 0.08, 0.5], [0, 0.33, 0.24]).box(color, [0.36, 0.65, 0.12], [0, 0.68, 0.52], [-0.2, 0, 0]);
+  b.box(0x3a3634, [0.68, 0.06, 0.06], [0, 1.1, 0.42]).box(0xfff1c9, [0.16, 0.1, 0.05], [0, 0.98, 0.56]);
+}
+export function plainCar(b: Batch, color: number) {
+  for (const x of [-0.82, 0.82]) for (const z of [-1.38, 1.38]) b.cylinder(0x201c1a, [0.36, 0.36, 0.22], [x, 0.36, z], [0, 0, FLAT], 10);
+  b.box(color, [1.84, 0.62, 4.2], [0, 0.72, 0]).box(0x1f2226, [1.6, 0.6, 2.7], [0, 1.3, -0.45]).box(color, [1.56, 0.1, 2.5], [0, 1.66, -0.5]);
+  for (const x of [-0.62, 0.62]) b.box(0xfff1c9, [0.34, 0.14, 0.05], [x, 0.82, 2.11]).box(0x8a1f1a, [0.24, 0.2, 0.05], [x, 0.86, -2.11]);
+}
+
 /** Plain versions of the fixed buildings, for as long as the models are not there. */
 export const PLAIN: Record<Building["kind"], (b: Batch) => void> = {
   stall, coffee: stall,

@@ -1,7 +1,7 @@
 import type { TalkerId } from "@/world/workshop/talks";
 import type { AreaKey } from "@/world/workshop/net";
 
-export interface TalkText { who: string; lines: string[]; opens?: { project: string } | { card: AreaKey } }
+export interface TalkText { who: string; lines: string[]; opens?: { project: string } | { card: Extract<AreaKey, "experience" | "contact"> } }
 
 /** What the residents tell. Facts only from the portfolio; a college project is never described as in use by the company. */
 export const talks: Record<"en" | "id", Record<TalkerId, TalkText>> = {
@@ -71,6 +71,13 @@ export const talks: Record<"en" | "id", Record<TalkerId, TalkText>> = {
       ],
       opens: { card: "contact" },
     },
+    police: {
+      who: "Traffic officer",
+      lines: [
+        "Good evening! Would you like to see Miftahul's projects?",
+        "Cross this bridge, then turn left. Ride safely!",
+      ],
+    },
   },
   id: {
     tea: {
@@ -137,6 +144,13 @@ export const talks: Record<"en" | "id", Record<TalkerId, TalkText>> = {
         "Ikuti jalan ini ke selatan sampai Menara Pos. Menaranya ada di sebelah kanan.",
       ],
       opens: { card: "contact" },
+    },
+    police: {
+      who: "Polisi lalu lintas",
+      lines: [
+        "Selamat sore! Mau melihat proyek-proyek Miftahul?",
+        "Lewat jembatan ini, lalu belok kiri. Hati-hati di jalan!",
+      ],
     },
   },
 };

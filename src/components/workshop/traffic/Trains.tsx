@@ -68,7 +68,7 @@ function Plain({ ride, near, tier }: { ride: RideRef; near: number; tier: Tier }
     const all = [...kinds, shade, patch], at = new Matrix4();
     const draw = (camera: Camera) => {
       all.forEach((f) => f.clear());
-      for (const cars of ride.cars) cars.forEach((c, i) => {
+      for (const cars of ride.cars.slice(0, TRAINS)) cars.forEach((c, i) => {
         // A shadow may reach into view from beside the camera.
         const far = distanceInView(camera, c, 14), k = i ? 1 : 0;
         if (far > GONE) return;
@@ -96,7 +96,7 @@ function Fine({ ride, near }: { ride: RideRef; near: number }) {
     for (const f of all) f.mesh.receiveShadow = true;
     const draw = (camera: Camera) => {
       all.forEach((f) => f.clear());
-      ride.cars.forEach((cars, t) => {
+      ride.cars.slice(0, TRAINS).forEach((cars, t) => {
         roll.makeRotationX((ride.trains[t].s / CAR.wheel) % (Math.PI * 2));
         cars.forEach((c, i) => {
           if (distanceInView(camera, c) >= near) return;

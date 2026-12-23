@@ -16,8 +16,8 @@ import { foliage, wind } from "./look";
 import { grass, oilPalm, palm, plantSheet, shadeTree, shrub } from "./plants";
 
 /** Nearer than NEAR a tree is drawn leaf by leaf; further than FAR it is lost in the haze. */
-const NEAR = { high: 34, low: 21 }, FAR = 330;
-const LAWN = { high: 50, low: 28 }, SHARE = { high: 1, low: 0.45 }, ROOM = { high: 16000, low: 3500 };
+const NEAR = { high: 31, low: 21 }, FAR = 330;
+const LAWN = { high: 43, low: 28 }, SHARE = { high: 1, low: 0.45 }, ROOM = { high: 16000, low: 3500 };
 
 /** The grass around the camera, on one mesh. New patches grow one per frame, so riding never stutters. */
 function createGrass(ride: RideRef, tier: Tier, material: Material) {
@@ -69,12 +69,13 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const m = useMemo(() => {
     const { net, layout } = ride, map = plantSheet(), look = { map, vertexColors: true, alphaTest: 0.42, side: DoubleSide }, high = tier === "high";
     const leaves = foliage<Material>(high ? new MeshStandardMaterial({ ...look, roughness: 0.85, envMapIntensity: 0.5 }) : new MeshLambertMaterial({ ...look, color: new Color(1.34, 1.4, 1.62) })), blades = foliage(new MeshLambertMaterial({ ...look, color: new Color(1.75, 1.7, 1.6) }), LAWN[tier]);
+    const unseen = foliage<Material>(new MeshLambertMaterial({ ...look, colorWrite: false, depthWrite: false }));
     const of = (kind: ThingKind, variant: number, of: number, grow: number) => layout.things.filter((t) => t.kind === kind && t.tint % of === variant)
       .map((t) => new Matrix4().makeRotationY(t.turn).scale(new Vector3(1, 1, 1).multiplyScalar(t.scale * grow)).setPosition(t.x, groundHeight(net, t.x, t.z), t.z));
     const geometries: BufferGeometry[] = [], meshes: InstancedMesh[] = [], shows: ReturnType<typeof chooser>[] = [];
-    const plant = (geometry: BufferGeometry, places: Matrix4[], from: number, to: number, shadow: boolean) => {
+    const plant = (geometry: BufferGeometry, places: Matrix4[], from: number, to: number, shadow: boolean, material = leaves) => {
       if (!places.length) return;
-      const mesh = new InstancedMesh(geometry, leaves, places.length);
+      const mesh = new InstancedMesh(geometry, material, places.length);
       mesh.frustumCulled = false;
       mesh.castShadow = shadow;
       mesh.receiveShadow = high;
@@ -83,7 +84,9 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
       shows.push(chooser(places, [mesh], from, to, 30));
     };
     const near = NEAR[tier];
-    for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 1 : 0.6), of("round", v, 2, 1.25), 0, near, true);
+    for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 0.85 : 0.6), of("round", v, 2, 1.25), 0, near, !high);
+    // The shade of a tree is thrown by its plain version, which has a fraction of the leaves.
+    if (high) plant(shadeTree(0, 0.27), of("round", 0, 1, 1.25), 0, near, true, unseen);
     plant(palm(0, 1), of("pine", 0, 1, 1.05), 0, near, true);
     for (let v = 0; v < 2; v++) plant(oilPalm(v, 1), of("oil", v, 2, 1), 0, near, true);
     plant(oilPalm(0, 0.5), of("oil", 0, 1, 1.05), near, FAR, false);
@@ -92,7 +95,7 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
     plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 34, false);
     const lawn = createGrass(ride, tier, blades);
     meshes.push(lawn.mesh);
-    return { meshes, shows, lawn, all: [map, leaves, blades, lawn.mesh.geometry, ...geometries, ...meshes] };
+    return { meshes, shows, lawn, all: [map, leaves, unseen, blades, lawn.mesh.geometry, ...geometries, ...meshes] };
   }, [ride, tier]);
   useDisposeOnChange(m.all);
   useFrame(({ camera, clock }) => {

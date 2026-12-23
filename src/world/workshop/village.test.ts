@@ -9,7 +9,7 @@ import { machineSolids } from "./machines";
 import { START_LINE } from "./race/course";
 import { createRobots, ROBOT } from "./traffic/robots";
 import { carsOf, createTrains, park } from "./traffic/trains";
-import { from, pavementGap, PAVEMENT, YARD } from "./village";
+import { from, pavementGap, PAVEMENT, YARD, scootersOf } from "./village";
 import { WALKER_RADIUS } from "./walk";
 
 const net = createNet(), layout = createLayout(net, machineSolids(en)), { village, things, solids } = layout, away = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -107,5 +107,16 @@ test("whoever rides up to a stilt house finds room before its stairs", () => {
   for (const t of things.filter((h) => h.stilts)) {
     const x = t.x + Math.sin(t.turn) * 5.6 * t.scale, z = t.z + Math.cos(t.turn) * 5.6 * t.scale;
     for (const { circles } of solids) for (const c of circles) expect(Math.hypot(c.x - x, c.z - z) - c.r).toBeGreaterThan(0.6);
+  }
+});
+
+test("scooters are parked beside the stall and the mosque, clear of everything else", () => {
+  const { buildings, pavements } = layout.village, parked = scootersOf(buildings);
+  expect(parked).toHaveLength(4);
+  for (const p of parked) {
+    expect(Math.abs(net.nearest(p.x, p.z).lateral)).toBeGreaterThan(8);
+    expect(pavementGap(pavements, p.x, p.z)).toBeGreaterThan(1.1);
+    // One circle is its own.
+    expect(layout.obstacles.circles.filter((c) => Math.hypot(c.x - p.x, c.z - p.z) < c.r + 0.35)).toHaveLength(1);
   }
 });

@@ -11,6 +11,7 @@ import { AREAS, createNet } from "./net";
 import { atStart } from "./race/course";
 import { FIELD, fieldEdge, inPlot } from "./fields";
 import { TALKERS, talkerNear, TALKS_WITHIN, within } from "./talks";
+import { createRobots } from "./traffic/robots";
 import { createVillagers } from "./villagers";
 import { spotBeside } from "./walk";
 
@@ -48,6 +49,16 @@ test("the way to the post tower is as the man at the guard post tells it: south,
   expect(tan.z).toBeLessThan(-0.9);
   expect(on.s).toBeGreaterThan(s);
   expect(on.lateral).toBeLessThan(0);
+});
+
+test("the officer at the western junction shows the right way: over the bridge, then left", () => {
+  const officer = of("police"), { samples } = net.bridge, west = samples[0], end = samples[samples.length - 1], projects = AREAS.find((a) => a.key === "projects")!;
+  expect(away(officer, west.pos)).toBeLessThan(18);
+  const over = { x: end.pos.x - west.pos.x, z: end.pos.z - west.pos.z }, on = { x: projects.x - end.pos.x, z: projects.z - end.pos.z };
+  // Left of the way one is going.
+  expect(over.z * on.x - over.x * on.z).toBeGreaterThan(0);
+  const robot = createRobots(net, layout).flatMap((r) => r.path);
+  expect(Math.min(...robot.map((p) => away(p, officer)))).toBeGreaterThan(0.9);
 });
 
 test("there is room to stand and talk to each of them", () => {

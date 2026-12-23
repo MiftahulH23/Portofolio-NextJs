@@ -7,7 +7,7 @@ import { type AreaKey, AREAS, beside, type RoadNet } from "./net";
 import { type Building, from, type Pavement } from "./village";
 
 /** Who it is; what each one wears is up to whoever draws them. */
-export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother" | "cleaner" | "banker" | "paddy" | "planter" | "harvester" | "loader" | "guard" | "brewer";
+export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother" | "cleaner" | "banker" | "paddy" | "planter" | "harvester" | "loader" | "guard" | "brewer" | "police";
 interface Spot { x: number; z: number }
 
 /** Mutable on purpose, like the ride they belong to. */
@@ -15,11 +15,13 @@ export interface Villager {
   x: number; y: number; z: number; heading: number; v: number;
   /** Counts strides, for the legs. */
   phase: number;
-  look: LookId; does: "walk" | "stand" | "sit" | "work";
+  look: LookId; does: "walk" | "stand" | "sit" | "work" | "direct";
   /** Seconds left of greeting the visitor. */
   greet: number;
   /** In conversation with the visitor. */
   talking: boolean;
+  /** How far work has been laid aside for the visitor, 0 to 1. */
+  rests: number;
   /** How far the head is turned from straight ahead. */
   turn: number;
   /** In the visitor's way; whoever is within a building isn't. */
@@ -99,10 +101,20 @@ function besideCentre(net: RoadNet, { village, obstacles }: Layout, near: Spot) 
   throw new Error("no room in the centre");
 }
 
+/** At a corner where the bridge road meets the loop, between the road and the pavement, facing the junction. */
+function corner(net: RoadNet, { obstacles, village }: Layout, { x, z }: Spot) {
+  const { s } = net.nearestOn("loop", x, z);
+  for (let d = 8.6; d < 16; d += 0.4) for (const along of [-d, d]) {
+    const p = beside(net, "loop", s + along, -8.7);
+    if (Math.abs(net.nearest(p.x, p.z).lateral) > 8.3 && obstacles.circles.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > c.r + 1.2) && village.pavements.every(({ points }) => points.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 1.5))) return { x: p.x, z: p.z, turn: Math.atan2(x - p.x, z - p.z) };
+  }
+  throw new Error("no room at the junction");
+}
+
 export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
   const { buildings } = layout.village, junction = net.bridge.samples[0].pos, of = (kind: Building["kind"]) => buildings.find((b) => b.kind === kind)!;
-  const plain = { v: 0, phase: 0, greet: 0, talking: false, turn: 0, at: 0, way: 1 as const, pause: 0, held: 0 };
-  const placed = (look: LookId, b: { x: number; z: number; turn: number }, left: number, ahead: number, turn: number, does: "stand" | "sit" | "work" = "stand", solid = true, y?: number): Villager => {
+  const plain = { v: 0, phase: 0, greet: 0, talking: false, rests: 0, turn: 0, at: 0, way: 1 as const, pause: 0, held: 0 };
+  const placed = (look: LookId, b: { x: number; z: number; turn: number }, left: number, ahead: number, turn: number, does: Exclude<Villager["does"], "walk"> = "stand", solid = true, y?: number): Villager => {
     const p = from(b, left, ahead), heading = b.turn + turn;
     return { ...plain, ...p, y: y ?? groundHeight(net, p.x, p.z), heading, home: heading, look, does, solid, beat: null };
   };
@@ -123,6 +135,7 @@ export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
     placed("student", byArea(net, layout, "education"), 0, 0, 0), placed("banker", byArea(net, layout, "experience"), 0, 0, 0),
     placed("paddy", bank, 0, 0, 0), placed("planter", { x: (wet.x0 + wet.x1) / 2, z: wet.z1 - 2.2, turn: 0 }, 0, 0, 0.5, "work", false, wet.level - MUD_DOWN),
     placed("harvester", truckside, -1.2, 2.9, 0), placed("loader", truck, 0.2, -6.1, 0, "work"),
+    placed("police", corner(net, layout, junction), 0, 0, 0, "direct"),
     placed("guard", guardPost, 1.9, 2.4, 0), placed("brewer", coffee, 0.5, -0.95, 0, "stand", false),
     placed("grandmother", house, PORCH.left * house.scale, PORCH.ahead * house.scale, 0, "stand", false, stiltGround(net, house) + PORCH.up * house.scale),
   ];
@@ -161,6 +174,7 @@ export function stepVillagers(villagers: readonly Villager[], visitor: Spot, oth
     v.greet = Math.max(0, v.greet - dt);
     v.pause = Math.max(0, v.pause - dt);
     if (!still) {
+      v.rests = Math.min(1, Math.max(0, v.rests + (greeting ? 3 : -2) * dt));
       if (greeting) {
         v.v += (0 - v.v) * Math.min(1, dt * 9);
         if (v.v < 0.05) v.v = 0;

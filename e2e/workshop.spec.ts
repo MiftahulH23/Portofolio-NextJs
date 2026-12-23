@@ -395,8 +395,42 @@ test("walking away ends a talk, and a talk leads to its project", async ({ page 
   await expect(page).toHaveURL(/\/projects\/sipresma/);
 });
 
+test("a car waits for a rider in its way without touching, and the officer shows the way to the projects", async ({ page }) => {
+  await start(page);
+  expect(await page.evaluate(() => window.__workshop!.trains().length)).toBe(9);
+  const car = () => page.evaluate(() => window.__workshop!.trains()[5][0]);
+  await page.evaluate(() => {
+    const w = window.__workshop!, c = w.trains()[5][0];
+    w.tp(c.x + Math.sin(c.turn) * 13, c.z + Math.cos(c.turn) * 13, c.turn);
+  });
+  const { bike } = await state(page), gap = async () => (({ x, z }) => Math.hypot(x - bike.x, z - bike.z))(await car());
+  await expect.poll(gap).toBeLessThan(10.5);
+  let least = Infinity;
+  await expect.poll(async () => {
+    const now = await gap();
+    least = Math.min(least, now);
+    return now;
+  }, { timeout: 25_000 }).toBeGreaterThan(18);
+  expect(least).toBeGreaterThan(2);
+  const after = (await state(page)).bike;
+  expect(Math.hypot(after.x - bike.x, after.z - bike.z)).toBeLessThan(0.3);
+  await meet(page, "police");
+  await expect(page.getByRole("button", { name: "Talk to: Traffic officer" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Traffic officer" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Cross this bridge, then turn left.", { exact: false })).toBeVisible();
+});
+
 test.describe("phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("there is less traffic, and everybody with something to tell is there", async ({ page }) => {
+    await start(page);
+    await expect.poll(() => page.evaluate(() => window.__workshop!.trains().length)).toBe(7);
+    const looks = await page.evaluate(() => window.__workshop!.villagers().map((v) => v.look));
+    expect(looks).toEqual(expect.arrayContaining(["tea", "cleaner", "imam", "student", "banker", "paddy", "harvester", "guard", "police"]));
+  });
 
   test("touch controls show and nothing scrolls sideways", async ({ page }) => {
     await start(page);

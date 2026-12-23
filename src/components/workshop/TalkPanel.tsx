@@ -61,7 +61,7 @@ export function TalkPanel({ talk, onNext, onClose }: { talk: Talk; onNext(): voi
           : <button type="button" className={more} onClick={() => {
               onClose();
               worldStore.openCard(opens.card);
-            }}>{w.card}</button>)}
+            }}>{w.card[opens.card]}</button>)}
         <button type="button" onClick={onNext} className={`${button} bg-[#f3b45c] text-[#231a16] hover:bg-[#ffc677]`}>
           {last ? w.done : w.next}
           {last ? <Check aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}

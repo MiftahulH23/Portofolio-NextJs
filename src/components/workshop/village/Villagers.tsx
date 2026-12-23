@@ -9,22 +9,22 @@ import { smoothstep } from "@/world/workshop/island";
 import { GREETS, type Villager } from "@/world/workshop/villagers";
 import { glowTexture } from "../../world/painters/signs";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
-import { blend, type Pose, sitPose, standPose, walkPose, wavePose, workPose } from "../character/poses";
+import { blend, directPose, type Pose, sitPose, standPose, walkPose, wavePose, workPose } from "../character/poses";
 import type { RideRef } from "../ride-ref";
 import { distanceInView } from "../traffic/many";
 import { LOOKS, partsOf, roomIn, SHAPES, shapeOf } from "./people";
 
 /** Nearer than this in full detail; further than `gone` nobody is drawn. */
-const FINE: Record<Tier, number> = { high: 25, low: 12 }, GONE: Record<Tier, number> = { high: 90, low: 55 };
+const FINE: Record<Tier, number> = { high: 19, low: 12 }, GONE: Record<Tier, number> = { high: 90, low: 55 };
 const UP = new Vector3(0, 1, 0);
 
 function poseOf(v: Villager, seconds: number, still: boolean): Pose {
   const rest = v.does === "sit" ? sitPose(seconds) : standPose(seconds), moving = still ? 0 : Math.min(1, v.v / 0.6);
   let pose = moving === 0 ? rest : moving === 1 ? walkPose(v.phase, v.v) : blend(rest, walkPose(v.phase, v.v), moving);
-  if (v.does === "work") {
-    // Straightens up for a greeting.
-    const t = 1 - v.greet / GREETS, up = v.greet > 0 && !still ? smoothstep(0, 0.2, t) * (1 - smoothstep(0.85, 1, t)) : 0;
-    pose = up === 0 ? workPose(seconds) : blend(workPose(seconds), rest, up);
+  if (v.does === "work" || v.does === "direct") {
+    // Straightens up, or lets the arms down, for whoever comes to talk.
+    const busy = v.does === "work" ? workPose(seconds) : directPose(seconds), up = smoothstep(0, 1, v.rests);
+    pose = up === 0 ? busy : blend(busy, rest, up);
   }
   if (v.greet > 0 && !still) pose = wavePose(pose, 1 - v.greet / GREETS);
   pose.head.turn.premultiply(new Quaternion().setFromAxisAngle(UP, v.turn));

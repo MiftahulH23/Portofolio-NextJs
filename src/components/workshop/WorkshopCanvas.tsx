@@ -48,6 +48,7 @@ import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
 import { Robots } from "./traffic/Robots";
 import { Trains } from "./traffic/Trains";
+import { Vehicles } from "./traffic/Vehicles";
 import { Fields } from "./village/Fields";
 import { Marks } from "./village/Marks";
 import { Village } from "./village/Village";
@@ -83,7 +84,8 @@ function post(before: Courier, now: Courier) {
 /** The race by ear: the countdown, each arch, landing after a jump, and the end. */
 function sound(was: Heard, { race, state, courier, lanterns, rang }: RideRef) {
   const audio = getAudio(), before = was.race;
-  if (rang) audio.tram();
+  if (rang === "train") audio.tram();
+  else if (rang) audio.horn();
   if (was.air > 0 && state.air === 0) audio.bump();
   if (was.courier && courier) post(was.courier, courier);
   if (lanterns.filter(Boolean).length > was.lit) audio.chime();
@@ -196,6 +198,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
         <Arches ride={ride} tier={tier} />
         <Ramps ride={ride} />
         <Trains ride={ride} tier={tier} />
+        <Vehicles ride={ride} tier={tier} />
         <Robots ride={ride} tier={tier} />
         <Villagers ride={ride} tier={tier} />
         <Marks ride={ride} />

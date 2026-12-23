@@ -3,7 +3,7 @@ import { Vector3 } from "three";
 import { expect, test } from "vitest";
 import { gaitOf } from "@/world/workshop/gait";
 import { legPose } from "../Rider";
-import { blend, wavePose, GRIP_REACH, type Pose, ridePose, SEAT_HEIGHT, sitPose, SOLE_ON_PEDAL, standPose, walkPose, workPose } from "./poses";
+import { blend, wavePose, GRIP_REACH, type Pose, ridePose, SEAT_HEIGHT, sitPose, SOLE_ON_PEDAL, directPose, scooterPose, standPose, walkPose, workPose } from "./poses";
 
 const TURN = Array.from({ length: 48 }, (_, i) => i / 48);
 const end = (pose: Pose, part: keyof Pose, length: number) => new Vector3(0, -length, 0).applyQuaternion(pose[part].turn).add(pose[part].at);
@@ -130,4 +130,26 @@ test("somebody at work bends down from the hips, feet on the ground and hands lo
       expect(p[`hand_${s}`].at.z).toBeGreaterThan(0.2);
     }
   }
+});
+
+test("on a scooter the hands hold the grips and the feet stand on its floor", () => {
+  const p = scooterPose();
+  for (const [s, side] of [["l", 1], ["r", -1]] as const) {
+    const palm = new Vector3(0, -GRIP_REACH, 0).applyQuaternion(p[`hand_${s}`].turn).add(p[`hand_${s}`].at);
+    expect(palm.distanceTo(new Vector3(side * 0.32, 1.1, 0.42))).toBeLessThan(0.05);
+    expect(p[`foot_${s}`].at.y).toBeCloseTo(0.37, 2);
+    // The arm is as long as an arm.
+    expect(p[`forearm_${s}`].at.distanceTo(p[`hand_${s}`].at)).toBeCloseTo(0.35, 2);
+  }
+});
+
+test("directing traffic, both arms move, no hand goes near the belt while raised, and nothing jumps", () => {
+  let last = directPose(0), high = 0;
+  for (let t = 0.05; t < 12; t += 0.05) {
+    const p = directPose(t);
+    for (const k of ["hand_l", "hand_r"] as const) expect(p[k].at.distanceTo(last[k].at)).toBeLessThan(0.16);
+    high = Math.max(high, p.hand_r.at.y);
+    last = p;
+  }
+  expect(high).toBeGreaterThan(2);
 });

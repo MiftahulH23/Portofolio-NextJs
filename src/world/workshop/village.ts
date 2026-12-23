@@ -24,9 +24,13 @@ const SOLID: Record<Building["kind"], [number, number, number][]> = {
 /** A spot measured from a building: `left` of it and `ahead` of its front. */
 export const from = ({ x, z, turn }: { x: number; z: number; turn: number }, left: number, ahead: number) => ({ x: x + Math.cos(turn) * left + Math.sin(turn) * ahead, z: z - Math.sin(turn) * left + Math.cos(turn) * ahead });
 
+/** Scooters left beside a building: to the left, forward, and how they are turned. */
+const PARKED_BESIDE: Partial<Record<Building["kind"], [number, number, number][]>> = { stall: [[4.1, 0.9, 0.5], [5.2, 0.7, 0.35]], mosque: [[4.6, 7.9, 2.9], [5.8, 7.8, 3.05]] };
+export const scootersOf = (buildings: readonly Building[]) => buildings.flatMap((b) => (PARKED_BESIDE[b.kind] ?? []).map(([left, ahead, turn]) => ({ ...from(b, left, ahead), turn: b.turn + turn })));
+
 function building(net: RoadNet, kind: Building["kind"], at: { x: number; z: number }, turn?: number): Building {
   const { pos } = net.nearestOn("loop", at.x, at.z), place = { x: at.x, z: at.z, turn: turn ?? Math.atan2(pos.x - at.x, pos.z - at.z) };
-  return { kind, ...place, circles: SOLID[kind].map(([left, ahead, r]) => ({ ...from(place, left, ahead), r })) };
+  return { kind, ...place, circles: [...SOLID[kind], ...(PARKED_BESIDE[kind] ?? []).map(([left, ahead]): [number, number, number] => [left, ahead, 0.6])].map(([left, ahead, r]) => ({ ...from(place, left, ahead), r })) };
 }
 
 /** Where the loop passes the western end of the bridge. */

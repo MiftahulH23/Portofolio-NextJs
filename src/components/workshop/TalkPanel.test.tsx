@@ -42,6 +42,12 @@ test("the bank employee opens the card about work, which waits to be read", asyn
   expect(worldStore.getState()).toMatchObject({ card: "experience", asked: true });
 });
 
+test("the man at the guard post opens the card with the ways to get in touch, and says so", async () => {
+  show({ who: "guard", line: 1 });
+  await userEvent.click(screen.getByRole("button", { name: "See the contact details" }));
+  expect(worldStore.getState()).toMatchObject({ card: "contact", asked: true });
+});
+
 test("the offer names whom to talk to", async () => {
   const start = vi.fn();
   renderWithLanguage(<TalkOffer who="imam" onStart={start} />);

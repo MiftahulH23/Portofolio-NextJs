@@ -72,6 +72,31 @@ export function workPose(t: number): Pose {
   return Object.assign(body, ...parts);
 }
 
+/** A scooter's grips, its floor for the feet, and where its rider sits. */
+const SCOOTER = { grip: new Vector3(0.32, 1.1, 0.42), floor: new Vector3(0.15, 0.37, 0.2), seat: new Vector3(0, 0.96, -0.24) };
+/** Riding a scooter, sitting up. */
+export function scooterPose(): Pose {
+  const body = upright(SCOOTER.seat.clone(), 0.17, 0.95);
+  const parts = SIDES.map(([s, side]) => {
+    const shoulder = shoulderOf(body.chest, side), grip = SCOOTER.grip.clone().setX(SCOOTER.grip.x * side), hand = about(X, REACH_DOWN - Math.PI / 2).multiply(about(Y, (-side * Math.PI) / 2));
+    const wrist = DOWN.clone().multiplyScalar(-GRIP_REACH).applyQuaternion(hand).add(grip), elbow = joint(shoulder, wrist, ARM, new Vector3(side * 0.7, -1, -0.2));
+    return { ...leg(s, SCOOTER.seat.clone().setX(side * HIP_X), SCOOTER.floor.clone().setX(SCOOTER.floor.x * side), 0, side * 0.1), [`upperarm_${s}`]: { at: shoulder, turn: toward(shoulder, elbow) }, [`forearm_${s}`]: { at: elbow, turn: toward(elbow, wrist) }, [`hand_${s}`]: { at: wrist, turn: hand } };
+  });
+  return Object.assign(body, ...parts);
+}
+
+/** Directing traffic by hand: one arm out while the other waves people on, then a hand raised to stop. */
+export function directPose(t: number): Pose {
+  const pose = standPose(t), k = t % 9, on = smoothstep(0.3, 1.1, k) * (1 - smoothstep(4.4, 5.2, k)), halt = smoothstep(5.3, 6.1, k) * (1 - smoothstep(8, 8.8, k)), beckon = 0.5 - 0.5 * Math.cos(k * 3.4);
+  const arm = (s: Side, upper: Quaternion, lower: Quaternion, palm: number) => {
+    const shoulder = pose[`upperarm_${s}`].at, elbow = DOWN.clone().multiplyScalar(ARM).applyQuaternion(upper).add(shoulder), wrist = DOWN.clone().multiplyScalar(ARM).applyQuaternion(lower).add(elbow), turn = lower.clone().multiply(about(Y, palm));
+    return { [`upperarm_${s}`]: { at: shoulder, turn: upper }, [`forearm_${s}`]: { at: elbow, turn }, [`hand_${s}`]: { at: wrist, turn: turn.clone() } } as Partial<Pose>;
+  };
+  const waving = { ...pose, ...arm("l", about(Z, 1.5), about(Z, 1.55), 0), ...arm("r", about(Z, -1.3), about(Z, -1.6 - 1.2 * beckon), -Math.PI / 2) };
+  const stopping = { ...pose, ...arm("r", about(X, -2.1), about(X, -2.75), Math.PI) };
+  return on > 0 ? blend(pose, waving, on) : halt > 0 ? blend(pose, stopping, halt) : pose;
+}
+
 const TOP = HIPS - 0.02, TAU = Math.PI * 2;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The smaller of two, rounded off where they cross. */

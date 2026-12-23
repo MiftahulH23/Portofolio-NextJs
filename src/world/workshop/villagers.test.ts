@@ -25,6 +25,7 @@ const ahead = (v: Villager, d: number) => ({ x: v.x + Math.sin(v.heading) * d, z
 test("a village full of people: some walk, some stand, some sit, some work", () => {
   const all = people(), count = (does: Villager["does"]) => all.filter((v) => v.does === does).length;
   expect(all.length).toBeLessThanOrEqual(20);
+  expect(count("direct")).toBe(1);
   expect(all.length).toBeGreaterThanOrEqual(15);
   expect(count("walk")).toBeGreaterThanOrEqual(4);
   expect(count("stand")).toBeGreaterThanOrEqual(4);

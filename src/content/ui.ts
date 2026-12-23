@@ -154,7 +154,7 @@ export const uiEn = {
       waveKey: "Press Space to wave and see what happens",
       waveTouch: "Wave and see what happens",
       mount: { off: "Get off", on: "Get on" },
-      talk: { start: "Talk to: {who}", enter: "Enter", next: "Next", done: "Done", close: "Close conversation", step: "Sentence {n} of {total}", project: "See the project", card: "See the experience" },
+      talk: { start: "Talk to: {who}", enter: "Enter", next: "Next", done: "Done", close: "Close conversation", step: "Sentence {n} of {total}", project: "See the project", card: { experience: "See the experience", contact: "See the contact details" } },
       race: {
         title: "Dusk Race",
         start: "Start the race",
@@ -457,7 +457,7 @@ export const uiId: UiStrings = {
       waveKey: "Tekan Spasi untuk melambai, dan lihat yang terjadi",
       waveTouch: "Melambailah, dan lihat yang terjadi",
       mount: { off: "Turun", on: "Naik" },
-      talk: { start: "Ngobrol: {who}", enter: "Enter", next: "Lanjut", done: "Selesai", close: "Tutup obrolan", step: "Kalimat {n} dari {total}", project: "Lihat proyeknya", card: "Lihat pengalaman kerja" },
+      talk: { start: "Ngobrol: {who}", enter: "Enter", next: "Lanjut", done: "Selesai", close: "Tutup obrolan", step: "Kalimat {n} dari {total}", project: "Lihat proyeknya", card: { experience: "Lihat pengalaman kerja", contact: "Lihat kontaknya" } },
       race: {
         title: "Balap Senja",
         start: "Mulai balapan",

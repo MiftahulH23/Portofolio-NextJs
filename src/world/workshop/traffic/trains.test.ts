@@ -6,7 +6,7 @@ import { machineSolids } from "../machines";
 import { createNet } from "../net";
 import { GATE_POSTS } from "../ride";
 import { pointAt } from "../road";
-import { CAR, carsOf, createTrains, park, solidsOf, stepTrains, type Train, TRAINS } from "./trains";
+import { CAR, carsOf, createTraffic, createTrains, fewer, FORM, park, solidsOf, stepTrains, type Train, TRAINS } from "./trains";
 
 const net = createNet(), layout = createLayout(net, machineSolids(en)), FAR = { x: 900, z: 900, v: 0 };
 const fresh = () => createTrains(net);
@@ -104,3 +104,60 @@ test("for a game they stand beside the road, clear of everything, and come back 
     expect(Math.abs(t.side)).toBeLessThan(5);
   });
 });
+
+const others = () => createTraffic(net).slice(TRAINS);
+
+test("three scooters and two cars share the road with the trains; a light version has fewer", () => {
+  const kinds = (all: Train[]) => (["train", "scooter", "car"] as const).map((k) => all.filter((t) => t.kind === k).length);
+  expect(kinds(createTraffic(net))).toEqual([4, 3, 2]);
+  expect(kinds(fewer(createTraffic(net)))).toEqual([4, 2, 1]);
+});
+
+test("everybody keeps to the lane and to a distance, for a whole lap", () => {
+  const all = createTraffic(net), from = all.map((t) => t.s), solid = [...layout.obstacles.circles, ...GATE_POSTS];
+  let least = Infinity, tick = 0;
+  run(all, net.loop.length / 4.4, FAR, false, () => {
+    for (const t of all) expect(t.side).toBeCloseTo(3, 5);
+    if (tick++ % 10) return;
+    const taken = all.map((t) => solidsOf(net, t));
+    taken.forEach((a, i) => taken.forEach((b, k) => k > i && a.forEach((p) => b.forEach((q) => (least = Math.min(least, Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r))))));
+    for (const c of taken.flat()) for (const o of solid) if (Math.abs(c.x - o.x) < 3) expect(Math.hypot(c.x - o.x, c.z - o.z)).toBeGreaterThan(c.r + o.r);
+  });
+  expect(least).toBeGreaterThan(1.5);
+  all.forEach((t, i) => expect(t.s - from[i]).toBeGreaterThan(net.loop.length * 0.9));
+}, 20_000);
+
+test.each(["scooter", "car"] as const)("a %s waits for somebody in its way, honks once, and goes round without touching", (kind) => {
+  const t = others().find((o) => o.kind === kind)!, bike = inFront(t, 14), start = t.s;
+  expect(run([t], 4, bike)).toBe(1);
+  expect(t.v).toBeLessThan(0.3);
+  let nearest = Infinity;
+  run([t], 16, bike, false, () => solidsOf(net, t).forEach((c) => (nearest = Math.min(nearest, Math.hypot(c.x - bike.x, c.z - bike.z) - c.r))));
+  expect(t.s).toBeGreaterThan(start + 30);
+  expect(nearest).toBeGreaterThan(0.6);
+  expect(t.side).toBeCloseTo(3, 0);
+});
+
+test("nobody holds up a car or a scooter for good either, and none of them leaves the road", () => {
+  for (const kind of ["scooter", "car"] as const) for (let s = 0; s < net.loop.length; s += 47) for (const side of [-4, -2, 0, 1, 2, 3, 4.5]) {
+    const t = others().find((o) => o.kind === kind)!, { pos, tan } = pointAt(net.loop, s), l = Math.hypot(tan.x, tan.z);
+    Object.assign(t, { s: s - 20 });
+    run([t], 22, { x: pos.x + (tan.z / l) * side, z: pos.z - (tan.x / l) * side, v: 0 }, false, () => expect(Math.abs(t.side) + FORM[kind].half).toBeLessThan(5.8));
+    expect(t.s, `${kind} ${s} ${side}`).toBeGreaterThan(s + 8);
+  }
+}, 20_000);
+
+test("wherever they are when a game begins, all of them find room beside the road, apart from each other", () => {
+  const all = createTraffic(net);
+  for (let k = 0; k < 6; k++) {
+    run(all, 23);
+    park(net, layout, all);
+    const taken = all.map((t) => solidsOf(net, t));
+    taken.forEach((a, i) => a.forEach((p) => {
+      expect(Math.abs(net.nearestOn("loop", p.x, p.z).lateral) - p.r).toBeGreaterThan(5.9);
+      expect(Math.abs(net.nearestOn("bridge", p.x, p.z).lateral) - p.r).toBeGreaterThan(5.9);
+      for (const o of [...layout.obstacles.circles, ...GATE_POSTS]) expect(Math.hypot(p.x - o.x, p.z - o.z)).toBeGreaterThan(p.r + o.r);
+      taken.forEach((b, j) => j > i && b.forEach((q) => expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(p.r + q.r + 1)));
+    }));
+  }
+}, 20_000);
