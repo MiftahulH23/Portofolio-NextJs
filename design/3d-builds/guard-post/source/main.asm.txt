@@ -1,0 +1,20 @@
+partdown 2
+assembly "Guard post" {
+  use timber = part("timber.part")
+  use feet = part("feet.part")
+  use planks = part("planks.part")
+  use mat = part("mat.part")
+  use roof = part("roof.part")
+  use carving = part("carving.part")
+  use lamp_shade = part("lamp_shade.part")
+  use lamp_bulb = part("lamp_bulb.part")
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  joint j1 = fixed(origin, timber.base, same_way: true)
+  joint j2 = fixed(origin, feet.base, same_way: true)
+  joint j3 = fixed(origin, planks.base, same_way: true)
+  joint j4 = fixed(origin, mat.base, same_way: true)
+  joint j5 = fixed(origin, roof.base, same_way: true)
+  joint j6 = fixed(origin, carving.base, same_way: true)
+  joint j7 = fixed(origin, lamp_shade.base, same_way: true)
+  joint j8 = fixed(origin, lamp_bulb.base, same_way: true)
+}

@@ -2,20 +2,30 @@ import { DoubleSide, MeshStandardMaterial } from "three";
 import type { Building } from "@/world/workshop/village";
 import { LINE } from "@/world/workshop/yards";
 import { Batch } from "../Batch";
-import { BRASS, CREAM, DARK_WOOD, GREEN, MUSTARD, RED, STONE, WOOD } from "../shapes";
+import { BLUE, BRASS, CREAM, DARK_WOOD, GREEN, MUSTARD, RED, STONE, WOOD } from "../shapes";
 
 const FLAT = Math.PI / 2, TILE = 0x9a4a32, FAR_TILE = 0x83402d, FAR_WALL = 0xd8c6a2;
 
+function stall(b: Batch) {
+  for (const x of [-2.3, 2.3]) for (const z of [-1.6, 1.2]) b.box(DARK_WOOD, [0.16, 2.8, 0.16], [x, 1.4, z]);
+  b.box(WOOD, [4.6, 1.2, 0.1], [0, 0.6, -1.6]).box(WOOD, [4.2, 1, 0.6], [0, 0.5, 0.6]).box(TILE, [5.4, 0.16, 4], [0, 3, 0], [0.16, 0, 0]);
+}
+
 /** Plain versions of the fixed buildings, for as long as the models are not there. */
 export const PLAIN: Record<Building["kind"], (b: Batch) => void> = {
+  stall, coffee: stall,
+  guardPost(b) {
+    for (const x of [-1.4, 1.4]) for (const z of [-1.2, 1.2]) b.box(DARK_WOOD, [0.16, 2.9, 0.16], [x, 1.45, z]);
+    b.box(WOOD, [3, 0.2, 2.6], [0, 0.35, 0]).box(WOOD, [3, 0.9, 0.1], [0, 0.9, -1.2]).box(TILE, [3.7, 0.2, 3.4], [0, 3, 0]).cone(TILE, 1.9, 1, [0, 3.6, 0], 4);
+  },
+  truck(b) {
+    b.box(BLUE, [1.9, 1.5, 1.5], [0, 1.35, 1.5]).box(WOOD, [2, 0.7, 3], [0, 1.1, -0.8]).box(DARK_WOOD, [1.8, 0.3, 4.6], [0, 0.6, 0]);
+    for (const x of [-0.85, 0.85]) for (const z of [-1.4, 1.5]) b.cylinder(DARK_WOOD, [0.42, 0.42, 0.25], [x, 0.42, z], [0, 0, FLAT]);
+  },
   mosque(b) {
     b.box(STONE, [9.6, 0.5, 11.4], [0, 0.15, 1]).box(CREAM, [9, 4, 9], [0, 2.3, 0]).box(GREEN, [10, 0.4, 10], [0, 4.4, 0]).box(GREEN, [6, 1.6, 6], [0, 5.2, 0]);
     b.ball(GREEN, 2, [0, 6.6, 0]).cone(BRASS, 0.2, 1.4, [0, 9.2, 0]);
     b.cylinder(CREAM, [0.6, 0.8, 11], [-4, 5.5, -4]).ball(GREEN, 0.8, [-4, 11.4, -4]);
-  },
-  stall(b) {
-    for (const x of [-2.3, 2.3]) for (const z of [-1.6, 1.2]) b.box(DARK_WOOD, [0.16, 2.8, 0.16], [x, 1.4, z]);
-    b.box(WOOD, [4.6, 1.2, 0.1], [0, 0.6, -1.6]).box(WOOD, [4.2, 1, 0.6], [0, 0.5, 0.6]).box(TILE, [5.4, 0.16, 4], [0, 3, 0], [0.16, 0, 0]);
   },
   teaCart(b) {
     b.box(GREEN, [1.6, 0.7, 0.8], [0, 0.75, 0]).box(RED, [1.7, 0.1, 1], [0, 2.2, 0]);
@@ -57,3 +67,41 @@ export function hen(b: Batch) {
 }
 
 export const painted = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: DoubleSide });
+
+/** A shelter on posts to rest in from the work, open to the front (+Z), its roof of thatch. */
+export function fieldHut(b: Batch) {
+  const THATCH = 0x9a8250, BAMBOO = 0xb59a5e;
+  for (const x of [-1.15, 1.15]) for (const z of [-0.9, 0.9]) b.cylinder(BAMBOO, [0.06, 0.07, 2.9], [x, 1.45, z], undefined, 6);
+  b.box(DARK_WOOD, [2.6, 0.1, 2.1], [0, 1.02, 0]).box(BAMBOO, [2.4, 0.06, 0.06], [0, 1.5, -0.9]);
+  for (const x of [-1.15, 1.15]) b.box(BAMBOO, [0.06, 0.06, 1.8], [x, 1.5, 0]);
+  for (let i = 0; i < 7; i++) b.box(i % 2 ? WOOD : BAMBOO, [0.3, 0.44, 0.03], [-0.99 + i * 0.33, 1.29, -0.9]);
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) b.box(THATCH, [3.2, 0.1, 0.78], [0, 3.42 - k * 0.36, s * (0.32 + k * 0.47)], [s * 0.66, 0, 0]);
+  b.box(0x7d6840, [3.3, 0.16, 0.3], [0, 3.64, 0]);
+  for (let i = 0; i < 3; i++) b.box(DARK_WOOD, [0.7, 0.05, 0.2], [0, 0.35 + i * 0.25, 1.62 - i * 0.2]);
+}
+
+/** An old shirt and a hat on two sticks, to keep the birds off. */
+export function scarecrow(b: Batch, k: number) {
+  const shirt = [0x7d3b35, 0x4f6474, 0x8a7440][k % 3];
+  b.box(DARK_WOOD, [0.07, 2.5, 0.07], [0, 1.25, 0]).box(DARK_WOOD, [1.7, 0.06, 0.06], [0, 1.82, 0]);
+  b.cylinder(shirt, [0.2, 0.32, 0.85], [0, 1.5, 0], undefined, 8);
+  for (const s of [-1, 1]) b.cylinder(shirt, [0.1, 0.15, 0.55], [s * 0.44, 1.78, 0], [0, 0, s * 1.5], 7);
+  b.ball(0xc2a878, 0.17, [0, 2.12, 0], [1, 1.15, 1], 1).cone(0xb89a58, 0.42, 0.24, [0, 2.36, 0], 10);
+}
+
+/** A white egret wading, or with its bill down in the water. */
+export function egret(b: Batch, feeding: boolean) {
+  const white = 0xf2ede2, head: [number, number, number] = feeding ? [0, 0.2, 0.52] : [0, 0.86, 0.24];
+  b.ball(white, 0.17, [0, 0.46, 0], [0.75, 0.8, 1.5], 1);
+  b.box(white, feeding ? [0.05, 0.05, 0.42] : [0.05, 0.42, 0.05], feeding ? [0, 0.36, 0.36] : [0, 0.68, 0.2], feeding ? [0.6, 0, 0] : [0.12, 0, 0]);
+  b.ball(white, 0.065, head, [0.9, 0.9, 1.4], 1).box(0xc99a3a, [0.02, 0.02, 0.16], [0, head[1] - (feeding ? 0.07 : 0.01), head[2] + 0.13], [feeding ? 0.8 : 0.1, 0, 0]);
+  for (const x of [-0.05, 0.05]) b.box(0x3a3330, [0.02, 0.38, 0.02], [x, 0.16, 0]);
+}
+
+/** A bunch of oil palm fruit: dark and orange, with a cut stalk. */
+export function bunch(b: Batch, k: number) {
+  const tone = [0x9c3d1c, 0x7a2c18, 0xb3581f][k % 3];
+  b.ball(tone, 0.3, [0, 0, 0], [1, 1.15, 0.92], 1);
+  for (let i = 0; i < 7; i++) b.ball(i % 3 ? 0x4c1c14 : 0xc9702a, 0.12, [Math.cos(i * 0.9) * 0.24, (i % 3) * 0.14 - 0.14, Math.sin(i * 0.9) * 0.22], [1, 1, 1], 0);
+  b.box(0x8a7a4a, [0.09, 0.24, 0.09], [0, 0.4, 0]);
+}

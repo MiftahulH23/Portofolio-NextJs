@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { type Camera, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "three";
+import { type BufferGeometry, type Camera, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Tier } from "@/world/store";
 import { CAR, TRAINS } from "@/world/workshop/traffic/trains";
 import { glowTexture } from "../../world/painters/signs";
@@ -13,6 +14,7 @@ import { onePiece } from "../instances";
 import { ModelBoundary } from "../ModelBoundary";
 import type { RideRef } from "../ride-ref";
 import { BRASS, CREAM, DARK_WOOD, GREEN, WOOD } from "../shapes";
+import { bunch } from "../village/stand-ins";
 import { useModel } from "../useModel";
 import { distanceInView, filler, standAt } from "./many";
 
@@ -22,6 +24,29 @@ const NEAR: Record<Tier, number> = { high: 46, low: 24 }, GONE = 150;
 const LAMP = 0xfff1c9;
 /** Fresh each time, as the caller disposes them. */
 const paint = () => weather(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 }), 0.8);
+
+/** Height of a wagon's floor. */
+const FLOOR = 0.68;
+/** Sacks of rice, laid crosswise in three layers. */
+function sacks() {
+  const b = new Batch(8), JUTE = [0xd8c49a, 0xcbb487, 0xe0cfa8];
+  for (const [i, [x, y, z]] of ([[-0.29, 0, -0.66], [0.29, 0, -0.66], [-0.29, 0, -0.22], [0.29, 0, -0.22], [-0.29, 0, 0.22], [0.29, 0, 0.22], [-0.29, 0, 0.66], [0.29, 0, 0.66], [-0.24, 1, -0.44], [0.27, 1, -0.44], [-0.27, 1, 0], [0.25, 1, 0.02], [-0.25, 1, 0.45], [0.27, 1, 0.44], [0.02, 2, -0.24], [-0.03, 2, 0.24]] as const).entries()) {
+    const turn = ((i * 7) % 5) * 0.05 - 0.1, at: [number, number, number] = [x, FLOOR + 0.13 + y * 0.215, z];
+    b.ball(JUTE[i % 3], 0.3, at, [1, 0.46, 0.76], 1).box(0x8a5a3a, [0.012, 0.16, 0.14], [x + Math.cos(turn) * (x > 0 ? 0.28 : -0.28), at[1], z], [0, turn, 0]);
+  }
+  return b.build();
+}
+/** Bunches of oil palm fruit, heaped. */
+function fruit() {
+  const b = new Batch(6);
+  for (const [i, [x, y, z]] of ([[-0.3, 0, -0.68], [0.28, 0, -0.62], [-0.27, 0, -0.1], [0.31, 0, -0.04], [-0.3, 0, 0.46], [0.27, 0, 0.52], [0, 0.32, -0.36], [-0.05, 0.34, 0.2], [0.03, 0.28, 0.72]] as const).entries()) bunch(b.from({ at: [x, FLOOR + 0.24 + y, z], turn: [i, i * 2.3, i * 0.7], scale: 0.92 }), i);
+  return b.build();
+}
+const loaded = (wagon: BufferGeometry, load: BufferGeometry) => {
+  const g = mergeGeometries([wagon, load]);
+  load.dispose();
+  return g;
+};
 
 /** Far off, and as a shadow: a few boxes with the same outline. */
 function plainCars() {
@@ -65,8 +90,9 @@ function Plain({ ride, near, tier }: { ride: RideRef; near: number; tier: Tier }
 function Fine({ ride, near }: { ride: RideRef; near: number }) {
   const model = useModel("/models/cargo-train.glb");
   const m = useMemo(() => {
-    const look = paint(), shapes = ["engine", "wagon_crates", "wagon_harvest", "wheel"].map((n) => onePiece(model, n)), [engine, crates, harvest, wheels] = shapes.map((g, i) => filler(g, look, i === 3 ? CARS * 4 : TRAINS));
-    const kinds = [engine, crates, harvest], all = [...kinds, wheels], at = new Matrix4(), wheel = new Matrix4(), roll = new Matrix4();
+    const look = paint(), wagon = onePiece(model, "wagon"), shapes = [onePiece(model, "engine"), loaded(wagon, sacks()), loaded(wagon, fruit()), onePiece(model, "wheel")], [engine, rice, palm, wheels] = shapes.map((g, i) => filler(g, look, i === 3 ? CARS * 4 : TRAINS));
+    wagon.dispose();
+    const kinds = [engine, rice, palm], all = [...kinds, wheels], at = new Matrix4(), wheel = new Matrix4(), roll = new Matrix4();
     for (const f of all) f.mesh.receiveShadow = true;
     const draw = (camera: Camera) => {
       all.forEach((f) => f.clear());

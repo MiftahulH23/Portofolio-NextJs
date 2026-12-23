@@ -96,6 +96,12 @@ export const LOOKS: Record<LookId, Look> = {
   tea: { height: 0.95, skin: SKIN[1], top: 0xd2b45c, bottom: 0x474036, shoes: 0x3a2c20, head: { shape: "peci", color: BLACK }, apron: 0x3d6a55 },
   cleaner: { height: 0.95, skin: SKIN[3], top: 0xd07a2e, bottom: 0x3a4148, shoes: 0x2d2620, head: { shape: "hair", color: BLACK }, hat: 0xb99a62, long: true },
   banker: { height: 0.97, skin: SKIN[0], top: 0xe6e2d6, bottom: 0x262b38, shoes: 0x1c1816, head: { shape: "hair", color: BLACK }, long: true },
+  paddy: { height: 0.94, skin: SKIN[3], top: 0x4d5f7a, bottom: 0x5a4a36, shoes: 0x3a2c20, head: { shape: "hair", color: BLACK }, hat: 0xcdb070, long: true, bare: true },
+  planter: { height: 0.9, skin: SKIN[1], top: 0x9a4f45, bottom: 0x3f3a34, shoes: 0x3a2c20, head: { shape: "veil", color: 0xb9a58c }, hat: 0xc2a260, long: true },
+  harvester: { height: 0.97, skin: SKIN[1], top: 0x5e7048, bottom: 0x3d3a35, shoes: 0x2a2420, head: { shape: "hair", color: BLACK }, hat: 0xb7985a, long: true },
+  loader: { height: 0.96, skin: SKIN[3], top: 0x8a6f4a, bottom: 0x39424d, shoes: 0x2a2420, head: { shape: "hair", color: BLACK } },
+  guard: { height: 0.95, skin: SKIN[0], top: 0x3f5470, bottom: 0x6b3f34, shoes: 0x4a382a, head: { shape: "peci", color: BLACK }, long: true, tunic: true, skirt: true },
+  brewer: { height: 0.96, skin: SKIN[1], top: 0x6d4a35, bottom: 0x33363c, shoes: 0x2b221d, head: { shape: "hair", color: BLACK }, apron: 0xc9bfa8 },
   grandmother: { height: 0.86, skin: SKIN[0], top: 0x6f5a86, bottom: 0x4a3a30, shoes: 0x4a3530, head: { shape: "veil", color: 0xd9d0c0 }, long: true, tunic: true, skirt: true },
 };
 

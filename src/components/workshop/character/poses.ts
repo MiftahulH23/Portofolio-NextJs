@@ -61,6 +61,17 @@ export function sitPose(t: number): Pose {
   return Object.assign(body, ...parts);
 }
 
+/** Bent over work near the ground, now one hand lower, now the other. */
+export function workPose(t: number): Pose {
+  const dip = Math.sin(t * 1.1), hips = new Vector3(0, HIPS - 0.16, -0.16), body = upright(hips, 1.02 + dip * 0.05, 0.62);
+  const parts = SIDES.map(([s, side]) => {
+    const shoulder = shoulderOf(body.chest, side), reach = 0.5 + 0.5 * Math.sin(t * 2.2 + side * 1.4);
+    const wrist = new Vector3(side * (0.17 - 0.06 * reach), shoulder.y - 0.56 - 0.09 * reach, shoulder.z + 0.16 + 0.1 * reach), elbow = joint(shoulder, wrist, ARM, new Vector3(side * 0.7, 0, -1)), turn = toward(elbow, wrist);
+    return { ...leg(s, hips.clone().setX(side * HIP_X), new Vector3(side * 0.17, 0, side * 0.12), 0, side * 0.12), [`upperarm_${s}`]: { at: shoulder, turn: toward(shoulder, elbow) }, [`forearm_${s}`]: { at: elbow, turn }, [`hand_${s}`]: { at: wrist, turn: turn.clone() } };
+  });
+  return Object.assign(body, ...parts);
+}
+
 const TOP = HIPS - 0.02, TAU = Math.PI * 2;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The smaller of two, rounded off where they cross. */

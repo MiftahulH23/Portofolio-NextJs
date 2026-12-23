@@ -1,0 +1,63 @@
+partdown 2
+part "Posts and cross beams" {
+  material "Merbau" (density: 0.0008 g/mm3)
+  color "#7a4d2e"
+  made by saw then glue
+  sketch bed_post_plan on xy(980) {
+    s0 = rect(40, 80, center: [950, 2290])
+  }
+  bed_post = extrude(bed_post_plan, 620)
+  sketch bed_post_2_plan on xy(980) {
+    s0 = rect(40, 80, center: [-950, 2290])
+  }
+  bed_post_2 = extrude(bed_post_2_plan, 620)
+  sketch bed_post_3_plan on xy(980) {
+    s0 = rect(40, 80, center: [950, 1310])
+  }
+  bed_post_3 = extrude(bed_post_3_plan, 620)
+  sketch bed_post_4_plan on xy(980) {
+    s0 = rect(40, 80, center: [-950, 1310])
+  }
+  bed_post_4 = extrude(bed_post_4_plan, 620)
+  sketch bed_post_5_plan on xy(980) {
+    s0 = rect(40, 80, center: [950, 310])
+  }
+  bed_post_5 = extrude(bed_post_5_plan, 620)
+  sketch bed_post_6_plan on xy(980) {
+    s0 = rect(40, 80, center: [-950, 310])
+  }
+  bed_post_6 = extrude(bed_post_6_plan, 620)
+  sketch bed_post_7_plan on xy(980) {
+    s0 = rect(40, 80, center: [950, -660])
+  }
+  bed_post_7 = extrude(bed_post_7_plan, 620)
+  sketch bed_post_8_plan on xy(980) {
+    s0 = rect(40, 80, center: [-950, -660])
+  }
+  bed_post_8 = extrude(bed_post_8_plan, 620)
+  sketch tail_post_plan on xy(980) {
+    s0 = rect(80, 30, center: [-460, 2345])
+  }
+  tail_post = extrude(tail_post_plan, 590)
+  sketch tail_post_2_plan on xy(980) {
+    s0 = rect(80, 30, center: [460, 2345])
+  }
+  tail_post_2 = extrude(tail_post_2_plan, 590)
+  sketch cross_beam_plan on xy(900) {
+    s0 = rect(1900, 100, center: [0, 2100])
+  }
+  cross_beam = extrude(cross_beam_plan, 65)
+  sketch cross_beam_2_plan on xy(900) {
+    s0 = rect(1900, 100, center: [0, 700])
+  }
+  cross_beam_2 = extrude(cross_beam_2_plan, 65)
+  sketch cross_beam_3_plan on xy(900) {
+    s0 = rect(1900, 100, center: [0, -450])
+  }
+  cross_beam_3 = extrude(cross_beam_3_plan, 65)
+  sketch head_cap_plan on xy(1750) {
+    s0 = rect(1960, 80, center: [0, -680])
+  }
+  head_cap = extrude(head_cap_plan, 50)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

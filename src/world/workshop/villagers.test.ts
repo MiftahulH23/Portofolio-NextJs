@@ -3,6 +3,8 @@ import { expect, test } from "vitest";
 import { en } from "@/content/en";
 import { addressesOf } from "./courier/addresses";
 import { createLayout } from "./layout";
+import { groundHeight } from "./island";
+import { inPlot } from "./fields";
 import { machineSolids } from "./machines";
 import { createNet } from "./net";
 import { PAVEMENT, pavementGap } from "./village";
@@ -20,13 +22,14 @@ const run = (all: Villager[], seconds: number, visitor: { x: number; z: number }
 const walkers = (all: Villager[]) => all.filter((v) => v.does === "walk");
 const ahead = (v: Villager, d: number) => ({ x: v.x + Math.sin(v.heading) * d, z: v.z + Math.cos(v.heading) * d });
 
-test("a dozen people: some walk, some stand, some sit", () => {
+test("a village full of people: some walk, some stand, some sit, some work", () => {
   const all = people(), count = (does: Villager["does"]) => all.filter((v) => v.does === does).length;
-  expect(all.length).toBeGreaterThanOrEqual(10);
-  expect(all.length).toBeLessThanOrEqual(14);
+  expect(all.length).toBeLessThanOrEqual(20);
+  expect(all.length).toBeGreaterThanOrEqual(15);
   expect(count("walk")).toBeGreaterThanOrEqual(4);
   expect(count("stand")).toBeGreaterThanOrEqual(4);
   expect(count("sit")).toBeGreaterThanOrEqual(1);
+  expect(count("work")).toBeGreaterThanOrEqual(2);
   expect(new Set(all.map((v) => v.look)).size).toBe(all.length);
 });
 
@@ -74,6 +77,13 @@ test("a bike left on the pavement is not walked through, and nobody is stuck bet
   let far = 0;
   run(all, 20, FAR, [], () => (far = Math.max(far, away(v, at))));
   expect(far).toBeGreaterThan(5);
+});
+
+test("whoever plants rice stands in the mud of a plot, everybody else on firm ground", () => {
+  const all = people(), planter = all.find((v) => v.look === "planter")!;
+  expect(inPlot(planter.x, planter.z)).toBe(true);
+  expect(groundHeight(net, planter.x, planter.z) - planter.y).toBeGreaterThan(0.3);
+  for (const v of all) if (v !== planter) expect(inPlot(v.x, v.z), v.look).toBe(false);
 });
 
 test("the bell turns the heads of those near, who wave; then they go on", () => {

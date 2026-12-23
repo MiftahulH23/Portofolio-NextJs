@@ -1,0 +1,92 @@
+partdown 2
+part "Floor, half walls and seat" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  sketch floor_plan on xy(400) {
+    s0 = rect(288, 2600, center: [-1350, 0])
+    s1 = rect(288, 2600, center: [-1050, 0])
+    s2 = rect(288, 2600, center: [-750, 0])
+    s3 = rect(288, 2600, center: [-450, 0])
+    s4 = rect(288, 2600, center: [-150, 0])
+    s5 = rect(288, 2600, center: [150, 0])
+    s6 = rect(288, 2600, center: [450, 0])
+    s7 = rect(288, 2600, center: [750, 0])
+    s8 = rect(288, 2600, center: [1050, 0])
+    s9 = rect(288, 2600, center: [1350, 0])
+  }
+  floor = extrude(floor_plan, 50)
+  sketch step_plan on xy(180) {
+    s0 = rect(1200, 340, center: [0, -1550])
+  }
+  step = extrude(step_plan, 50)
+  // Half walls of upright planks
+  sketch back_wall_plan on xz(-1220) {
+    s0 = rect(282.6667, 800, center: [-1186.6667, 850])
+    s1 = rect(282.6667, 800, center: [-890, 850])
+    s2 = rect(282.6667, 800, center: [-593.3333, 850])
+    s3 = rect(282.6667, 800, center: [-296.6667, 850])
+    s4 = rect(282.6667, 800, center: [0, 850])
+    s5 = rect(282.6667, 800, center: [296.6667, 850])
+    s6 = rect(282.6667, 800, center: [593.3333, 850])
+    s7 = rect(282.6667, 800, center: [890, 850])
+    s8 = rect(282.6667, 800, center: [1186.6667, 850])
+  }
+  back_wall = extrude(back_wall_plan, 40)
+  sketch left_wall_plan on yz(-1420) {
+    s0 = rect(269.75, 800, center: [-993.125, 850])
+    s1 = rect(269.75, 800, center: [-709.375, 850])
+    s2 = rect(269.75, 800, center: [-425.625, 850])
+    s3 = rect(269.75, 800, center: [-141.875, 850])
+    s4 = rect(269.75, 800, center: [141.875, 850])
+    s5 = rect(269.75, 800, center: [425.625, 850])
+    s6 = rect(269.75, 800, center: [709.375, 850])
+    s7 = rect(269.75, 800, center: [993.125, 850])
+  }
+  left_wall = extrude(left_wall_plan, 40)
+  sketch right_wall_plan on yz(1380) {
+    s0 = rect(269.75, 800, center: [-993.125, 850])
+    s1 = rect(269.75, 800, center: [-709.375, 850])
+    s2 = rect(269.75, 800, center: [-425.625, 850])
+    s3 = rect(269.75, 800, center: [-141.875, 850])
+    s4 = rect(269.75, 800, center: [141.875, 850])
+    s5 = rect(269.75, 800, center: [425.625, 850])
+    s6 = rect(269.75, 800, center: [709.375, 850])
+    s7 = rect(269.75, 800, center: [993.125, 850])
+  }
+  right_wall = extrude(right_wall_plan, 40)
+  sketch back_cap_plan on xy(1250) {
+    s0 = rect(2800, 150, center: [0, 1200])
+  }
+  back_cap = extrude(back_cap_plan, 50)
+  sketch side_cap_plan on xy(1250) {
+    s0 = rect(150, 2490, center: [1400, -45])
+  }
+  side_cap = extrude(side_cap_plan, 50)
+  sketch side_cap_2_plan on xy(1250) {
+    s0 = rect(150, 2490, center: [-1400, -45])
+  }
+  side_cap_2 = extrude(side_cap_2_plan, 50)
+  // Seat along the back
+  sketch seat_plan on xy(900) {
+    s0 = rect(2740, 460, center: [0, 950])
+  }
+  seat = extrude(seat_plan, 50)
+  sketch seat_front_plan on xy(840) {
+    s0 = rect(2740, 40, center: [0, 760])
+  }
+  seat_front = extrude(seat_front_plan, 60)
+  sketch seat_leg_plan on xy(450) {
+    s0 = rect(70, 70, center: [-900, 765])
+  }
+  seat_leg = extrude(seat_leg_plan, 450)
+  sketch seat_leg_2_plan on xy(450) {
+    s0 = rect(70, 70, center: [0, 765])
+  }
+  seat_leg_2 = extrude(seat_leg_2_plan, 450)
+  sketch seat_leg_3_plan on xy(450) {
+    s0 = rect(70, 70, center: [900, 765])
+  }
+  seat_leg_3 = extrude(seat_leg_3_plan, 450)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

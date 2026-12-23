@@ -1,0 +1,12 @@
+partdown 2
+part "Windscreen" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#5a5452"
+  made by mold
+  frame glass_at = place(origin: [0, -2033.2432, 1655], z: [0, -0.9435, 0.3315], x: [1, 0, 0])
+  sketch glass_plan on glass_at {
+    s0 = polygon([[-770, -310], [770, -310], [710, 310], [-710, 310]])
+  }
+  glass = extrude(glass_plan, 100)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

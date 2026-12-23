@@ -1,7 +1,8 @@
 import type { Circle } from "../geometry";
 import { between, mulberry32, pick, type Rand } from "../random";
 import { type Board, BOARD, placeBoards } from "./boards";
-import { groundHeight, type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
+import { FIELD, fieldEdge, PLOTS } from "./fields";
+import { groundHeight, type MachineGround, machineGrounds, onBridge, shoreDistance, TRUCK_GROUND } from "./island";
 import { MILL, type Mill, millSpot } from "./mill";
 import { type AreaKey, AREAS, beside, type RoadId, type RoadNet } from "./net";
 import { COURSE } from "./race/course";
@@ -12,7 +13,7 @@ import { areaPavements, buildingsOf, centrePavements, from, PAVEMENT, pavementGa
 export type ThingKind =
   | "house" | "windmill" | "waterTower" | "scaffold" | "pier"
   | "crates" | "logs" | "cart" | "bench" | "barrier" | "lamp" | "sign"
-  | "round" | "pine" | "rock" | "bush" | "flowers" | "tuft";
+  | "round" | "pine" | "oil" | "rock" | "bush" | "flowers" | "tuft";
 /** `tint` picks a colour or variant; for a sign it is the area's index. */
 export interface Thing { kind: ThingKind; x: number; z: number; turn: number; scale: number; tint: number; /** A house of wood, on posts. */ stilts?: true }
 export interface Fence { road: RoadId; from: number; to: number; side: 1 | -1 }
@@ -34,21 +35,21 @@ export interface Layout {
 /** The machine's ground in this area. */
 export const groundOf = ({ reserved }: Pick<Layout, "reserved">, area: AreaKey) => reserved[AREAS.findIndex((a) => a.key === area) - 1];
 
-const TALL: ReadonlySet<ThingKind> = new Set(["house", "windmill", "waterTower", "scaffold", "sign", "round", "pine"]);
+const TALL: ReadonlySet<ThingKind> = new Set(["house", "windmill", "waterTower", "scaffold", "sign", "round", "pine", "oil"]);
 
 /** Buildings and other landmarks that fill the view. */
 export const BIG: ReadonlySet<ThingKind> = new Set(["house", "windmill", "waterTower"]);
 export const FENCE_OFFSET = 9, FENCE_POST = 3;
 
 /** How far from its middle a tall thing hides what is behind it, at scale 1. */
-const HIDES: Partial<Record<ThingKind, number>> = { round: 2.2, pine: 1.9, house: 5, waterTower: 3.8, windmill: 3.4 };
+const HIDES: Partial<Record<ThingKind, number>> = { round: 2.2, pine: 1.9, oil: 3, house: 5, waterTower: 3.8, windmill: 3.4 };
 
 /** Solid circles as [to the left, forward, radius] at scale 1. Kinds without an entry can be ridden through. */
 const row = (half: number, r: number, n: number): [number, number, number][] => Array.from({ length: n }, (_, i) => [-half + (2 * half * i) / (n - 1), 0, r]);
 const SOLID: Partial<Record<ThingKind, [number, number, number][]>> = {
   house: row(1, 3.6, 2), windmill: [[0, 0, 2.6]], waterTower: [[0, 0, 3.2]], scaffold: row(2, 1.5, 4),
   crates: [[0, 0, 1.9]], logs: [[0, -1.2, 1.5], [0, 1.2, 1.5]], cart: [[0, 0, 1.7]], bench: row(0.8, 0.5, 3), barrier: row(1.3, 0.25, 5),
-  lamp: [[0, 0, 0.35]], sign: row(1.6, 0.35, 6), round: [[0, 0, 0.45]], pine: [[0, 0, 0.45]], rock: [[0, 0, 1]],
+  lamp: [[0, 0, 0.35]], sign: row(1.6, 0.35, 6), round: [[0, 0, 0.45]], pine: [[0, 0, 0.45]], oil: [[0, 0, 0.5]], rock: [[0, 0, 1]],
 };
 /** Half as thick as the foot of an arch's post. */
 export const ARCH_POST = 0.45;
@@ -117,6 +118,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
 
   const fits = (t: { x: number; z: number }, circles: Circle[], onSite: boolean) => {
     const soft = circles.length === 0;
+    if ((soft ? [{ ...t, r: 0.3 }] : circles).some((c) => fieldEdge(c.x, c.z) < c.r + (soft ? 0 : 1.5))) return false;
     if (!onSite && reserved.some((g) => Math.hypot(t.x - g.x, t.z - g.z) < g.r + (soft ? 0 : 0.5))) return false;
     if (Math.hypot(t.x - MAIN_GATE.x, t.z - MAIN_GATE.z) < 12) return false;
     // The mosque's yard and the pavements stay clear.
@@ -140,7 +142,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   };
   const put = (t: Thing, onSite = false) => {
     const circles = circlesOf(t);
-    if (!fits(t, circles, onSite) || hidesBoard(t)) return false;
+    if (!fits(t, circles, onSite) || hidesBoard(t) || (HIDES[t.kind] !== undefined && beforeFields(t))) return false;
     things.push(t);
     if (circles.length) solids.push({ owner: onSite ? "site" : t.kind, circles });
     taken.push(...circles);
@@ -186,6 +188,8 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   }
 
   pavements.push(...areaPavements(net, taken, pavements));
+
+  for (const p of plantation(net)) put(make("oil", p, p.scale, p.tint));
 
   const lap = net.loop.length;
   along("waterTower", lap * 0.2, 14, 26);
@@ -239,7 +243,25 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
 
   raise(net, things, solids);
 
-  return { things, boards, mill, village: { buildings, pavements }, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+  return { things, boards, mill, village: { buildings, pavements }, fences: keepFences, reserved, solids, obstacles: { rects: PLOTS, circles: solids.flatMap((s) => s.circles) }, tall };
+}
+
+/** Between the road and the rice fields, where a tree or a house would hide them. */
+const beforeFields = ({ x, z }: { x: number; z: number }) => x > FIELD.x0 && x < FIELD.x1 && z > FIELD.z1 && z < -100;
+
+const ROW = 7.6, APART = 7.6, CLEARING = 9, CROWN = 6;
+/** Oil palms in staggered rows along the outside of the road, between areas 3 and 4. */
+function plantation(net: RoadNet) {
+  const at = (key: AreaKey) => {
+    const a = AREAS.find((o) => o.key === key)!;
+    return net.nearestOn("loop", a.x, a.z).s;
+  };
+  const out: { x: number; z: number; turn: number; scale: number; tint: number }[] = [];
+  for (let row = 0; row < 5; row++) for (let s = at("experience") + 22 + (row % 2) * (APART / 2), k = row; s < at("projects") - 20; s += APART, k++) {
+    const p = beside(net, "loop", s, 14.5 + row * ROW);
+    if (Math.hypot(p.x - TRUCK_GROUND.x, p.z - TRUCK_GROUND.z) > CLEARING && shoreDistance(p.x, p.z) > 8 && out.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > CROWN)) out.push({ ...p, turn: k * 2.4, scale: 0.92 + ((k * 7) % 5) * 0.05, tint: k });
+  }
+  return out;
 }
 
 const STILTS = 11;

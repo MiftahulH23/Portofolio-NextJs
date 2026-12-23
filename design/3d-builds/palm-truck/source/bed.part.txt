@@ -1,0 +1,52 @@
+partdown 2
+part "Slatted bed" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  sketch bed_floor_plan on xy(960) {
+    s0 = rect(2000, 3070, center: [0, 815])
+  }
+  bed_floor = extrude(bed_floor_plan, 70)
+  // Three boards on each side, with gaps between
+  sketch side_board_plan on xy(1050) {
+    s0 = rect(35, 3030, center: [982.5, 815])
+  }
+  side_board = extrude(side_board_plan, 140)
+  sketch side_board_2_plan on xy(1050) {
+    s0 = rect(35, 3030, center: [-982.5, 815])
+  }
+  side_board_2 = extrude(side_board_2_plan, 140)
+  sketch tail_board_plan on xy(1050) {
+    s0 = rect(1930, 35, center: [0, 2312.5])
+  }
+  tail_board = extrude(tail_board_plan, 140)
+  sketch side_board_3_plan on xy(1230) {
+    s0 = rect(35, 3030, center: [982.5, 815])
+  }
+  side_board_3 = extrude(side_board_3_plan, 140)
+  sketch side_board_4_plan on xy(1230) {
+    s0 = rect(35, 3030, center: [-982.5, 815])
+  }
+  side_board_4 = extrude(side_board_4_plan, 140)
+  sketch tail_board_2_plan on xy(1230) {
+    s0 = rect(1930, 35, center: [0, 2312.5])
+  }
+  tail_board_2 = extrude(tail_board_2_plan, 140)
+  sketch side_board_5_plan on xy(1410) {
+    s0 = rect(35, 3030, center: [982.5, 815])
+  }
+  side_board_5 = extrude(side_board_5_plan, 140)
+  sketch side_board_6_plan on xy(1410) {
+    s0 = rect(35, 3030, center: [-982.5, 815])
+  }
+  side_board_6 = extrude(side_board_6_plan, 140)
+  sketch tail_board_3_plan on xy(1410) {
+    s0 = rect(1930, 35, center: [0, 2312.5])
+  }
+  tail_board_3 = extrude(tail_board_3_plan, 140)
+  sketch head_board_plan on xy(1030) {
+    s0 = rect(1930, 40, center: [0, -680])
+  }
+  head_board = extrude(head_board_plan, 720)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

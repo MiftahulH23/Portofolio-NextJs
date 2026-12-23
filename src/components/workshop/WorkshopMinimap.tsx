@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hex } from "@/world/palette";
+import { FIELD, PLOTS } from "@/world/workshop/fields";
 import { MACHINE, overWater, shoreline } from "@/world/workshop/island";
 import { arrowTurn, signSpot, toMap } from "@/world/workshop/map-view";
 import { type AreaKey, AREAS } from "@/world/workshop/net";
@@ -88,7 +89,7 @@ function box(g: CanvasRenderingContext2D, at: Point) {
 }
 
 /** Everything that only changes when an area is visited. */
-function paper({ net }: RideRef, visited: readonly AreaKey[]) {
+function paper({ net, layout }: RideRef, visited: readonly AreaKey[]) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = SIZE;
   const g = cv.getContext("2d")!;
@@ -103,6 +104,21 @@ function paper({ net }: RideRef, visited: readonly AreaKey[]) {
   };
   area(shoreline("island"), "#46562f", "#a88f62");
   area(shoreline("lake"), "#27424c", "#a88f62");
+  // The rice fields, and the crowns of the oil palms.
+  const block = (r: typeof FIELD) => [{ x: r.x0, z: r.z0 }, { x: r.x1, z: r.z0 }, { x: r.x1, z: r.z1 }, { x: r.x0, z: r.z1 }];
+  area(block(FIELD), "#6f7a3c", "#6f7a3c");
+  for (const p of PLOTS) {
+    trace(g, block(p), true);
+    g.fillStyle = p.crop === "young" ? "#7d99a0" : p.crop === "green" ? "#8fa644" : "#c9a94e";
+    g.fill();
+  }
+  g.fillStyle = "#2f4a26";
+  for (const t of layout.things) if (t.kind === "oil") {
+    const { mx, my } = toMap(t.x, t.z, SIZE);
+    g.beginPath();
+    g.arc(mx, my, 5, 0, Math.PI * 2);
+    g.fill();
+  }
   const line = (points: Point[], width: number, color: string) => {
     trace(g, points);
     g.lineWidth = width;

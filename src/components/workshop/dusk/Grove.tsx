@@ -13,7 +13,7 @@ import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { chooser, lampsOf } from "../Lamps";
 import type { RideRef } from "../ride-ref";
 import { foliage, wind } from "./look";
-import { grass, palm, plantSheet, shadeTree, shrub } from "./plants";
+import { grass, oilPalm, palm, plantSheet, shadeTree, shrub } from "./plants";
 
 /** Nearer than NEAR a tree is drawn leaf by leaf; further than FAR it is lost in the haze. */
 const NEAR = { high: 34, low: 21 }, FAR = 330;
@@ -85,6 +85,8 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
     const near = NEAR[tier];
     for (let v = 0; v < 2; v++) plant(shadeTree(v, high ? 1 : 0.6), of("round", v, 2, 1.25), 0, near, true);
     plant(palm(0, 1), of("pine", 0, 1, 1.05), 0, near, true);
+    for (let v = 0; v < 2; v++) plant(oilPalm(v, 1), of("oil", v, 2, 1), 0, near, true);
+    plant(oilPalm(0, 0.5), of("oil", 0, 1, 1.05), near, FAR, false);
     plant(shadeTree(0, high ? 0.27 : 0.14), of("round", 0, 1, 1.25), near, FAR, false);
     plant(palm(0, 0.5), of("pine", 0, 1, 1.05), near, FAR, false);
     plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 34, false);

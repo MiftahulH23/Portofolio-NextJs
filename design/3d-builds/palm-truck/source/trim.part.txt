@@ -1,0 +1,17 @@
+partdown 2
+part "Bumper, stripe and plate" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch bumper_s0 on xy(480) { s = polygon([[-980, -2080], [-500, -2000], [500, -2000], [980, -2080], [980, -2200], [860, -2330], [600, -2360], [-600, -2360], [-860, -2330], [-980, -2200]]) }
+  sketch bumper_s1 on xy(700) { s = polygon([[-980, -2080], [-500, -2000], [500, -2000], [980, -2080], [980, -2200], [860, -2330], [600, -2360], [-600, -2360], [-860, -2330], [-980, -2200]]) }
+  bumper = loft([bumper_s0, bumper_s1])
+  sketch stripe_s0 on xy(1060) { s = polygon([[-967, -980], [967, -980], [967, -2160], [885, -2283], [600, -2324], [-600, -2324], [-885, -2283], [-967, -2160]]) }
+  sketch stripe_s1 on xy(1140) { s = polygon([[-967, -980], [967, -980], [967, -2160], [885, -2283], [600, -2324], [-600, -2324], [-885, -2283], [-967, -2160]]) }
+  stripe = loft([stripe_s0, stripe_s1])
+  sketch rear_plate_plan on xy(700) {
+    s0 = rect(460, 70, center: [0, 2325])
+  }
+  rear_plate = extrude(rear_plate_plan, 120)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

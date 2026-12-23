@@ -1,0 +1,85 @@
+partdown 2
+part "Posts and beams" {
+  material "Merbau" (density: 0.0008 g/mm3)
+  color "#7a4d2e"
+  made by saw then glue
+  sketch posts_plan on xy(160) {
+    s0 = rect(130, 130, center: [-1400, -1200])
+    s1 = rect(130, 130, center: [-1400, 1200])
+    s2 = rect(130, 130, center: [1400, -1200])
+    s3 = rect(130, 130, center: [1400, 1200])
+  }
+  posts = extrude(posts_plan, 2560)
+  // Beams under the floor and under the roof
+  sketch beam_plan on xy(300) {
+    s0 = rect(3000, 100, center: [0, -1200])
+  }
+  beam = extrude(beam_plan, 100)
+  sketch beam_2_plan on xy(300) {
+    s0 = rect(3000, 100, center: [0, 1200])
+  }
+  beam_2 = extrude(beam_2_plan, 100)
+  sketch tie_plan on xy(300) {
+    s0 = rect(100, 2400, center: [1400, 0])
+  }
+  tie = extrude(tie_plan, 100)
+  sketch tie_2_plan on xy(300) {
+    s0 = rect(100, 2400, center: [-1400, 0])
+  }
+  tie_2 = extrude(tie_2_plan, 100)
+  sketch beam_3_plan on xy(2580) {
+    s0 = rect(3000, 100, center: [0, -1200])
+  }
+  beam_3 = extrude(beam_3_plan, 140)
+  sketch beam_4_plan on xy(2580) {
+    s0 = rect(3000, 100, center: [0, 1200])
+  }
+  beam_4 = extrude(beam_4_plan, 140)
+  sketch tie_3_plan on xy(2580) {
+    s0 = rect(100, 2400, center: [1400, 0])
+  }
+  tie_3 = extrude(tie_3_plan, 140)
+  sketch tie_4_plan on xy(2580) {
+    s0 = rect(100, 2400, center: [-1400, 0])
+  }
+  tie_4 = extrude(tie_4_plan, 140)
+  // Curved braces at the open front
+  sketch brace_plan on xz(1170) {
+    s0 = polygon([[-1360, 2100], [-1360, 2240], [-1260, 2420], [-1080, 2540], [-900, 2600], [-760, 2600], [-1020, 2460], [-1200, 2300]])
+  }
+  brace = extrude(brace_plan, 60)
+  sketch brace_2_plan on xz(1170) {
+    s0 = polygon([[1360, 2100], [1360, 2240], [1260, 2420], [1080, 2540], [900, 2600], [760, 2600], [1020, 2460], [1200, 2300]])
+  }
+  brace_2 = extrude(brace_2_plan, 60)
+  sketch step_legs_plan on xy(0) {
+    s0 = rect(60, 300, center: [-490, -1550])
+  }
+  step_legs = extrude(step_legs_plan, 180)
+  sketch step_legs_2_plan on xy(0) {
+    s0 = rect(60, 300, center: [490, -1550])
+  }
+  step_legs_2 = extrude(step_legs_2_plan, 180)
+  // Slit drum: a short hollow log with a slot, hung upright as a village signal
+  sketch drum_plan on xy(1720) {
+    s0 = polygon([[1153.9848, -1629.8637], [1212.2869, -1588.6158], [1234.9964, -1520.9046], [1213.355, -1452.8446], [1155.709, -1410.6845], [1084.291, -1410.6845], [1026.645, -1452.8446], [1005.0036, -1520.9046], [1027.7131, -1588.6158], [1086.0152, -1629.8637], [1088.8373, -1577.0429], [1062.4591, -1550.2331], [1055.3461, -1513.301], [1069.88, -1478.6118], [1101.1946, -1457.7798], [1138.8054, -1457.7798], [1170.12, -1478.6118], [1184.6539, -1513.301], [1177.5409, -1550.2331], [1151.1627, -1577.0429]])
+  }
+  drum = extrude(drum_plan, 540)
+  sketch drum_foot_plan on xy(1640) {
+    s0 = polygon([[1235, -1520], [1213.037, -1452.4047], [1155.537, -1410.6285], [1084.463, -1410.6285], [1026.963, -1452.4047], [1005, -1520], [1026.963, -1587.5953], [1084.463, -1629.3715], [1155.537, -1629.3715], [1213.037, -1587.5953]])
+  }
+  drum_foot = extrude(drum_foot_plan, 80)
+  sketch drum_head_plan on xy(2260) {
+    s0 = polygon([[1235, -1520], [1213.037, -1452.4047], [1155.537, -1410.6285], [1084.463, -1410.6285], [1026.963, -1452.4047], [1005, -1520], [1026.963, -1587.5953], [1084.463, -1629.3715], [1155.537, -1629.3715], [1213.037, -1587.5953]])
+  }
+  drum_head = extrude(drum_head_plan, 80)
+  sketch drum_neck_plan on xy(2340) {
+    s0 = polygon([[1165, -1520], [1142.5, -1481.0289], [1097.5, -1481.0289], [1075, -1520], [1097.5, -1558.9711], [1142.5, -1558.9711]])
+  }
+  drum_neck = extrude(drum_neck_plan, 80)
+  sketch drum_cord_plan on xy(2420) {
+    s0 = rect(24, 24, center: [1120, -1520])
+  }
+  drum_cord = extrude(drum_cord_plan, 340)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

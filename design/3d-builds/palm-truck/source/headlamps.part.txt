@@ -1,0 +1,15 @@
+partdown 2
+part "Headlamps" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffdf9e"
+  made by mold
+  sketch headlamp_plan on xy(840) {
+    s0 = rect(270, 236, center: [685, -2218])
+  }
+  headlamp = extrude(headlamp_plan, 150)
+  sketch headlamp_2_plan on xy(840) {
+    s0 = rect(270, 236, center: [-685, -2218])
+  }
+  headlamp_2 = extrude(headlamp_2_plan, 150)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

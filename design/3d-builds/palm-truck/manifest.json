@@ -1,0 +1,84 @@
+{
+  "name": "palm-truck",
+  "maxTriangles": 3500,
+  "maxBytes": 76800,
+  "nodes": [
+    {
+      "name": "truck",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "cab.stl",
+      "node": "truck",
+      "material": "paint_blue",
+      "maxTriangles": 460
+    },
+    {
+      "file": "dark.stl",
+      "node": "truck",
+      "material": "rubber",
+      "maxTriangles": 600
+    },
+    {
+      "file": "windscreen.stl",
+      "node": "truck",
+      "material": "rubber"
+    },
+    {
+      "file": "bright.stl",
+      "node": "truck",
+      "material": "steel"
+    },
+    {
+      "file": "trim.stl",
+      "node": "truck",
+      "material": "paint_cream"
+    },
+    {
+      "file": "bed.stl",
+      "node": "truck",
+      "material": "wood"
+    },
+    {
+      "file": "bed_frame.stl",
+      "node": "truck",
+      "material": "wood_dark"
+    },
+    {
+      "file": "headlamps.stl",
+      "node": "truck",
+      "material": "lamp"
+    },
+    {
+      "file": "tail_lamps.stl",
+      "node": "truck",
+      "material": "paint_red"
+    },
+    {
+      "file": "fruit_red.stl",
+      "node": "truck",
+      "material": "paint_red"
+    },
+    {
+      "file": "fruit_dark.stl",
+      "node": "truck",
+      "material": "wood_dark"
+    },
+    {
+      "file": "fruit_orange.stl",
+      "node": "truck",
+      "material": "paint_mustard"
+    },
+    {
+      "file": "fruit_red_2.stl",
+      "node": "truck",
+      "material": "paint_red"
+    }
+  ]
+}

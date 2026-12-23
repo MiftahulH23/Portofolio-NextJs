@@ -1,0 +1,102 @@
+partdown 2
+part "Seat, floorboard, bar, fork and engine" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#5a5452"
+  made by mold
+  // Long seat with a step for the passenger
+  sketch seat_s0 on yz(-155) { s = polygon([[-10, 770], [-20, 810], [40, 815], [120, 825], [340, 810], [420, 825], [700, 825], [760, 815], [790, 800], [450, 770]]) }
+  sketch seat_s1 on yz(-100) { s = polygon([[-50, 770], [-60, 810], [0, 850], [120, 860], [340, 845], [420, 860], [700, 860], [800, 850], [830, 800], [450, 770]]) }
+  sketch seat_s2 on yz(100) { s = polygon([[-50, 770], [-60, 810], [0, 850], [120, 860], [340, 845], [420, 860], [700, 860], [800, 850], [830, 800], [450, 770]]) }
+  sketch seat_s3 on yz(155) { s = polygon([[-10, 770], [-20, 810], [40, 815], [120, 825], [340, 810], [420, 825], [700, 825], [760, 815], [790, 800], [450, 770]]) }
+  seat = loft([seat_s0, seat_s1])
+  seat_2 = loft([seat_s1, seat_s2])
+  seat_3 = loft([seat_s2, seat_s3])
+  sketch floorboard_plan on xy(330) {
+    s0 = rect(370, 470, center: [0, -135])
+  }
+  floorboard = extrude(floorboard_plan, 30)
+  // Fork beside the front wheel, and the bar
+  frame fork_at = place(origin: [90, -725, 300], z: [0, 0.35557, 0.93465], x: [1, 0, 0])
+  sketch fork_plan on fork_at {
+    s0 = polygon([[20.7846, 12], [0, 24], [-20.7846, 12], [-20.7846, -12], [0, -24], [20.7846, -12]])
+  }
+  fork = extrude(fork_plan, 492.1636)
+  frame grip_at = place(origin: [200, -435, 1090], z: [0.98212, 0.16836, 0.08418], x: [-0.16775, 0.98572, -0.01438])
+  sketch grip_plan on grip_at {
+    s0 = polygon([[18.0194, 8.6777], [4.4504, 19.4986], [-12.4698, 15.6366], [-20, 0], [-12.4698, -15.6366], [4.4504, -19.4986], [18.0194, -8.6777]])
+  }
+  grip = extrude(grip_plan, 178.1853)
+  frame mirror_stem_at = place(origin: [200, -440, 1100], z: [0.46981, 0.13423, 0.8725], x: [0.88277, -0.07144, -0.46435])
+  sketch mirror_stem_plan on mirror_stem_at {
+    s0 = polygon([[5.6569, 5.6569], [-5.6569, 5.6569], [-5.6569, -5.6569], [5.6569, -5.6569]])
+  }
+  mirror_stem = extrude(mirror_stem_plan, 148.9966)
+  sketch mirror_s0 on xy(1210) { s = polygon([[258, -400], [302, -400], [297.6, -430], [262.4, -430]]) }
+  sketch mirror_s1 on xy(1240) { s = polygon([[220, -400], [340, -400], [328, -430], [232, -430]]) }
+  sketch mirror_s2 on xy(1275) { s = polygon([[220, -400], [340, -400], [328, -430], [232, -430]]) }
+  sketch mirror_s3 on xy(1300) { s = polygon([[250, -400], [310, -400], [304, -430], [256, -430]]) }
+  mirror = loft([mirror_s0, mirror_s1])
+  mirror_2 = loft([mirror_s1, mirror_s2])
+  mirror_3 = loft([mirror_s2, mirror_s3])
+  frame fork_2_at = place(origin: [-90, -725, 300], z: [0, 0.35557, 0.93465], x: [1, 0, 0])
+  sketch fork_2_plan on fork_2_at {
+    s0 = polygon([[20.7846, 12], [0, 24], [-20.7846, 12], [-20.7846, -12], [0, -24], [20.7846, -12]])
+  }
+  fork_2 = extrude(fork_2_plan, 492.1636)
+  frame grip_2_at = place(origin: [-200, -435, 1090], z: [-0.98212, 0.16836, 0.08418], x: [0.16775, 0.98572, -0.01438])
+  sketch grip_2_plan on grip_2_at {
+    s0 = polygon([[18.0194, 8.6777], [4.4504, 19.4986], [-12.4698, 15.6366], [-20, 0], [-12.4698, -15.6366], [4.4504, -19.4986], [18.0194, -8.6777]])
+  }
+  grip_2 = extrude(grip_2_plan, 178.1853)
+  frame mirror_stem_2_at = place(origin: [-200, -440, 1100], z: [-0.46981, 0.13423, 0.8725], x: [0.88277, 0.07144, 0.46435])
+  sketch mirror_stem_2_plan on mirror_stem_2_at {
+    s0 = polygon([[5.6569, 5.6569], [-5.6569, 5.6569], [-5.6569, -5.6569], [5.6569, -5.6569]])
+  }
+  mirror_stem_2 = extrude(mirror_stem_2_plan, 148.9966)
+  sketch mirror_s0_2 on xy(1210) { s = polygon([[-302, -400], [-258, -400], [-262.4, -430], [-297.6, -430]]) }
+  sketch mirror_s1_2 on xy(1240) { s = polygon([[-340, -400], [-220, -400], [-232, -430], [-328, -430]]) }
+  sketch mirror_s2_2 on xy(1275) { s = polygon([[-340, -400], [-220, -400], [-232, -430], [-328, -430]]) }
+  sketch mirror_s3_2 on xy(1300) { s = polygon([[-310, -400], [-250, -400], [-256, -430], [-304, -430]]) }
+  mirror_4 = loft([mirror_s0_2, mirror_s1_2])
+  mirror_5 = loft([mirror_s1_2, mirror_s2_2])
+  mirror_6 = loft([mirror_s2_2, mirror_s3_2])
+  frame bridge_at = place(origin: [-100, -565, 720], z: [1, 0, 0], x: [0, 1, 0])
+  sketch bridge_plan on bridge_at {
+    s0 = polygon([[25.9808, 15], [0, 30], [-25.9808, 15], [-25.9808, -15], [0, -30], [25.9808, -15]])
+  }
+  bridge = extrude(bridge_plan, 200)
+  // Engine and swing arm on the left, silencer on the right
+  sketch engine_plan on yz(80) {
+    s0 = polygon([[120, 200], [400, 170], [760, 220], [820, 310], [760, 390], [400, 420], [100, 380]])
+  }
+  engine = extrude(engine_plan, 90)
+  sketch block_plan on yz(-80) {
+    s0 = polygon([[80, 200], [320, 200], [340, 450], [60, 450]])
+  }
+  block = extrude(block_plan, 160)
+  frame silencer_at = place(origin: [-145, 420, 270], z: [0, 0.98125, 0.19275], x: [1, 0, 0])
+  sketch silencer_plan on silencer_at {
+    s0 = polygon([[53.585, 22.1956], [22.1956, 53.585], [-22.1956, 53.585], [-53.585, 22.1956], [-53.585, -22.1956], [-22.1956, -53.585], [22.1956, -53.585], [53.585, -22.1956]])
+  }
+  silencer = extrude(silencer_plan, 570.7013)
+  // Rear mudguard and grab rail
+  sketch rear_guard_s0 on yz(-75) { s = polygon([[900, 800], [970, 800], [1030, 500], [1000, 500]]) }
+  sketch rear_guard_s1 on yz(75) { s = polygon([[900, 800], [970, 800], [1030, 500], [1000, 500]]) }
+  rear_guard = loft([rear_guard_s0, rear_guard_s1])
+  frame rail_side_at = place(origin: [130, 720, 820], z: [-0.12227, 0.93741, 0.32606], x: [0.9925, 0.11548, 0.04017])
+  sketch rail_side_plan on rail_side_at {
+    s0 = polygon([[10.5172, 7.6412], [-4.0172, 12.3637], [-13, 0], [-4.0172, -12.3637], [10.5172, -7.6412]])
+  }
+  rail_side = extrude(rail_side_plan, 245.3569)
+  frame rail_side_2_at = place(origin: [-130, 720, 820], z: [0.12227, 0.93741, 0.32606], x: [0.9925, -0.11548, -0.04017])
+  sketch rail_side_2_plan on rail_side_2_at {
+    s0 = polygon([[10.5172, 7.6412], [-4.0172, 12.3637], [-13, 0], [-4.0172, -12.3637], [10.5172, -7.6412]])
+  }
+  rail_side_2 = extrude(rail_side_2_plan, 245.3569)
+  frame rail_end_at = place(origin: [-105, 950, 900], z: [1, 0, 0], x: [0, 1, 0])
+  sketch rail_end_plan on rail_end_at {
+    s0 = polygon([[10.5172, 7.6412], [-4.0172, 12.3637], [-13, 0], [-4.0172, -12.3637], [10.5172, -7.6412]])
+  }
+  rail_end = extrude(rail_end_plan, 210)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

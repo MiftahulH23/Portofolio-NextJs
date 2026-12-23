@@ -28,6 +28,15 @@ test("what they tell is still in the portfolio", () => {
     expect(said("student")).toContain(c.education.institution);
     expect(said("student")).toMatch(c.education.gpa === 3.8 ? /3[.,]80/ : /never/);
     expect(c.experience.map((e) => e.company).filter((n) => n === "Politeknik Caltex Riau").length).toBeGreaterThan(1);
+    expect(c.personal.location).toContain("Riau");
+    expect(said("harvester")).toContain("Riau");
+    const job = c.experience[0];
+    expect(job.company).toBe("Politeknik Caltex Riau");
+    expect(job.duration).toMatch(/(Oct|Okt) 2026 — (Present|Sekarang)/);
+    expect(said("harvester")).toContain(job.position);
+    expect(said("harvester")).toContain(job.company);
+    expect(said("harvester")).toMatch(/(October|Oktober) 2026/);
+    expect(c.process.map((p) => p.title)).toEqual(["Discover", "Design", "Build", "Ship"]);
     const bank = c.experience.find((e) => e.company.includes("Bank Riau Kepri Syariah"))!;
     expect(bank.duration).toMatch(/Feb 2024 — Jun 2024/);
     expect(bank.achievements.join(" ")).toContain("Laravel & MySQL");

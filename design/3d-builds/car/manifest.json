@@ -1,0 +1,86 @@
+{
+  "name": "car",
+  "maxTriangles": 3500,
+  "maxBytes": 76800,
+  "nodes": [
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "paint",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "glass",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wheel",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "panels.stl",
+      "node": "paint",
+      "material": "paint_cream"
+    },
+    {
+      "file": "windows.stl",
+      "node": "glass",
+      "material": "rubber"
+    },
+    {
+      "file": "trim.stl",
+      "node": "body",
+      "material": "rubber"
+    },
+    {
+      "file": "chrome.stl",
+      "node": "body",
+      "material": "steel"
+    },
+    {
+      "file": "plates.stl",
+      "node": "body",
+      "material": "paint_cream"
+    },
+    {
+      "file": "headlamps.stl",
+      "node": "body",
+      "material": "lamp"
+    },
+    {
+      "file": "tail_lamps.stl",
+      "node": "body",
+      "material": "paint_red"
+    },
+    {
+      "file": "tyre.stl",
+      "node": "wheel",
+      "material": "rubber"
+    },
+    {
+      "file": "rim.stl",
+      "node": "wheel",
+      "material": "steel"
+    }
+  ]
+}

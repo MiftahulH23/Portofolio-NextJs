@@ -1,7 +1,7 @@
 import type { LookId, Villager } from "./villagers";
 
 /** The residents with something to tell; what they say is in the content, under the same names. */
-export const TALKERS = ["tea", "cleaner", "imam", "student", "banker"] as const satisfies readonly LookId[];
+export const TALKERS = ["tea", "cleaner", "imam", "student", "banker", "paddy", "harvester", "guard"] as const satisfies readonly LookId[];
 export type TalkerId = (typeof TALKERS)[number];
 /** A conversation under way: with whom, and which of their sentences. */
 export interface Talk { who: TalkerId; line: number }

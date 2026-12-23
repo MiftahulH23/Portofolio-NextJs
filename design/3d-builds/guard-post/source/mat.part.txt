@@ -1,0 +1,12 @@
+partdown 2
+part "Rolled mat on the seat" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#e0a526"
+  made by saw then coat
+  frame mat_at = place(origin: [350, 1000, 1020], z: [1, 0, 0], x: [0, 1, 0])
+  sketch mat_plan on mat_at {
+    s0 = polygon([[70.4769, 25.6515], [37.5, 64.9519], [-13.0236, 73.8606], [-57.4533, 48.2091], [-75, 0], [-57.4533, -48.2091], [-13.0236, -73.8606], [37.5, -64.9519], [70.4769, -25.6515]])
+  }
+  mat = extrude(mat_plan, 800)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -47,6 +47,30 @@ export const talks: Record<"en" | "id", Record<TalkerId, TalkText>> = {
       ],
       opens: { card: "experience" },
     },
+    paddy: {
+      who: "Rice farmer",
+      lines: [
+        "Growing rice goes step by step. So does making an app.",
+        "Miftahul starts by understanding the goals and the people who will use it, then designs the data and the flow.",
+        "Only then comes building in short steps, testing, and handing over with documentation.",
+      ],
+    },
+    harvester: {
+      who: "Palm worker",
+      lines: [
+        "Miftahul lives here in Riau, like us.",
+        "Since October 2026 Miftahul works as a Programmer at Politeknik Caltex Riau.",
+      ],
+      opens: { card: "experience" },
+    },
+    guard: {
+      who: "Man at the guard post",
+      lines: [
+        "Good evening! Would you like to get in touch with Miftahul?",
+        "Follow this road south, to the Post Tower. It is on your right.",
+      ],
+      opens: { card: "contact" },
+    },
   },
   id: {
     tea: {
@@ -89,6 +113,30 @@ export const talks: Record<"en" | "id", Record<TalkerId, TalkText>> = {
         "Di sana Miftahul membangun sistem absensi peserta pelatihan dari nol, dengan Laravel dan MySQL.",
       ],
       opens: { card: "experience" },
+    },
+    paddy: {
+      who: "Petani padi",
+      lines: [
+        "Menanam padi itu ada urutannya, Kak. Membuat aplikasi juga begitu.",
+        "Miftahul mulai dari memahami tujuan dan penggunanya, lalu merancang data dan alurnya.",
+        "Setelah itu baru dibangun bertahap, diuji, dan diserahkan lengkap dengan dokumentasinya.",
+      ],
+    },
+    harvester: {
+      who: "Pekerja sawit",
+      lines: [
+        "Miftahul tinggal di Riau juga, sama seperti kami.",
+        "Sejak Oktober 2026 Miftahul bekerja sebagai Programmer di Politeknik Caltex Riau.",
+      ],
+      opens: { card: "experience" },
+    },
+    guard: {
+      who: "Bapak di pos ronda",
+      lines: [
+        "Selamat sore! Mau menghubungi Miftahul?",
+        "Ikuti jalan ini ke selatan sampai Menara Pos. Menaranya ada di sebelah kanan.",
+      ],
+      opens: { card: "contact" },
     },
   },
 };

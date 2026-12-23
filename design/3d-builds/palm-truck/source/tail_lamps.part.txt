@@ -1,0 +1,23 @@
+partdown 2
+part "Tail lamps" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#b8432f"
+  made by saw then coat
+  sketch tail_lamp_plan on xy(800) {
+    s0 = rect(200, 110, center: [800, 2305])
+  }
+  tail_lamp = extrude(tail_lamp_plan, 100)
+  sketch tail_lamp_2_plan on xy(800) {
+    s0 = rect(200, 110, center: [-800, 2305])
+  }
+  tail_lamp_2 = extrude(tail_lamp_2_plan, 100)
+  sketch lamp_bracket_plan on xy(880) {
+    s0 = rect(80, 60, center: [760, 2300])
+  }
+  lamp_bracket = extrude(lamp_bracket_plan, 90)
+  sketch lamp_bracket_2_plan on xy(880) {
+    s0 = rect(80, 60, center: [-760, 2300])
+  }
+  lamp_bracket_2 = extrude(lamp_bracket_2_plan, 90)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

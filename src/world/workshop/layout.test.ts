@@ -60,17 +60,19 @@ test("the same seed gives the same island", () => {
 });
 
 test("every open spot on the island connects to the road", () => {
-  const N = 390, at = (i: number) => i - N / 2, cell = (i: number, j: number) => i * N + j;
+  // In steps of half a unit.
+  const N = 780, at = (i: number) => (i - N / 2) / 2, index = (v: number) => v * 2 + N / 2, cell = (i: number, j: number) => i * N + j;
   // A bike (radius 0.6) with a little to spare.
   const free = new Uint8Array(N * N);
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) free[cell(i, j)] = shoreDistance(at(i), at(j)) >= 3 ? 1 : 0;
+  for (const p of obstacles.rects) for (let i = Math.ceil(index(p.x0 - 0.7)); i <= index(p.x1 + 0.7); i++) for (let j = Math.ceil(index(p.z0 - 0.7)); j <= index(p.z1 + 0.7); j++) free[cell(i, j)] = 0;
   for (const c of [...obstacles.circles, ...GATE_POSTS]) {
     const reach = c.r + 0.75;
-    for (let i = Math.floor(c.x - reach + N / 2); i <= c.x + reach + N / 2 + 1; i++) for (let j = Math.floor(c.z - reach + N / 2); j <= c.z + reach + N / 2 + 1; j++) {
+    for (let i = Math.floor(index(c.x - reach)); i <= index(c.x + reach) + 1; i++) for (let j = Math.floor(index(c.z - reach)); j <= index(c.z + reach) + 1; j++) {
       if (Math.hypot(at(i) - c.x, at(j) - c.z) < reach) free[cell(i, j)] = 0;
     }
   }
-  const queue = [cell(Math.round(state.bike.x + N / 2), Math.round(state.bike.z + N / 2))];
+  const queue = [cell(Math.round(index(state.bike.x)), Math.round(index(state.bike.z)))];
   free[queue[0]] = 2;
   while (queue.length) {
     const k = queue.pop()!;

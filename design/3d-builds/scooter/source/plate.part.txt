@@ -1,0 +1,10 @@
+partdown 2
+part "Number plate without text" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch rear_plate_s0 on yz(-90) { s = polygon([[985, 710], [1005, 710], [1030, 600], [1010, 600]]) }
+  sketch rear_plate_s1 on yz(90) { s = polygon([[985, 710], [1005, 710], [1030, 600], [1010, 600]]) }
+  rear_plate = loft([rear_plate_s0, rear_plate_s1])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

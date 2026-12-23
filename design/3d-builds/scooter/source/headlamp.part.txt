@@ -1,0 +1,12 @@
+partdown 2
+part "Headlamp" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffdf9e"
+  made by mold
+  sketch lens_s0 on xy(760) { s = polygon([[-45, -500], [45, -500], [40, -572], [-40, -572]]) }
+  sketch lens_s1 on xy(825) { s = polygon([[-120, -500], [120, -500], [70, -597], [-70, -597]]) }
+  sketch lens_s2 on xy(900) { s = polygon([[-110, -480], [110, -480], [70, -562], [-70, -562]]) }
+  lens = loft([lens_s0, lens_s1])
+  lens_2 = loft([lens_s1, lens_s2])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

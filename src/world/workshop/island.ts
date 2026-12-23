@@ -1,3 +1,4 @@
+import { fieldEdge, fieldLevel } from "./fields";
 import type { RoadHit } from "./road";
 import { AREAS, beside, type RoadNet } from "./net";
 
@@ -82,12 +83,19 @@ function findGround(net: RoadNet, ax: number, az: number): MachineGround {
 
 /** Levelled for the mosque and the food stall, at the western end of the bridge. */
 export const MOSQUE_GROUND = { x: 91, z: 24, r: 17, level: 11.5 }, STALL_GROUND = { x: 135, z: 10, r: 9, level: 4.6 };
+/** For the guard post and the coffee stall at the eastern end, and for the truck among the palms. */
+export const EAST_GROUND = { x: -139, z: -1, r: 19, level: 13 }, TRUCK_GROUND = { x: -44, z: 127, r: 12, level: 6.5 };
 const plots = new WeakMap<RoadNet, { x: number; z: number; r: number; level: number; y: number }[]>();
 function plotsOf(net: RoadNet) {
   let list = plots.get(net);
-  if (!list) plots.set(net, (list = [MOSQUE_GROUND, STALL_GROUND].map((g) => ({ ...g, y: net.nearestOn("loop", g.x, g.z).pos.y + 0.25 }))));
+  if (!list) plots.set(net, (list = [MOSQUE_GROUND, STALL_GROUND, EAST_GROUND, TRUCK_GROUND].map((g) => ({ ...g, y: g === TRUCK_GROUND ? wildHeight(net, g.x, g.z) : net.nearestOn("loop", g.x, g.z).pos.y + 0.25 }))));
   return list;
 }
+
+/** The land around the rice fields eases into them over this distance. */
+const FIELD_BANK = 8;
+/** The road keeps its own height beside levelled ground: 0 on it, 1 away from it. */
+const offRoad = (net: RoadNet, x: number, z: number) => smoothstep(ROAD_WIDTH_HALF + 0.3, ROAD_WIDTH_HALF + 4, Math.abs(net.nearest(x, z).lateral));
 
 /** The land itself, and the bed of the lake and the sea. */
 export function groundHeight(net: RoadNet, x: number, z: number): number {
@@ -98,9 +106,10 @@ export function groundHeight(net: RoadNet, x: number, z: number): number {
   }
   for (const g of plotsOf(net)) {
     const d = Math.hypot(x - g.x, z - g.z);
-    // The road keeps its own height.
-    if (d < g.r) return wild + (g.y - wild) * (1 - smoothstep(g.level, g.r, d)) * smoothstep(ROAD_WIDTH_HALF + 0.3, ROAD_WIDTH_HALF + 4, Math.abs(net.nearest(x, z).lateral));
+    if (d < g.r) return wild + (g.y - wild) * (1 - smoothstep(g.level, g.r, d)) * offRoad(net, x, z);
   }
+  const edge = fieldEdge(x, z);
+  if (edge < FIELD_BANK) return wild + (fieldLevel(z) - wild) * (1 - smoothstep(0, FIELD_BANK, edge)) * offRoad(net, x, z);
   return wild;
 }
 

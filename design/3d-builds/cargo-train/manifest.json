@@ -12,15 +12,7 @@
       ]
     },
     {
-      "name": "wagon_crates",
-      "pivot": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "wagon_harvest",
+      "name": "wagon",
       "pivot": [
         0,
         0,
@@ -75,93 +67,23 @@
     },
     {
       "file": "wagon_green.stl",
-      "node": "wagon_crates",
+      "node": "wagon",
       "material": "paint_green"
     },
     {
       "file": "wagon_wood.stl",
-      "node": "wagon_crates",
+      "node": "wagon",
       "material": "wood"
     },
     {
       "file": "wagon_steel.stl",
-      "node": "wagon_crates",
+      "node": "wagon",
       "material": "steel"
     },
     {
       "file": "wagon_brass.stl",
-      "node": "wagon_crates",
+      "node": "wagon",
       "material": "brass"
-    },
-    {
-      "file": "load_crates.stl",
-      "node": "wagon_crates",
-      "material": "wood"
-    },
-    {
-      "file": "load_bands.stl",
-      "node": "wagon_crates",
-      "material": "brass"
-    },
-    {
-      "file": "load_cream.stl",
-      "node": "wagon_crates",
-      "material": "paint_cream"
-    },
-    {
-      "file": "load_red.stl",
-      "node": "wagon_crates",
-      "material": "paint_red"
-    },
-    {
-      "file": "load_cord.stl",
-      "node": "wagon_crates",
-      "material": "wood"
-    },
-    {
-      "file": "wagon_green.stl",
-      "node": "wagon_harvest",
-      "material": "paint_green"
-    },
-    {
-      "file": "wagon_wood.stl",
-      "node": "wagon_harvest",
-      "material": "wood"
-    },
-    {
-      "file": "wagon_steel.stl",
-      "node": "wagon_harvest",
-      "material": "steel"
-    },
-    {
-      "file": "wagon_brass.stl",
-      "node": "wagon_harvest",
-      "material": "brass"
-    },
-    {
-      "file": "harvest_baskets.stl",
-      "node": "wagon_harvest",
-      "material": "wood"
-    },
-    {
-      "file": "harvest_rims.stl",
-      "node": "wagon_harvest",
-      "material": "paint_green"
-    },
-    {
-      "file": "harvest_pineapple.stl",
-      "node": "wagon_harvest",
-      "material": "paint_mustard"
-    },
-    {
-      "file": "harvest_crown.stl",
-      "node": "wagon_harvest",
-      "material": "paint_green"
-    },
-    {
-      "file": "harvest_coconut.stl",
-      "node": "wagon_harvest",
-      "material": "tea"
     },
     {
       "file": "wheel_tire.stl",

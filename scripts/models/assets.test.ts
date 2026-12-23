@@ -68,7 +68,7 @@ const MODELS: Contract[] = [
   },
   {
     name: "cargo-train",
-    nodes: { engine: [0, 0, 0], wagon_crates: [0, 0, 0], wagon_harvest: [0, 0, 0], wheel: [0, 0, 0] },
+    nodes: { engine: [0, 0, 0], wagon: [0, 0, 0], wheel: [0, 0, 0] },
     min: [1.2, 1.6, 2.4],
     max: [1.5, 2.4, 3.2],
   },
@@ -102,6 +102,30 @@ const MODELS: Contract[] = [
     min: [6.3, 7, 6.9],
     max: [6.6, 7.3, 7.2],
   },
+  {
+    name: "guard-post",
+    nodes: { post: [0, 0, 0], lamp: [0, 2.7, 0.55] },
+    min: [3.6, 3.9, 3.6],
+    max: [3.8, 4.3, 3.8],
+  },
+  {
+    name: "palm-truck",
+    nodes: { truck: [0, 0, 0] },
+    min: [2.1, 2.1, 4.6],
+    max: [2.3, 2.3, 4.8],
+  },
+  {
+    name: "scooter",
+    nodes: { body: [0, 0, 0], paint: [0, 0, 0], wheel: [0, 0, 0] },
+    min: [0.7, 1.5, 2],
+    max: [0.8, 1.7, 2.15],
+  },
+  {
+    name: "car",
+    nodes: { body: [0, 0, 0], paint: [0, 0, 0], glass: [0, 0, 0], wheel: [0, 0, 0] },
+    min: [2, 2.1, 4.2],
+    max: [2.1, 2.3, 4.4],
+  },
   ...["character", "character-light"].map((name): Contract => ({
     name,
     nodes: { torso: [0, 1.12, 0], head: [0, 1.68, -0.02], hair: [0, 1.68, -0.02], helmet: [0, 1.68, -0.02], upperarm_l: [0.21, 1.667, 0], forearm_l: [0.21, 1.317, 0], hand_l: [0.21, 0.967, 0], thigh_l: [0.13, 1.12, 0], shin_l: [0.13, 0.56, 0], foot_l: [0.13, 0, 0], upperarm_r: [-0.21, 1.667, 0], forearm_r: [-0.21, 1.317, 0], hand_r: [-0.21, 0.967, 0], thigh_r: [-0.13, 1.12, 0], shin_r: [-0.13, 0.56, 0], foot_r: [-0.13, 0, 0] },
@@ -129,8 +153,8 @@ test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }
     expect(box.max[a] - box.min[a]).toBeGreaterThanOrEqual(min[a]);
     expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
   }
-  // The train's one wheel is measured from its middle. A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
-  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1, "drafting-table": 0.35, "post-tower": 0.35, "street-lamp": 0.35, "water-mill": 2.7, "cargo-train": 0.29 }[name] ?? 0.02);
+  // The one wheel of the train, the scooter and the car is measured from its middle. A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
+  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1, "drafting-table": 0.35, "post-tower": 0.35, "street-lamp": 0.35, "water-mill": 2.7, "cargo-train": 0.29, scooter: 0.33, car: 0.38 }[name] ?? 0.02);
   for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
 });
 

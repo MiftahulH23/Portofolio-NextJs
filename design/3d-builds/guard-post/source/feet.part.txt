@@ -1,0 +1,15 @@
+partdown 2
+part "Stone feet" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch foot_plan on xy(0) { s = polygon([[-1265.6497, -1065.6497], [-1534.3503, -1065.6497], [-1534.3503, -1334.3503], [-1265.6497, -1334.3503]]) }
+  foot = extrude(foot_plan, 180, draft: 11.1125 deg)
+  sketch foot_2_plan on xy(0) { s = polygon([[-1265.6497, 1334.3503], [-1534.3503, 1334.3503], [-1534.3503, 1065.6497], [-1265.6497, 1065.6497]]) }
+  foot_2 = extrude(foot_2_plan, 180, draft: 11.1125 deg)
+  sketch foot_3_plan on xy(0) { s = polygon([[1534.3503, -1065.6497], [1265.6497, -1065.6497], [1265.6497, -1334.3503], [1534.3503, -1334.3503]]) }
+  foot_3 = extrude(foot_3_plan, 180, draft: 11.1125 deg)
+  sketch foot_4_plan on xy(0) { s = polygon([[1534.3503, 1334.3503], [1265.6497, 1334.3503], [1265.6497, 1065.6497], [1534.3503, 1065.6497]]) }
+  foot_4 = extrude(foot_4_plan, 180, draft: 11.1125 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

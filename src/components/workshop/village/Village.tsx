@@ -24,6 +24,9 @@ const FILES: Record<Building["kind"], { url: string; nodes: string[]; /** Metal 
   mosque: { url: "/models/mosque.glb", nodes: ["mosque", "windows"], metal: true },
   stall: { url: "/models/food-stall.glb", nodes: ["stall", "lamp"] },
   teaCart: { url: "/models/tea-cart.glb", nodes: ["cart"] },
+  guardPost: { url: "/models/guard-post.glb", nodes: ["post", "lamp"] },
+  coffee: { url: "/models/food-stall.glb", nodes: ["stall", "lamp"] },
+  truck: { url: "/models/palm-truck.glb", nodes: ["truck"] },
 };
 
 function Plain({ kind }: { kind: Building["kind"] }) {

@@ -1,0 +1,65 @@
+{
+  "name": "guard-post",
+  "maxTriangles": 3500,
+  "maxBytes": 76800,
+  "nodes": [
+    {
+      "name": "post",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lamp",
+      "pivot": [
+        0,
+        2.7,
+        0.55
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "timber.stl",
+      "node": "post",
+      "material": "wood_dark"
+    },
+    {
+      "file": "feet.stl",
+      "node": "post",
+      "material": "paint_cream"
+    },
+    {
+      "file": "planks.stl",
+      "node": "post",
+      "material": "wood"
+    },
+    {
+      "file": "mat.stl",
+      "node": "post",
+      "material": "paint_mustard"
+    },
+    {
+      "file": "roof.stl",
+      "node": "post",
+      "material": "tile"
+    },
+    {
+      "file": "carving.stl",
+      "node": "post",
+      "material": "wood"
+    },
+    {
+      "file": "lamp_shade.stl",
+      "node": "lamp",
+      "material": "paint_green"
+    },
+    {
+      "file": "lamp_bulb.stl",
+      "node": "lamp",
+      "material": "lamp"
+    }
+  ]
+}

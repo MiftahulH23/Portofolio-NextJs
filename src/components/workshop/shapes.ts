@@ -182,8 +182,8 @@ const flowers: Draw = (b, tint) => {
 };
 
 /** Plants, which Grove draws all of a kind at once. */
-export type Plant = "round" | "pine" | "bush" | "tuft";
-export const isPlant = (kind: ThingKind): kind is Plant => kind === "round" || kind === "pine" || kind === "bush" || kind === "tuft";
+export type Plant = "round" | "pine" | "oil" | "bush" | "tuft";
+export const isPlant = (kind: ThingKind): kind is Plant => kind === "round" || kind === "pine" || kind === "oil" || kind === "bush" || kind === "tuft";
 export const DRAW: Record<Exclude<ThingKind, Plant>, Draw> = {
   house, windmill, waterTower, scaffold, pier, crates, logs, cart, bench, barrier, lamp, sign, rock, flowers,
 };

@@ -1,4 +1,5 @@
 import { mulberry32 } from "../random";
+import { inPlot } from "./fields";
 import { groundHeight, shoreDistance } from "./island";
 import type { Layout } from "./layout";
 import type { RoadNet } from "./net";
@@ -33,7 +34,7 @@ export function createLawn(net: RoadNet, { solids, reserved, village }: Layout) 
       const x = x0 + r() * PATCH, z = z0 + r() * PATCH, keep = r(), turn = r() * Math.PI * 2, size = 0.55 + r() * 0.6;
       // Bare spots, so that it doesn't look sown.
       const bare = 0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(z * 0.17) * 2) * Math.cos(z * 0.19);
-      if (keep < bare * (yard ? 0.6 : 0.3) || solid.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 0.2)) continue;
+      if (keep < bare * (yard ? 0.6 : 0.3) || solid.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 0.2) || inPlot(x, z, 0.12)) continue;
       if (measured("shore", x, z) < 6 || measured("road", x, z) < 7.4 || Math.hypot(x - mosque.x, z - mosque.z) < YARD + 0.2 || pavementGap(paved, x, z) < PAVEMENT / 2 + 0.15) continue;
       out.push({ x, y: measured("y", x, z), z, turn, size, height: yard ? 0.75 : 1 });
     }

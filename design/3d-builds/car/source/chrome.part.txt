@@ -1,0 +1,27 @@
+partdown 2
+part "Door handles and badge" {
+  material "304 stainless" (density: 0.008 g/mm3)
+  color "#b9c0c4"
+  made by form
+  sketch handle_plan on yz(930) {
+    s0 = polygon([[-100, 835], [-270, 835], [-270, 865], [-100, 865]])
+  }
+  handle = extrude(handle_plan, 38)
+  sketch handle_2_plan on yz(-968) {
+    s0 = polygon([[-100, 835], [-270, 835], [-270, 865], [-100, 865]])
+  }
+  handle_2 = extrude(handle_2_plan, 38)
+  sketch handle_3_plan on yz(930) {
+    s0 = polygon([[860, 835], [690, 835], [690, 865], [860, 865]])
+  }
+  handle_3 = extrude(handle_3_plan, 38)
+  sketch handle_4_plan on yz(-968) {
+    s0 = polygon([[860, 835], [690, 835], [690, 865], [860, 865]])
+  }
+  handle_4 = extrude(handle_4_plan, 38)
+  sketch grille_bar_plan on xy(690) {
+    s0 = rect(840, 52, center: [0, -2126])
+  }
+  grille_bar = extrude(grille_bar_plan, 22)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

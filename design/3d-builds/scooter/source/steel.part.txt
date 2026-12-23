@@ -1,0 +1,41 @@
+partdown 2
+part "Heat shield, spring, levers and trim" {
+  material "304 stainless" (density: 0.008 g/mm3)
+  color "#b9c0c4"
+  made by form
+  frame heat_shield_at = place(origin: [-168, 500, 305], z: [0, 0.98319, 0.18259], x: [1, 0, 0])
+  sketch heat_shield_plan on heat_shield_at {
+    s0 = polygon([[38.9711, 22.5], [0, 45], [-38.9711, 22.5], [-38.9711, -22.5], [0, -45], [38.9711, -22.5]])
+  }
+  heat_shield = extrude(heat_shield_plan, 355.9846)
+  frame pipe_at = place(origin: [-120, 150, 230], z: [-0.08213, 0.9856, 0.14784], x: [0.99662, 0.08122, 0.01218])
+  sketch pipe_plan on pipe_at {
+    s0 = polygon([[17.3205, 10], [0, 20], [-17.3205, 10], [-17.3205, -10], [0, -20], [17.3205, -10]])
+  }
+  pipe = extrude(pipe_plan, 304.3846)
+  frame spring_at = place(origin: [125, 740, 360], z: [0, -0.31623, 0.94868], x: [1, 0, 0])
+  sketch spring_plan on spring_at {
+    s0 = polygon([[27.0291, 13.0165], [6.6756, 29.2478], [-18.7047, 23.4549], [-30, 0], [-18.7047, -23.4549], [6.6756, -29.2478], [27.0291, -13.0165]])
+  }
+  spring = extrude(spring_plan, 379.4733)
+  frame lever_at = place(origin: [200, -480, 1080], z: [0.99038, 0.1238, 0.0619], x: [-0.12356, 0.99231, -0.00772])
+  sketch lever_plan on lever_at {
+    s0 = polygon([[5.6569, 5.6569], [-5.6569, 5.6569], [-5.6569, -5.6569], [5.6569, -5.6569]])
+  }
+  lever = extrude(lever_plan, 161.5549)
+  frame lever_2_at = place(origin: [-200, -480, 1080], z: [-0.99038, 0.1238, 0.0619], x: [0.12356, 0.99231, -0.00772])
+  sketch lever_2_plan on lever_2_at {
+    s0 = polygon([[5.6569, 5.6569], [-5.6569, 5.6569], [-5.6569, -5.6569], [5.6569, -5.6569]])
+  }
+  lever_2 = extrude(lever_2_plan, 161.5549)
+  frame axle_at = place(origin: [-115, -720, 310], z: [1, 0, 0], x: [0, 1, 0])
+  sketch axle_plan on axle_at {
+    s0 = polygon([[19.0526, 11], [0, 22], [-19.0526, 11], [-19.0526, -11], [0, -22], [19.0526, -11]])
+  }
+  axle = extrude(axle_plan, 230)
+  sketch clutch_cover_plan on xy(260) {
+    s0 = rect(18, 160, center: [169, 280])
+  }
+  clutch_cover = extrude(clutch_cover_plan, 80)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Tail lamp" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#b8432f"
+  made by saw then coat
+  sketch tail_lens_s0 on xy(790) { s = polygon([[-60, 930], [60, 930], [60, 985], [-60, 985]]) }
+  sketch tail_lens_s1 on xy(850) { s = polygon([[-85, 900], [85, 900], [75, 1002], [-75, 1002]]) }
+  tail_lens = loft([tail_lens_s0, tail_lens_s1])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

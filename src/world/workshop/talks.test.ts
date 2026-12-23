@@ -9,6 +9,7 @@ import { createLayout } from "./layout";
 import { machineSolids } from "./machines";
 import { AREAS, createNet } from "./net";
 import { atStart } from "./race/course";
+import { FIELD, fieldEdge, inPlot } from "./fields";
 import { TALKERS, talkerNear, TALKS_WITHIN, within } from "./talks";
 import { createVillagers } from "./villagers";
 import { spotBeside } from "./walk";
@@ -16,7 +17,7 @@ import { spotBeside } from "./walk";
 const net = createNet(), layout = createLayout(net, machineSolids(en)), all = createVillagers(net, layout), of = (who: string) => all.find((v) => v.look === who)!;
 const away = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
-test("all five are there, keep their places, and stand off the road", () => {
+test("all of them are there, keep their places, and stand off the road", () => {
   for (const who of TALKERS) {
     expect(of(who), who).toBeDefined();
     expect(of(who).does).not.toBe("walk");
@@ -28,6 +29,11 @@ test("all five are there, keep their places, and stand off the road", () => {
   expect(away(of("student"), area("education"))).toBeLessThan(32);
   expect(away(of("banker"), area("experience"))).toBeLessThan(32);
   expect(away(of("cleaner"), of("tea"))).toBeLessThan(45);
+  expect(fieldEdge(of("paddy").x, of("paddy").z)).toBeLessThan(0);
+  expect(of("paddy").z).toBeGreaterThan(FIELD.z1 - 3);
+  const building = (kind: string) => layout.village.buildings.find((b) => b.kind === kind)!;
+  expect(away(of("harvester"), building("truck"))).toBeLessThan(7);
+  expect(away(of("guard"), building("guardPost"))).toBeLessThan(5);
 });
 
 test("Enter means one thing wherever somebody can be talked to", () => {
@@ -37,9 +43,16 @@ test("Enter means one thing wherever somebody can be talked to", () => {
   }
 });
 
+test("the way to the post tower is as the man at the guard post tells it: south, on the right", () => {
+  const { tan, s } = net.nearestOn("loop", of("guard").x, of("guard").z), tower = layout.reserved[4], on = net.nearestOn("loop", tower.x, tower.z);
+  expect(tan.z).toBeLessThan(-0.9);
+  expect(on.s).toBeGreaterThan(s);
+  expect(on.lateral).toBeLessThan(0);
+});
+
 test("there is room to stand and talk to each of them", () => {
   for (const who of TALKERS) {
-    const v = of(who), free = Array.from({ length: 16 }, (_, i) => ({ x: v.x + Math.sin(i * 0.39) * 2.4, z: v.z + Math.cos(i * 0.39) * 2.4 })).filter((p) => layout.obstacles.circles.every((c) => away(c, p) > c.r + 0.9));
+    const v = of(who), free = Array.from({ length: 16 }, (_, i) => ({ x: v.x + Math.sin(i * 0.39) * 2.4, z: v.z + Math.cos(i * 0.39) * 2.4 })).filter((p) => layout.obstacles.circles.every((c) => away(c, p) > c.r + 0.9) && !inPlot(p.x, p.z, 0.5));
     expect(free.length, who).toBeGreaterThan(2);
     expect(spotBeside(net, layout.obstacles, { ...free[0], heading: 0 } as never), who).not.toBeNull();
   }

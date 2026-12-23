@@ -86,4 +86,4 @@ stepTalk(talk, visitor, dt): { who: TalkerId; line: number } | null
 - [x] E2E: get off, walk, talk, open a card and a project from it, get on, start a race; the same by touch at phone size
 - [x] Photos of all five, desktop and phone; the same measurements as in stage 2, and a cause for any drop
 - [x] Whole suite, tsc, eslint, build, a review of the stage's diff; fixes test-first
-- [ ] Report in Indonesian; Miftahul judges before stage 4
+- [x] Report in Indonesian; Miftahul judges before stage 4

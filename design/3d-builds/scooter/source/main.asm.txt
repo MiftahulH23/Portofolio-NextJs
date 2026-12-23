@@ -1,0 +1,20 @@
+partdown 2
+assembly "Scooter" {
+  use panels = part("panels.part")
+  use dark = part("dark.part")
+  use steel = part("steel.part")
+  use headlamp = part("headlamp.part")
+  use tail_lamp = part("tail_lamp.part")
+  use plate = part("plate.part")
+  use tyre = part("tyre.part")
+  use rim = part("rim.part")
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  joint j1 = fixed(origin, panels.base, same_way: true)
+  joint j2 = fixed(origin, dark.base, same_way: true)
+  joint j3 = fixed(origin, steel.base, same_way: true)
+  joint j4 = fixed(origin, headlamp.base, same_way: true)
+  joint j5 = fixed(origin, tail_lamp.base, same_way: true)
+  joint j6 = fixed(origin, plate.base, same_way: true)
+  joint j7 = fixed(origin, tyre.base, same_way: true)
+  joint j8 = fixed(origin, rim.base, same_way: true)
+}

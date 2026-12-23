@@ -1,0 +1,13 @@
+partdown 2
+part "Lamp shade and cord" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#2f7d5b"
+  made by saw then coat
+  sketch cord_plan on xy(2420) {
+    s0 = rect(18, 18, center: [0, -550])
+  }
+  cord = extrude(cord_plan, 310)
+  sketch shade_plan on xy(2320) { s = polygon([[190, -550], [153.7132, -438.3208], [58.7132, -369.2993], [-58.7132, -369.2993], [-153.7132, -438.3208], [-190, -550], [-153.7132, -661.6792], [-58.7132, -730.7007], [58.7132, -730.7007], [153.7132, -661.6792]]) }
+  shade = extrude(shade_plan, 120, draft: 48.9710 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

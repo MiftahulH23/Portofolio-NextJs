@@ -25,7 +25,7 @@ test("the industry has gone, and every house is still there", () => {
 });
 
 test("the mosque stands between the road and the lake, in sight from the bridge", () => {
-  expect(village.buildings.map((b) => b.kind).sort()).toEqual(["mosque", "stall", "teaCart"]);
+  expect(village.buildings.map((b) => b.kind).sort()).toEqual(["coffee", "guardPost", "mosque", "stall", "teaCart", "truck"]);
   expect(Math.hypot(mosque.x, mosque.z)).toBeLessThan(Math.hypot(net.nearestOn("loop", mosque.x, mosque.z).pos.x, net.nearestOn("loop", mosque.x, mosque.z).pos.z));
   const from = net.bridge.samples.map((s) => s.pos).find((p) => onBridge(net, p.x, p.z))!;
   for (const { owner, circles } of solids) if (owner !== "village" && owner !== "bench" && owner !== "lamp") for (const c of circles) {

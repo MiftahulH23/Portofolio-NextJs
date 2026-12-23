@@ -105,7 +105,7 @@ export function greedyOf(net: RoadNet, stops: readonly Stop[]): number {
 
 const APART = 45, DETOUR = 1.12, DRAWS = 200;
 /** Riding speed the limit is based on, seconds for each stop, and the part added on top. */
-const PACE = { speed: 17, stop: 1.5, spare: 1.25 };
+const PACE = { speed: 17, stop: 1.6, spare: 1.25 };
 
 /** Five addresses whose best order takes a moment's thought. */
 export function roundOf(net: RoadNet, all: readonly Address[], seed: number): Round {

@@ -1,0 +1,55 @@
+partdown 2
+part "Clay tiles in courses" {
+  material "Clay tile" (density: 0.0019 g/mm3)
+  color "#a8553a"
+  made by mold
+  // Each course of tiles laps over the one below
+  sketch course_low on xy(2720) { s = rect(3710, 3710, center: [0, 0]) }
+  sketch course_high on xy(2871.4285714285716) { s = rect(3242.8571, 3094.2857, center: [0, 0]) }
+  course = loft([course_low, course_high])
+  sketch course_2_low on xy(2871.4285714285716) { s = rect(3352.8571, 3204.2857, center: [0, 0]) }
+  sketch course_2_high on xy(3022.857142857143) { s = rect(2885.7143, 2588.5714, center: [0, 0]) }
+  course_2 = loft([course_2_low, course_2_high])
+  sketch course_3_low on xy(3022.857142857143) { s = rect(2995.7143, 2698.5714, center: [0, 0]) }
+  sketch course_3_high on xy(3174.285714285714) { s = rect(2528.5714, 2082.8571, center: [0, 0]) }
+  course_3 = loft([course_3_low, course_3_high])
+  sketch course_4_low on xy(3174.285714285714) { s = rect(2638.5714, 2192.8571, center: [0, 0]) }
+  sketch course_4_high on xy(3325.714285714286) { s = rect(2171.4286, 1577.1429, center: [0, 0]) }
+  course_4 = loft([course_4_low, course_4_high])
+  sketch course_5_low on xy(3325.714285714286) { s = rect(2281.4286, 1687.1429, center: [0, 0]) }
+  sketch course_5_high on xy(3477.142857142857) { s = rect(1814.2857, 1071.4286, center: [0, 0]) }
+  course_5 = loft([course_5_low, course_5_high])
+  sketch course_6_low on xy(3477.142857142857) { s = rect(1924.2857, 1181.4286, center: [0, 0]) }
+  sketch course_6_high on xy(3628.571428571428) { s = rect(1457.1429, 565.7143, center: [0, 0]) }
+  course_6 = loft([course_6_low, course_6_high])
+  sketch course_7_low on xy(3628.571428571428) { s = rect(1567.1429, 675.7143, center: [0, 0]) }
+  sketch course_7_high on xy(3780) { s = rect(1100, 60, center: [0, 0]) }
+  course_7 = loft([course_7_low, course_7_high])
+  // Caps over the hips and the ridge
+  frame hip_at = place(origin: [-1830, 1830, 2770], z: [0.52273, -0.73917, 0.42472], x: [0.8525, 0.45324, -0.26042])
+  sketch hip_plan on hip_at {
+    s0 = polygon([[47.6314, 27.5], [0, 55], [-47.6314, 27.5], [-47.6314, -27.5], [0, -55], [47.6314, -27.5]])
+  }
+  hip = extrude(hip_plan, 2448.6935)
+  frame hip_2_at = place(origin: [-1830, -1830, 2770], z: [0.52273, 0.73917, 0.42472], x: [0.8525, -0.45324, -0.26042])
+  sketch hip_2_plan on hip_2_at {
+    s0 = polygon([[47.6314, 27.5], [0, 55], [-47.6314, 27.5], [-47.6314, -27.5], [0, -55], [47.6314, -27.5]])
+  }
+  hip_2 = extrude(hip_2_plan, 2448.6935)
+  frame hip_3_at = place(origin: [1830, 1830, 2770], z: [-0.52273, -0.73917, 0.42472], x: [0.8525, -0.45324, 0.26042])
+  sketch hip_3_plan on hip_3_at {
+    s0 = polygon([[47.6314, 27.5], [0, 55], [-47.6314, 27.5], [-47.6314, -27.5], [0, -55], [47.6314, -27.5]])
+  }
+  hip_3 = extrude(hip_3_plan, 2448.6935)
+  frame hip_4_at = place(origin: [1830, -1830, 2770], z: [-0.52273, 0.73917, 0.42472], x: [0.8525, 0.45324, 0.26042])
+  sketch hip_4_plan on hip_4_at {
+    s0 = polygon([[47.6314, 27.5], [0, 55], [-47.6314, 27.5], [-47.6314, -27.5], [0, -55], [47.6314, -27.5]])
+  }
+  hip_4 = extrude(hip_4_plan, 2448.6935)
+  frame ridge_at = place(origin: [-610, 0, 3800], z: [1, 0, 0], x: [0, 1, 0])
+  sketch ridge_plan on ridge_at {
+    s0 = polygon([[64.9519, 37.5], [0, 75], [-64.9519, 37.5], [-64.9519, -37.5], [0, -75], [64.9519, -37.5]])
+  }
+  ridge = extrude(ridge_plan, 1220)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

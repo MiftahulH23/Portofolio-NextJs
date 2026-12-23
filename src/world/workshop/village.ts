@@ -1,8 +1,8 @@
 import type { Circle } from "../geometry";
-import { groundHeight, MOSQUE_GROUND, STALL_GROUND } from "./island";
+import { EAST_GROUND, groundHeight, MOSQUE_GROUND, STALL_GROUND, TRUCK_GROUND } from "./island";
 import { AREAS, beside, type RoadNet } from "./net";
 
-export interface Building { kind: "mosque" | "stall" | "teaCart"; x: number; z: number; turn: number; circles: Circle[] }
+export interface Building { kind: "mosque" | "stall" | "teaCart" | "guardPost" | "coffee" | "truck"; x: number; z: number; turn: number; circles: Circle[] }
 export interface Pavement { points: { x: number; y: number; z: number }[] }
 export interface Village { buildings: Building[]; pavements: Pavement[] }
 
@@ -12,9 +12,13 @@ export const PAVEMENT = 1.8, FROM_ROAD = 10.6;
 export const YARD = 10.5;
 
 /** What stops the visitor, as [to the left, forward, radius] from the middle. */
+const STALL: [number, number, number][] = [[-1.4, -0.85, 1.3], [0, -0.85, 1.2], [1.4, -0.85, 1.3], [-1, 1.1, 1.05], [0, 1.1, 1.05], [1, 1.1, 1.05], [-2.25, 1.9, 0.15], [2.25, 1.9, 0.15]];
 const SOLID: Record<Building["kind"], [number, number, number][]> = {
   mosque: [...[-2.3, 0.7, 4.1].flatMap((ahead): [number, number, number][] => [[-2.3, ahead, 2.4], [0, ahead, 2.4], [2.3, ahead, 2.4]]), [5.3, -1.6, 1.1], [5.3, -3, 1.1], [-4.4, -4.4, 1.2]],
-  stall: [[-1.4, -0.85, 1.3], [0, -0.85, 1.2], [1.4, -0.85, 1.3], [-1, 1.1, 1.05], [0, 1.1, 1.05], [1, 1.1, 1.05], [-2.25, 1.9, 0.15], [2.25, 1.9, 0.15]],
+  stall: STALL, coffee: STALL,
+  guardPost: [[-0.7, -0.5, 1], [0.7, -0.5, 1], [-0.7, 0.55, 1], [0.7, 0.55, 1], [0, 1.6, 0.3]],
+  // The heap of fruit lies behind it.
+  truck: [[0, 1.5, 1.15], [0, 0, 1.15], [0, -1.5, 1.15], [0.2, -4, 1.3]],
   teaCart: [[-0.45, 0, 0.6], [0.35, 0, 0.6]],
 };
 /** A spot measured from a building: `left` of it and `ahead` of its front. */
@@ -29,8 +33,12 @@ function building(net: RoadNet, kind: Building["kind"], at: { x: number; z: numb
 export const junctionOf = (net: RoadNet) => net.nearestOn("loop", net.bridge.samples[0].pos.x, net.bridge.samples[0].pos.z).s;
 
 export function buildingsOf(net: RoadNet): Building[] {
-  return [building(net, "mosque", MOSQUE_GROUND), building(net, "stall", STALL_GROUND), building(net, "teaCart", beside(net, "loop", junctionOf(net) - 9, 13.2))];
+  return [building(net, "mosque", MOSQUE_GROUND), building(net, "stall", STALL_GROUND), building(net, "teaCart", beside(net, "loop", junctionOf(net) - 9, 13.2)),
+    building(net, "guardPost", { x: EAST_GROUND.x + 3, z: EAST_GROUND.z - 8 }), building(net, "coffee", { x: EAST_GROUND.x + 1.5, z: EAST_GROUND.z + 7 }), building(net, "truck", TRUCK_GROUND, PARKED)];
 }
+
+/** Which way the palm truck points: along the road, with its side to it. */
+const PARKED = 0.83;
 
 const SHORTEST = 12;
 /** The stretches beside the loop, a point every metre, where a pavement has room. */

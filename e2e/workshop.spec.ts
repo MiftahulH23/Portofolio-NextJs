@@ -30,9 +30,12 @@ test("the preview rides through the gate and climbs", async ({ page }) => {
     if (r.url().endsWith(".glb")) models.set(new URL(r.url()).pathname, r.status());
   });
   await start(page);
+  // The road bends before the gate; from here it is straight ahead, between the posts.
+  await page.evaluate(() => window.__workshop!.tp(111.7, -72, 0));
   await page.keyboard.down("KeyW");
   await expect.poll(async () => (await state(page)).bike.z, { timeout: 15_000 }).toBeGreaterThan(-50);
   expect((await state(page)).gateOpen).toBeGreaterThan(0.5);
+  expect(Math.abs((await state(page)).bike.x - 111.7)).toBeLessThan(6);
   await page.keyboard.up("KeyW");
 
   await page.evaluate(() => window.__workshop!.tp(112.5, 70, 0.1));

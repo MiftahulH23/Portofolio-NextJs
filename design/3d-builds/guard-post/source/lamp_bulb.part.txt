@@ -1,0 +1,11 @@
+partdown 2
+part "Glowing globe" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffdf9e"
+  made by mold
+  sketch bulb_top_plan on xy(2250) { s = polygon([[80, -550], [56.5685, -493.4315], [0, -470], [-56.5685, -493.4315], [-80, -550], [-56.5685, -606.5685], [0, -630], [56.5685, -606.5685]]) }
+  bulb_top = extrude(bulb_top_plan, 75, draft: 23.3230 deg)
+  sketch bulb_low_plan on xy(2250) { s = polygon([[80, -550], [56.5685, -493.4315], [0, -470], [-56.5685, -493.4315], [-80, -550], [-56.5685, -606.5685], [0, -630], [56.5685, -606.5685]]) }
+  bulb_low = extrude(bulb_low_plan, 50, draft: 36.4682 deg, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

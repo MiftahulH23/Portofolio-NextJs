@@ -1,0 +1,73 @@
+{
+  "name": "scooter",
+  "maxTriangles": 2200,
+  "maxBytes": 76800,
+  "nodes": [
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "paint",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wheel",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "panels.stl",
+      "node": "paint",
+      "material": "paint_cream"
+    },
+    {
+      "file": "dark.stl",
+      "node": "body",
+      "material": "rubber"
+    },
+    {
+      "file": "steel.stl",
+      "node": "body",
+      "material": "steel"
+    },
+    {
+      "file": "headlamp.stl",
+      "node": "body",
+      "material": "lamp"
+    },
+    {
+      "file": "tail_lamp.stl",
+      "node": "body",
+      "material": "paint_red"
+    },
+    {
+      "file": "plate.stl",
+      "node": "body",
+      "material": "paint_cream"
+    },
+    {
+      "file": "tyre.stl",
+      "node": "wheel",
+      "material": "rubber"
+    },
+    {
+      "file": "rim.stl",
+      "node": "wheel",
+      "material": "steel"
+    }
+  ]
+}

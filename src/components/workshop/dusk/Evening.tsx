@@ -28,18 +28,9 @@ function followSun(light: DirectionalLight, x: number, y: number, z: number) {
   light.target.updateMatrixWorld();
 }
 
-/** Evening sky: a low sun, a warm rim and thin lit clouds. */
-function Sky() {
-  const ref = useRef<Mesh>(null);
-  const m = useMemo(() => {
-    const geometry = new SphereGeometry(700, 32, 20);
-    const material = new ShaderMaterial({
-      side: BackSide, depthWrite: false, fog: false,
-      uniforms: { sun: { value: SUN.clone().normalize() }, noise: { value: noiseTexture() }, haze: { value: new Color(FOG) } },
-      vertexShader: "varying vec3 way; void main(){ way = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `varying vec3 way; uniform vec3 sun, haze; uniform sampler2D noise;
-      void main(){
-        vec3 d = normalize(way);
+/** What the sky looks like in direction `d`, for the sky itself and for water that mirrors it. */
+const SKY = `uniform vec3 sun, haze; uniform sampler2D noise;
+      vec3 skyAt(vec3 d){
         float up = max(d.y, 0.0), near = max(dot(normalize(vec3(d.x, d.y * 0.6, d.z)), sun), 0.0);
         vec3 low = mix(haze, vec3(1.7, 0.62, 0.15), pow(near, 3.0)), mid = mix(vec3(0.42, 0.25, 0.33), vec3(1.0, 0.42, 0.2), pow(near, 2.0)), top = vec3(0.045, 0.14, 0.3);
         vec3 c = mix(low, mid, smoothstep(0.0, 0.2, up));
@@ -48,8 +39,40 @@ function Sky() {
         float cloud = texture2D(noise, q * vec2(0.035, 0.09)).r * 0.6 + texture2D(noise, q * vec2(0.06, 0.16) + 0.3).g * 0.4;
         cloud = smoothstep(0.5, 0.72, cloud) * smoothstep(0.03, 0.2, up) * 0.75;
         c = mix(c, mix(vec3(0.85, 0.5, 0.45), vec3(2.0, 1.05, 0.5), pow(near, 2.0)), cloud);
-        c += vec3(1.0, 0.55, 0.22) * (pow(near, 40.0) * 0.5) + vec3(4.0, 2.6, 1.3) * smoothstep(0.9994, 0.9998, dot(d, sun));
-        gl_FragColor = vec4(c, 1.0);
+        return c + vec3(1.0, 0.55, 0.22) * (pow(near, 40.0) * 0.5);
+      }`;
+const skyUniforms = () => ({ sun: { value: SUN.clone().normalize() }, noise: { value: noiseTexture() }, haze: { value: new Color(FOG) } });
+/** Shallow still water: the sky upside down, with the mud showing through where one looks straight in. The caller disposes it. */
+export const stillWater = () => new ShaderMaterial({
+  fog: false, uniforms: { ...skyUniforms(), time: { value: 0 } },
+  vertexShader: "varying vec3 place; void main(){ place = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(place, 1.0); }",
+  fragmentShader: `varying vec3 place; uniform float time; ${SKY}
+      void main(){
+        vec3 way = place - cameraPosition; float far = length(way); way /= far;
+        vec2 ripple = (texture2D(noise, place.xz * 0.11 + vec2(time * 0.008, time * 0.005)).gb - 0.5) * 0.05;
+        vec3 back = normalize(vec3(way.x + ripple.x, max(0.015, -way.y), way.z + ripple.y));
+        float mirror = 0.3 + 0.7 * pow(1.0 - max(0.0, -way.y), 3.0), stain = texture2D(noise, place.xz * 0.06).r;
+        vec3 mud = vec3(0.085, 0.06, 0.038) * (0.7 + stain * 0.6);
+        vec3 c = mix(mud, skyAt(back) * 0.82, mirror);
+        gl_FragColor = vec4(mix(c, haze, smoothstep(60.0, 520.0, far)), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+});
+
+/** Evening sky: a low sun, a warm rim and thin lit clouds. */
+function Sky() {
+  const ref = useRef<Mesh>(null);
+  const m = useMemo(() => {
+    const geometry = new SphereGeometry(700, 32, 20);
+    const material = new ShaderMaterial({
+      side: BackSide, depthWrite: false, fog: false,
+      uniforms: skyUniforms(),
+      vertexShader: "varying vec3 way; void main(){ way = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `varying vec3 way; ${SKY}
+      void main(){
+        vec3 d = normalize(way);
+        gl_FragColor = vec4(skyAt(d) + vec3(4.0, 2.6, 1.3) * smoothstep(0.9994, 0.9998, dot(d, sun)), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

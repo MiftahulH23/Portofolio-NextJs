@@ -1,12 +1,13 @@
 import type { Circle } from "../geometry";
 import { strideRate } from "./gait";
+import { BUNDS, FIELD, MUD_DOWN, PLOTS } from "./fields";
 import { groundHeight } from "./island";
 import type { Layout, Thing } from "./layout";
 import { type AreaKey, AREAS, beside, type RoadNet } from "./net";
 import { type Building, from, type Pavement } from "./village";
 
 /** Who it is; what each one wears is up to whoever draws them. */
-export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother" | "cleaner" | "banker";
+export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother" | "cleaner" | "banker" | "paddy" | "planter" | "harvester" | "loader" | "guard" | "brewer";
 interface Spot { x: number; z: number }
 
 /** Mutable on purpose, like the ride they belong to. */
@@ -14,7 +15,7 @@ export interface Villager {
   x: number; y: number; z: number; heading: number; v: number;
   /** Counts strides, for the legs. */
   phase: number;
-  look: LookId; does: "walk" | "stand" | "sit";
+  look: LookId; does: "walk" | "stand" | "sit" | "work";
   /** Seconds left of greeting the visitor. */
   greet: number;
   /** In conversation with the visitor. */
@@ -83,6 +84,7 @@ function byArea(net: RoadNet, { village }: Layout, key: AreaKey) {
   const { points } = village.pavements.reduce((a, b) => (Math.min(...b.points.map(far)) < Math.min(...a.points.map(far)) ? b : a));
   return facingRoad(net, points[points.length >> 1]);
 }
+const away = (p: { x0: number; x1: number; z1: number }, at: Spot) => Math.hypot((p.x0 + p.x1) / 2 - at.x, p.z1 - at.z);
 const facingRoad = (net: RoadNet, { x, z }: Spot) => {
   const { pos } = net.nearestOn("loop", x, z);
   return { x, z, turn: Math.atan2(pos.x - x, pos.z - z) };
@@ -100,7 +102,7 @@ function besideCentre(net: RoadNet, { village, obstacles }: Layout, near: Spot) 
 export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
   const { buildings } = layout.village, junction = net.bridge.samples[0].pos, of = (kind: Building["kind"]) => buildings.find((b) => b.kind === kind)!;
   const plain = { v: 0, phase: 0, greet: 0, talking: false, turn: 0, at: 0, way: 1 as const, pause: 0, held: 0 };
-  const placed = (look: LookId, b: { x: number; z: number; turn: number }, left: number, ahead: number, turn: number, does: "stand" | "sit" = "stand", solid = true, y?: number): Villager => {
+  const placed = (look: LookId, b: { x: number; z: number; turn: number }, left: number, ahead: number, turn: number, does: "stand" | "sit" | "work" = "stand", solid = true, y?: number): Villager => {
     const p = from(b, left, ahead), heading = b.turn + turn;
     return { ...plain, ...p, y: y ?? groundHeight(net, p.x, p.z), heading, home: heading, look, does, solid, beat: null };
   };
@@ -109,6 +111,9 @@ export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
     return { ...plain, ...p, heading: facing, home: facing, look: WALKERS[i], does: "walk", solid: true, beat, at, way };
   });
   const mosque = of("mosque"), stall = of("stall"), cart = of("teaCart");
+  const guardPost = of("guardPost"), coffee = of("coffee"), truck = of("truck"), truckside = { ...truck, turn: facingRoad(net, truck).turn };
+  // Where the path into the rice fields begins, and a plot just being planted beside it.
+  const path = BUNDS.filter((b) => b.along === "z").reduce((a, b) => (b.x1 - b.x0 > a.x1 - a.x0 ? b : a)), bank = { x: path.x1 + 1.2, z: FIELD.z1 - 1.1, turn: 0 }, wet = PLOTS.filter((p) => p.crop === "young").reduce((a, b) => (away(b, bank) < away(a, bank) ? b : a));
   const house = layout.things.filter((t) => t.stilts).sort((a, b) => Math.hypot(a.x - junction.x, a.z - junction.z) - Math.hypot(b.x - junction.x, b.z - junction.z))[0];
   return [
     ...walkers,
@@ -116,6 +121,9 @@ export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
     placed("cook", stall, 0.5, -0.95, 0, "stand", false), placed("guest", stall, 1.05, 0.42, 0, "sit", false),
     placed("tea", cart, 0.1, -1.05, 0), placed("cleaner", besideCentre(net, layout, junction), 0, 0, 0),
     placed("student", byArea(net, layout, "education"), 0, 0, 0), placed("banker", byArea(net, layout, "experience"), 0, 0, 0),
+    placed("paddy", bank, 0, 0, 0), placed("planter", { x: (wet.x0 + wet.x1) / 2, z: wet.z1 - 2.2, turn: 0 }, 0, 0, 0.5, "work", false, wet.level - MUD_DOWN),
+    placed("harvester", truckside, -1.2, 2.9, 0), placed("loader", truck, 0.2, -6.1, 0, "work"),
+    placed("guard", guardPost, 1.9, 2.4, 0), placed("brewer", coffee, 0.5, -0.95, 0, "stand", false),
     placed("grandmother", house, PORCH.left * house.scale, PORCH.ahead * house.scale, 0, "stand", false, stiltGround(net, house) + PORCH.up * house.scale),
   ];
 }
