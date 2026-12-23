@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { FETE_SECONDS, NOTICE_SECONDS } from "@/world/workshop/lanterns";
-import { advance, beginFlow, createRideRef, endFlow, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginFlow, createRideRef, endFlow, play, type RideRef, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => false }));
@@ -86,21 +86,21 @@ test("the sixth sets off the celebration, once the puzzle is closed", () => {
   expect(ride.fete).toBe(0);
 });
 
-test("on a later visit nothing goes off by itself, but the bell on the bridge plays it again", () => {
+test("on a later visit nothing goes off by itself, but Enter on the bridge plays it again", () => {
   const ride = onTheBridge(six);
   step(ride, 1);
   expect(ride.fete).toBe(0);
   expect(panel()).toHaveTextContent("Light up the sky");
   // Nothing left to explain, so the list makes room for the view.
   expect(within(panel()).queryByRole("list")).toBeNull();
-  expect(ring(ride)).toBe("fete");
+  expect(play(ride)).toBe("fete");
   expect(ride.fete).toBe(1);
   tick();
   expect(screen.queryByRole("region", { name: "Six Lanterns" })).toBeNull();
 });
 
-test("with lanterns still dark the bell on the bridge only rings", () => {
+test("with lanterns still dark there is nothing to play on the bridge", () => {
   const ride = onTheBridge(five);
-  expect(ring(ride)).toBeNull();
+  expect(play(ride)).toBeNull();
   expect(ride.fete).toBe(0);
 });

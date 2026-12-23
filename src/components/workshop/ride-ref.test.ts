@@ -1,14 +1,33 @@
 import { expect, test } from "vitest";
+import { POST_POSE } from "@/world/workshop/courier/addresses";
+import { START_LINE } from "@/world/workshop/race/course";
 import { AREAS } from "@/world/workshop/net";
 import { carsOf } from "@/world/workshop/traffic/trains";
 import { robotAt } from "@/world/workshop/traffic/robots";
-import { advance, beginCourier, beginRace, createRideRef, endCourier, endRace, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginRace, createRideRef, endCourier, endRace, play, ring, teleport } from "./ride-ref";
 
 test("the bell wakes the machine nearby, and only that one", () => {
   const ride = createRideRef();
   teleport(ride, AREAS[2].x + 10, AREAS[2].z, 0);
   ring(ride);
   expect(ride.show).toMatchObject({ skills: 0, experience: 1, projects: 0, education: 0, contact: 0 });
+});
+
+test("the bell never starts a game, only the show nearby", () => {
+  for (const [x, z, key] of [[START_LINE.x, START_LINE.z, null], [AREAS[1].x + 3, AREAS[1].z, "skills"], [POST_POSE.x, POST_POSE.z, "contact"]] as const) {
+    const ride = createRideRef();
+    teleport(ride, x, z, 0);
+    ring(ride);
+    expect(ride).toMatchObject({ race: null, courier: null, flow: null });
+    if (key) expect(ride.show[key]).toBe(1);
+  }
+});
+
+test("starting a game offers nothing away from the places to play", () => {
+  const ride = createRideRef(), before = ride.show;
+  teleport(ride, AREAS[2].x + 10, AREAS[2].z, 0);
+  expect(play(ride)).toBeNull();
+  expect(ride.show).toEqual(before);
 });
 
 test("far from every machine the bell only rings", () => {

@@ -51,7 +51,7 @@ export function WorkshopPreview() {
     );
   }
 
-  const keys = ui.world.intro.controls.filter((c) => !c.keys.includes("Esc"));
+  const keys = [...ui.world.intro.controls.filter((c) => !c.keys.includes("Esc")), { keys: ["Enter"], label: w.playKey }];
   return (
     <section className="grid min-h-dvh place-items-center bg-[linear-gradient(#1b2a44,#4a3350_38%,#a3553f_72%,#d98a4a)] px-5 py-10 text-[#fff1dc]">
       <div className="flex w-full max-w-[560px] flex-col items-start gap-6">

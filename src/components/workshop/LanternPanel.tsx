@@ -43,7 +43,7 @@ export function LanternPanel({ lit, onFete }: { lit: readonly boolean[]; onFete(
       {n === LANTERNS.length && (
         <button type="button" onClick={onFete} className="pointer-events-auto mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f3b45c] px-4 text-sm font-bold text-[#231a16] hover:bg-[#ffc677]">
           <Sparkles aria-hidden="true" className="size-4" />{w.fete}
-          <kbd aria-hidden="true" className="rounded border border-black/30 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">{w.space}</kbd>
+          <kbd aria-hidden="true" className="rounded border border-black/30 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">{w.enter}</kbd>
         </button>
       )}
     </section>

@@ -6,7 +6,7 @@ import { AREAS } from "@/world/workshop/net";
 import { AREA_LINES, workshopStore } from "@/world/workshop/areas";
 import { COURSE, START_LINE, START_POSE } from "@/world/workshop/race/course";
 import { COUNTDOWN } from "@/world/workshop/race/race";
-import { advance, createRideRef, ring, teleport } from "./ride-ref";
+import { advance, createRideRef, play, ring, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
 const env = vi.hoisted(() => ({ reduce: false }));
@@ -70,7 +70,7 @@ const pass = (ride: ReturnType<typeof createRideRef>, i: number) => {
 };
 const race = () => {
   const ride = show();
-  ring(ride);
+  play(ride);
   step(ride, COUNTDOWN + 0.05);
   tick();
   return ride;
@@ -94,10 +94,10 @@ test("with reduced motion no show is promised, as the machines stay still", () =
   expect(screen.queryByText(/^Press Space/)).toBeNull();
 });
 
-test("at the start line the race is offered, and the bell counts down to it", () => {
+test("at the start line the race is offered, and starting it counts down", () => {
   const ride = show(), offer = () => screen.queryByRole("button", { name: /^Start the race/ });
   expect(offer()).toBeInTheDocument();
-  expect(ring(ride)).toBe("race");
+  expect(play(ride)).toBe("race");
   tick();
   expect(offer()).toBeNull();
   expect(screen.getByText("3")).toBeInTheDocument();
@@ -131,7 +131,7 @@ test("the difference to the record shows at an arch", () => {
   ride.best.save({ seconds: 60, splits: COURSE.map((_, i) => 5 * (i + 1)), trail: [] });
   tick();
   expect(screen.getByText("Record 1:00.0")).toBeInTheDocument();
-  ring(ride);
+  play(ride);
   step(ride, COUNTDOWN + 1.05);
   pass(ride, 0);
   tick();

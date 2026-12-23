@@ -118,11 +118,13 @@ Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas
 
 > Ditulis ulang 2026-12-23. Miftahul menilai kelima permainan mesin kurang seru dan terlalu kekanak-kanakan, lalu memilih balap sepeda ditambah satu teka-teki. Rancangan di bawah **disetujui Miftahul pada 2026-12-23**; Balap Senja dibuat lebih dulu. Permainan mesin yang lama dihapus; bel di mesin kembali memunculkan pertunjukannya.
 
+> Diubah 2026-12-23 atas permintaan Miftahul: Enter memulai permainan yang ditawarkan di suatu tempat; Spasi dan tombol bel hanya membunyikan bel dan tidak pernah memulai permainan. Di ponsel permainan dimulai dari tombol di panelnya.
+
 Semuanya opsional. Informasi portofolio tidak pernah terkunci. Di bagian lain dokumen ini, "roda gigi" yang dikumpulkan dibaca sebagai lentera.
 
 ### 4.1 Balap Senja
 - Satu putaran pulau dari garis start dekat Gerbang Utama, melewati titik wajib berupa gapura lentera. Di antara titik wajib, rute bebas: jalan utama, jembatan, atau jalan pintas di rumput.
-- Bel di garis start memulai hitungan 3-2-1.
+- Enter di garis start memulai hitungan 3-2-1.
 - Sprint memakai tenaga terbatas yang pulih saat mengayuh biasa. Rem sambil berbelok membuat sepeda menikung lebih tajam. Beberapa tanjakan pendek bisa dipakai melompat.
 - Lawannya tiga pesepeda (Bayu, Citra, Damar) dan, bila diinginkan, bayangan rekor sendiri. Ada tiga level: Mudah, Sedang, Sulit; semuanya langsung terbuka. Lawan mematuhi aturan yang sama dengan pemain. Medali menurut posisi finis: 1 emas, 2 perak, 3 perunggu. Rekor disimpan terpisah per level. (Disetujui Miftahul 2026-12-23, menggantikan medali berdasarkan waktu.)
 - HUD: waktu, selisih dengan rekor di tiap titik wajib, tenaga, dan tombol berhenti serta ulang cepat.
@@ -142,7 +144,7 @@ Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
 - Paket diserahkan dengan melewati lingkaran cahaya di depan rumah. Waktu baru berjalan saat pemain mulai mengayuh.
 - Batas waktu dihitung dari rute terpendek, sehingga tiap undian kira-kira sama sulitnya. Tujuan kedua: masih sisa 15 detik.
 - Tenaga sprint sama dengan balapan. "Ulangi" memakai alamat yang sama, "Alamat baru" mengundi lagi. Sisa waktu terbanyak disimpan di perangkat.
-- Bel di Menara Pos memulai antaran sekaligus pertunjukan suratnya.
+- Enter di Menara Pos memulai antaran sekaligus pertunjukan suratnya.
 
 ### 4.3 Alur Data
 - Teka-teki di menara Skills: putar potongan jalur supaya data mengalir dari Browser ke Front-End, API, lalu Database. Tiga tingkat, makin rumit.
@@ -151,12 +153,12 @@ Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
 Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
 - Papan diundi: 6×5, 6×6, lalu 7×7; sejak tingkat 2 jalurnya juga bersilangan. Semua tingkat langsung terbuka dan selalu bisa diselesaikan.
 - Data yang sampai di bagian yang salah urutan berhenti di sana. Tidak ada batas waktu, tetapi jumlah putaran dibatasi: yang diperlukan jalur hampir paling hemat ditambah sekitar 30%, 20%, dan 12%. Bila habis, papan yang sama bisa diulang. (Miftahul minta lebih menantang, 2026-12-23.)
-- Bel di dekat menara membuka teka-teki; sepeda menghadap menara dan diam selama panel terbuka. Menyelesaikan satu tingkat memulai pertunjukan menara.
+- Enter di dekat menara membuka teka-teki; sepeda menghadap menara dan diam selama panel terbuka. Menyelesaikan satu tingkat memulai pertunjukan menara.
 - Lentera dari Alur Data menyala setelah ketiga tingkat selesai.
 
 ### 4.4 Enam lentera
 - Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari juara 1 di tiap level balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
-- Setelah enam, pulau merayakannya sekitar delapan detik, tanpa dialog yang menghalangi: lentera terbang naik dari danau dan semua mesin memulai pertunjukannya. Bila teka-teki masih terbuka, perayaan menunggu sampai ditutup. Bel di jembatan memutarnya lagi.
+- Setelah enam, pulau merayakannya sekitar delapan detik, tanpa dialog yang menghalangi: lentera terbang naik dari danau dan semua mesin memulai pertunjukannya. Bila teka-teki masih terbuka, perayaan menunggu sampai ditutup. Enter di jembatan memutarnya lagi.
 - Di tengah jembatan tampil daftar enam lentera dan cara menyalakannya; peta kecil menunjukkan yang sudah menyala.
 - Rekor dan lentera disimpan di `localStorage`; bila tidak tersedia, cukup di memori.
 

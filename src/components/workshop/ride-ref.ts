@@ -193,30 +193,42 @@ export function storeysLit({ flow, flowLog }: RideRef) {
   return flow ? flow.reached : solved === LEVELS ? STATIONS : solved;
 }
 
-/** The bell: calls the race at the start line, hands out parcels at the post tower, opens the puzzle at the skills tower, or starts the show of the machine nearby. Tells what it did. */
-export function ring(ride: RideRef): "race" | "courier" | "flow" | "fete" | "show" | null {
+/** Starts the show of the machine nearby. */
+function wake(ride: RideRef) {
+  const { x, z } = ride.state.bike, key = hears(x, z);
+  if (!key) return false;
+  ride.played.add(key);
+  // A show under way is left to finish.
+  if (!ride.show[key]) ride.show = { ...ride.show, [key]: 1 };
+  return true;
+}
+
+/** The bell: robots greet it and the machine nearby puts on its show. It never starts a game. */
+export function ring(ride: RideRef): "show" | null {
   hail(ride.robots, ride.state.bike);
+  return !busy(ride) && wake(ride) ? "show" : null;
+}
+
+/** Starts what is on offer here: the race, a delivery, the puzzle, or the celebration once more. Tells which. */
+export function play(ride: RideRef): "race" | "courier" | "flow" | "fete" | null {
   if (busy(ride)) return null;
   const { x, z } = ride.state.bike;
   if (atStart(x, z)) {
     beginRace(ride);
     return "race";
   }
+  if (atPost(x, z)) {
+    wake(ride);
+    beginCourier(ride);
+    return "courier";
+  }
   if (atTower(x, z)) {
     beginFlow(ride);
     return "flow";
   }
-  if (atLake(x, z) && ride.lanterns.every(Boolean)) {
-    celebrate(ride);
-    return "fete";
-  }
-  const key = hears(x, z), post = atPost(x, z);
-  if (post) beginCourier(ride);
-  if (!key) return null;
-  ride.played.add(key);
-  // A show under way is left to finish.
-  if (!ride.show[key]) ride.show = { ...ride.show, [key]: 1 };
-  return post ? "courier" : "show";
+  if (!atLake(x, z) || !ride.lanterns.every(Boolean)) return null;
+  celebrate(ride);
+  return "fete";
 }
 
 export function teleport(ride: RideRef, x: number, z: number, heading: number) {

@@ -17,7 +17,7 @@ import { atLake } from "@/world/workshop/lanterns";
 import { LanternNotice, LanternPanel, useLanternNews } from "./LanternPanel";
 import { RaceStart } from "./RaceStart";
 import { RacePanel, RaceResult, readRace, StartCount, useRaceNews } from "./RacePanel";
-import { atTower, beginCourier, beginRace, chooseLevel, endCourier, endRace, ring, type RideRef } from "./ride-ref";
+import { atTower, beginCourier, beginRace, chooseLevel, endCourier, endRace, play, type RideRef } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
 import { useWorkshop } from "./useWorkshop";
 import { WorkshopMinimap } from "./WorkshopMinimap";
@@ -82,9 +82,9 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
         )}
         {offer === "race" && <RaceStart choice={choice} best={best} onLevel={(level) => chooseLevel(ride, level)} onGhost={(ghost) => ride.settings.set({ ghost })} onStart={handlers.onRestart} />}
         {race && (race.phase === "over" ? <RaceResult race={race} best={best} {...handlers} /> : <RacePanel race={race} {...handlers} />)}
-        {offer === "courier" && <CourierStart log={log} onStart={() => ring(ride)} />}
-        {offer === "lanterns" && <LanternPanel lit={lanterns} onFete={() => ring(ride)} />}
-        {offer === "flow" && <FlowStart solved={solved} onStart={() => ring(ride)} />}
+        {offer === "courier" && <CourierStart log={log} onStart={() => play(ride)} />}
+        {offer === "lanterns" && <LanternPanel lit={lanterns} onFete={() => play(ride)} />}
+        {offer === "flow" && <FlowStart solved={solved} onStart={() => play(ride)} />}
         {courier && (courier.phase === "over" ? <CourierResult run={courier} {...post} onNew={() => beginCourier(ride)} /> : <CourierPanel run={courier} {...post} />)}
       </div>
       {race && <StartCount race={race} />}

@@ -6,7 +6,7 @@ import { workshopStore } from "@/world/workshop/areas";
 import { boardOf, FLOW_LEVELS, type FlowLevel, trace, turned } from "@/world/workshop/flow/flow";
 import { AREAS } from "@/world/workshop/net";
 import { START_POSE } from "@/world/workshop/race/course";
-import { advance, createRideRef, ring, storeysLit, teleport } from "./ride-ref";
+import { advance, createRideRef, play, storeysLit, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => false }));
@@ -35,7 +35,7 @@ function atTheTower() {
 }
 const open = () => {
   const ride = atTheTower();
-  ring(ride);
+  play(ride);
   tick();
   return ride;
 };
@@ -63,13 +63,13 @@ test("the tower offers the puzzle, and elsewhere it does not", () => {
   expect(offer()).toBeNull();
 });
 
-test("the bell opens it, facing the tower, and the bike holds still meanwhile", () => {
+test("starting opens it, facing the tower, and the bike holds still meanwhile", () => {
   const ride = open(), tower = ride.layout.reserved[0], { x, z, heading } = ride.state.bike;
   expect(dialog()).toBeInTheDocument();
   expect(Math.sin(heading) * (tower.x - x) + Math.cos(heading) * (tower.z - z)).toBeCloseTo(Math.hypot(tower.x - x, tower.z - z), 1);
   for (let i = 0; i < 60; i++) advance(ride, { ...idle, gas: true, left: true }, 1 / 60);
   expect(ride.state.bike).toMatchObject({ x, z });
-  expect(ring(ride)).toBeNull();
+  expect(play(ride)).toBeNull();
   expect(workshopStore.getState().card).toBeNull();
 });
 

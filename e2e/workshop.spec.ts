@@ -124,14 +124,17 @@ async function rideArches(page: Page, upTo = COURSE.length) {
 }
 const running = (page: Page) => page.waitForFunction(() => window.__workshop!.race()?.phase === "running", null, { timeout: 15_000 });
 
-test("the bell starts the race after a countdown, R starts it over and Escape stops it", async ({ page }) => {
+test("Enter starts the race after a countdown, the bell does not, R starts it over and Escape stops it", async ({ page }) => {
   await start(page);
   await expect(page.getByRole("button", { name: "Start the race" })).toBeVisible();
   await page.keyboard.press("Digit3");
   await expect(page.getByRole("radio", { name: "Hard" })).toBeChecked();
   const { z } = (await state(page)).bike;
-  await page.keyboard.down("KeyW");
   await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__workshop!.race())).toBeNull();
+  await page.keyboard.down("KeyW");
+  await page.keyboard.press("Enter");
   const panel = page.getByRole("region", { name: "Dusk Race" });
   await expect(panel).toContainText("0/11");
   // Nobody leaves before the countdown is over.
@@ -150,7 +153,7 @@ test("the bell starts the race after a countdown, R starts it over and Escape st
 
 test("the last arch ends the race, and the record is there on the next visit", async ({ page }) => {
   await start(page);
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   await running(page);
   expect(await page.evaluate(() => window.__workshop!.rivals().length)).toBe(3);
   await rideArches(page);
@@ -166,7 +169,7 @@ test("a delivery starts at the post tower, waits for the rider, and ends with th
   const post = AREAS.find((a) => a.key === "contact")!;
   await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [post.x + 8, post.z]);
   await expect(page.getByRole("button", { name: "Start delivering" })).toBeVisible();
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   const panel = page.getByRole("region", { name: "Post Run" });
   await expect(panel).toContainText("0/5");
   await page.waitForTimeout(700);
@@ -213,12 +216,12 @@ async function solveFlow(page: Page, wasteFirst = false) {
   }
 }
 
-test("the puzzle at the tower opens with the bell, is solved by turning pieces, and stays solved", async ({ page }) => {
+test("the puzzle at the tower opens with Enter, is solved by turning pieces, and stays solved", async ({ page }) => {
   await start(page);
   const tower = AREAS.find((a) => a.key === "skills")!;
   await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [tower.x + 6, tower.z]);
   await expect(page.getByRole("button", { name: "Open the puzzle" })).toBeVisible();
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Data Flow" });
   await expect(dialog).toBeVisible();
   const { x, z } = (await state(page)).bike;
@@ -237,7 +240,7 @@ test("the puzzle at the tower opens with the bell, is solved by turning pieces, 
   await expect(page.getByText("1 of 3 solved")).toBeVisible();
 });
 
-test("the lanterns on the lake follow from the games, and the bell on the bridge celebrates all six", async ({ page }) => {
+test("the lanterns on the lake follow from the games, and Enter on the bridge celebrates all six", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("bengkel:balap-pilihan", JSON.stringify({ level: "easy", ghost: true, places: { easy: 1, medium: 1, hard: 1 } }));
     localStorage.setItem("bengkel:kurir", JSON.stringify({ best: 20, spare: true }));
@@ -250,12 +253,12 @@ test("the lanterns on the lake follow from the games, and the bell on the bridge
   await visit();
   const list = page.getByRole("region", { name: "Six Lanterns" });
   await expect(list).toContainText("5/6");
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   expect(await page.evaluate(() => window.__workshop!.fete())).toBe(0);
   await page.evaluate(() => localStorage.setItem("bengkel:alur-2", "[1,2,3]"));
   await visit();
   await expect(list).toContainText("6/6");
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => window.__workshop!.fete())).toBeGreaterThan(0);
   await expect(list).toBeHidden();
   await expect(list).toBeVisible({ timeout: 15_000 });
@@ -276,7 +279,7 @@ test("a train stops for a rider in its way and goes round one who stays, and sta
   expect(await gap()).toBeGreaterThan(3);
   await expect.poll(gap, { timeout: 25_000 }).toBeGreaterThan(18);
   await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [START_LINE.x, START_LINE.z]);
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => window.__workshop!.race()?.phase)).toBe("countdown");
   const stood = await engine();
   await page.waitForTimeout(1500);
@@ -295,7 +298,7 @@ test("without any machine model the areas and cards still work", async ({ page }
     await expect(page.getByRole("dialog")).toBeHidden();
   }
   await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [START_LINE.x, START_LINE.z]);
-  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter");
   await running(page);
   await rideArches(page, 2);
   await expect(page.getByText("The preview couldn't load.")).toBeHidden();

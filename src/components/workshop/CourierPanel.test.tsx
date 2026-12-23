@@ -5,7 +5,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { POST_POSE } from "@/world/workshop/courier/addresses";
 import { workshopStore } from "@/world/workshop/areas";
 import { START_POSE } from "@/world/workshop/race/course";
-import { advance, beginCourier, createRideRef, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, createRideRef, play, type RideRef, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => false }));
@@ -41,7 +41,7 @@ const deliver = (ride: RideRef, n = 5) => {
 };
 const under = () => {
   const ride = atThePost();
-  ring(ride);
+  play(ride);
   step(ride, 1, { ...idle, gas: true });
   tick();
   return ride;
@@ -62,9 +62,9 @@ test("elsewhere there is no offer", () => {
   expect(screen.queryByRole("button", { name: /^Start delivering/ })).toBeNull();
 });
 
-test("the bell hands out the parcels, sets off the letters, and puts the rider at the post", () => {
+test("starting hands out the parcels, sets off the letters, and puts the rider at the post", () => {
   const ride = atThePost();
-  expect(ring(ride)).toBe("courier");
+  expect(play(ride)).toBe("courier");
   expect(ride.show.contact).toBe(1);
   expect(ride.state.bike).toMatchObject({ x: POST_POSE.x, z: POST_POSE.z, v: 0 });
   step(ride, 2);
@@ -73,7 +73,7 @@ test("the bell hands out the parcels, sets off the letters, and puts the rider a
   expect(panel).toHaveTextContent("The clock starts when you do");
   expect(panel).toHaveTextContent("0/5");
   expect(ride.courier).toMatchObject({ phase: "plan", left: ride.courier!.limit });
-  expect(ring(ride)).toBeNull();
+  expect(play(ride)).toBeNull();
 });
 
 test("shows the time and the parcels handed over", () => {

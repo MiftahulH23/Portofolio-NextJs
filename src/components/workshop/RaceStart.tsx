@@ -46,7 +46,7 @@ export function RaceStart({ choice, best, onLevel, onGhost, onStart }: Props) {
       )}
       <button type="button" onClick={onStart} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f3b45c] px-4 text-sm font-bold text-[#231a16] hover:bg-[#ffc677]">
         <Play aria-hidden="true" className="size-4 fill-current" />{w.start}
-        <kbd aria-hidden="true" className="rounded border border-black/30 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">{w.space}</kbd>
+        <kbd aria-hidden="true" className="rounded border border-black/30 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">{w.enter}</kbd>
       </button>
     </section>
   );

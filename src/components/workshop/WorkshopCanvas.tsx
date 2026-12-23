@@ -40,6 +40,7 @@ import { Arches } from "./race/Arches";
 import { Ramps } from "./race/Ramps";
 import { Pointer, Rival, Rush } from "./race/Rival";
 import { Rivals } from "./race/Rivals";
+import { isPlayKey } from "./play-key";
 import { SprintButton } from "./SprintButton";
 import { Lamps } from "./Lamps";
 import { MainGate } from "./MainGate";
@@ -50,7 +51,7 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, play, type RideRef, ring, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
@@ -99,8 +100,9 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
     };
   }, [ride]);
   useEffect(() => {
-    // R starts a race or a delivery over, from anywhere; at the start line 1, 2 and 3 choose the level.
+    // Enter starts the game on offer; R starts a race or a delivery over, from anywhere; at the start line 1, 2 and 3 choose the level.
     const down = (e: KeyboardEvent) => {
+      if (isPlayKey(e) && play(ride)) return e.preventDefault();
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const level = LEVEL_KEYS[["Digit1", "Digit2", "Digit3"].indexOf(e.code)];
       if (e.code === "KeyR" && ride.race) beginRace(ride);
@@ -127,7 +129,8 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
   const bell = useCallback(() => {
-    if (ring(ride) !== "race") onBell();
+    ring(ride);
+    onBell();
   }, [onBell, ride]);
   // Visited areas are kept when leaving the page; an open card is not.
   useEffect(() => () => workshopStore.closeCard(), []);
