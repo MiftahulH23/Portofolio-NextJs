@@ -9,6 +9,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { workshopStore } from "@/world/workshop/areas";
+import type { Layout } from "@/world/workshop/layout";
+import type { Play, Referee } from "@/world/workshop/games/game";
 import type { RideState } from "@/world/workshop/ride";
 import { getAudio } from "../world/audio";
 import { useKeyboardInput } from "../world/useKeyboardInput";
@@ -32,30 +34,43 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, createRideRef, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, createRideRef, type RideRef, ring, stopGame, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; game(): Referee; layout(): Layout } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
 const keepSmooth = (): [number, number] => [55, 1000];
 
+/** Tells good tries, bad ones and the end of a game apart by ear. */
+function sound(was: Play, { play, result }: Referee) {
+  if (result) return getAudio().chime();
+  if (!play || play.game !== was.game) return;
+  const got = ({ state }: Play) => state.done + ("taken" in state ? state.taken.length : 0);
+  if (got(play) > got(was)) getAudio().right();
+  else if (play.state.missed > was.state.missed) getAudio().wrong();
+}
+
 /** The single per-frame tick; priority -1 runs before every renderer. */
 function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () => void }) {
   // The on-screen buttons write to this same input.
   const input = getRuntime(tier).input;
-  const handlers = useMemo(() => ({ onBell, onEscape: () => workshopStore.closeCard() }), [onBell]);
+  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : stopGame(ride)) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, game: () => ride.referee, layout: () => ride.layout };
     return () => {
       delete window.__workshop;
     };
   }, [ride]);
-  useFrame((_, dt) => advance(ride, input, dt), -1);
+  useFrame((_, dt) => {
+    const { play } = ride.referee;
+    advance(ride, input, dt);
+    if (play) sound(play, ride.referee);
+  }, -1);
   return null;
 }
 
@@ -67,8 +82,8 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
   const bell = useCallback(() => {
-    onBell();
-    if (ring(ride)) getAudio().chime();
+    // During a game the answer to a try is heard instead.
+    if (ring(ride) !== "try" || !["lanterns", "assembly", "sorting"].includes(ride.referee.play!.game.key)) onBell();
   }, [onBell, ride]);
   // Visited areas are kept when leaving the page; an open card is not.
   useEffect(() => () => workshopStore.closeCard(), []);

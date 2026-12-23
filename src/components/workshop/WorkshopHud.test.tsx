@@ -1,17 +1,15 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AREAS } from "@/world/workshop/net";
-import { createRideRef, ring, teleport } from "./ride-ref";
+import { AREA_LINES, workshopStore } from "@/world/workshop/areas";
+import { advance, createRideRef, ring, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
-
-const env = vi.hoisted(() => ({ reduce: false }));
-vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => env.reduce }));
 
 let frames: FrameRequestCallback[] = [], now = 0;
 beforeEach(() => {
   frames = [];
-  env.reduce = false;
   localStorage.clear();
   vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f));
   vi.stubGlobal("cancelAnimationFrame", () => {});
@@ -54,24 +52,81 @@ test("the area is announced once per change, not every metre", () => {
   expect(live).toHaveTextContent("Nearest area: Contact");
 });
 
-test("near a machine the bell is suggested, until it has been rung there", () => {
-  const ride = show(), hint = () => screen.queryByText(/^Press Space/);
-  expect(hint()).toBeNull();
+const step = (ride: ReturnType<typeof createRideRef>, seconds = 0.1) => {
+  for (let t = 0; t < seconds; t += 1 / 60) advance(ride, { gas: false, brake: false, left: false, right: false, boost: false }, 1 / 60);
+};
+
+test("near a machine its game is offered; playing shows the goal, the progress and a way to stop", async () => {
+  const ride = show(), offer = () => screen.queryByText("Press Space to play: Light the lanterns");
+  expect(offer()).toBeNull();
   teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
   tick();
-  expect(hint()).toBeInTheDocument();
-  expect(ring(ride)).toBe(true);
-  expect(ride.show.skills).toBe(1);
+  expect(offer()).toBeInTheDocument();
+  expect(ring(ride)).toBe("start");
+  step(ride);
   tick();
-  expect(hint()).toBeNull();
-  teleport(ride, 0, 60, 0);
-  expect(ring(ride)).toBe(false);
+  expect(offer()).toBeNull();
+  expect(screen.getByText("Press Space when the light reaches the gold frame")).toBeInTheDocument();
+  expect(screen.getByText("0/4")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Light the lanterns: 0 of 4");
+  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+  tick();
+  expect(ride.referee.play).toBeNull();
+  expect(offer()).toBeInTheDocument();
 });
 
-test("with reduced motion no show is promised, as the machines stay still", () => {
-  env.reduce = true;
+test("the clock runs without being announced every second", () => {
   const ride = show();
   teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  ring(ride);
+  step(ride, 2.1);
   tick();
-  expect(screen.queryByText(/^Press Space/)).toBeNull();
+  expect(screen.getByText("0:02")).toBeInTheDocument();
+  const said = screen.getByRole("status").textContent;
+  step(ride, 2);
+  tick();
+  expect(screen.getByText("0:04")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(said!);
+});
+
+test("a finished game shows the time and the record, starts the show, and then makes way", () => {
+  const ride = show();
+  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  ring(ride);
+  const { play } = ride.referee;
+  ride.referee = { play: { ...play!, seconds: 21.4, state: { ...play!.state, done: 3, at: 0, wait: 0 } as never }, result: null };
+  ring(ride);
+  step(ride, 0.02);
+  tick();
+  expect(screen.getByText("Your time 0:21.4")).toBeInTheDocument();
+  expect(screen.getByText("A new personal best!")).toBeInTheDocument();
+  expect(ride.show.skills).toBeGreaterThan(0.9);
+  step(ride, 7);
+  tick();
+  expect(screen.queryByText(/^Your time/)).toBeNull();
+  expect(screen.getByText("Press Space to play: Light the lanterns")).toBeInTheDocument();
+});
+
+test("riding past an area while playing counts the visit but opens no card", () => {
+  workshopStore.reset();
+  const ride = show(), a = AREA_LINES[1];
+  teleport(ride, a.x - a.dx * 3, a.z - a.dz * 3, 0);
+  step(ride);
+  ring(ride);
+  teleport(ride, a.x, a.z, 0);
+  step(ride);
+  expect(workshopStore.getState()).toMatchObject({ visited: ["skills"], card: null });
+});
+
+test("the letter round says what to do next", () => {
+  const ride = show();
+  teleport(ride, AREAS[5].x, AREAS[5].z, 0);
+  ring(ride);
+  step(ride);
+  tick();
+  expect(screen.getByText("Follow the arrow to a letter box and fetch a letter")).toBeInTheDocument();
+  teleport(ride, ride.layout.letterBoxes[0].x, ride.layout.letterBoxes[0].z, 0);
+  step(ride);
+  tick();
+  expect(screen.getByText("Take the letter to the post tower")).toBeInTheDocument();
 });

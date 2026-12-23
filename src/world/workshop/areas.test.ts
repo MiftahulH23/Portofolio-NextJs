@@ -86,10 +86,11 @@ test("visiting areas here leaves the city's visited gates alone", () => {
   expect(worldStore.getState().card).toBeNull();
 });
 
-test("the bell is answered by the machine nearby, and by nobody out of earshot", () => {
+test("the machine nearby is the one to play, and none from afar", () => {
   const { x, z } = AREAS[1];
   expect(hears(x + 20, z)).toBe("skills");
-  expect(hears(x, z + 44)).toBe("skills");
+  expect(hears(x, z + 33)).toBe("skills");
+  expect(hears(x, z + 36)).toBeNull();
   expect(hears(0, 0)).toBeNull();
   // The main gate already opens by itself, so it has nothing to show.
   expect(hears(AREAS[0].x, AREAS[0].z)).toBeNull();

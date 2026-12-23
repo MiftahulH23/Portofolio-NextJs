@@ -18,11 +18,13 @@ export interface Layout {
   things: Thing[];
   boards: Board[];
   mill: Mill;
+  /** Where the letters of the post tower's game wait, facing the road. */
+  letterBoxes: { x: number; z: number; turn: number }[];
   fences: Fence[];
   /** Kept free for the machines of areas 2 to 6. */
   reserved: readonly MachineGround[];
   /** What stops the bike, grouped by the thing it belongs to. */
-  solids: { owner: "site" | "machine" | "board" | "mill" | "fence" | ThingKind; circles: Circle[] }[];
+  solids: { owner: "site" | "machine" | "board" | "mill" | "letterBox" | "fence" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
   /** The part of the obstacles that can hide the rider from the camera. */
   tall: Circle[];
@@ -152,6 +154,19 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     return true;
   });
 
+  const post = net.nearestOn("loop", AREAS[5].x, AREAS[5].z).s, tower = reserved[4];
+  const letterBoxes = [-38, 24, 40].map((from) => {
+    for (let k = 0; k < 24; k++) for (const side of [-1, 1]) {
+      const b = beside(net, "loop", post + from + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.5, side * 9), circles = [{ x: b.x, z: b.z, r: 0.45 }];
+      const away = Math.hypot(b.x - tower.x, b.z - tower.z);
+      if (away < 21 || away > 57 || !fits(b, circles, false)) continue;
+      solids.push({ owner: "letterBox", circles });
+      taken.push(...circles);
+      return b;
+    }
+    throw new Error("no room for a letter box");
+  });
+
   for (const b of boards) {
     const { s } = net.nearestOn("loop", b.x, b.z), half = BOARD[b.form].w / 2;
     for (const d of [-32, -20, -12, 12, 20, 32]) for (const side of [-half, -half / 2, 0, half / 2, half]) {
@@ -212,7 +227,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  return { things, boards, mill, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+  return { things, boards, mill, letterBoxes, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */
