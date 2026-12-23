@@ -1,0 +1,13 @@
+partdown 2
+part "Sol" {
+  material "Rubber" (density: 0.0011 g/mm3)
+  color "#f4f1ea"
+  made by mold
+  param side: count = 1 in -1..1 "1 left, -1 right"
+  sketch plan on xy {
+    outline = move(spline([[0, 98], [36, 84], [44, 40], [42, -20], [52 + side * 2, -100], [46 + side * 4, -170], [side * 8, -212], [-46 + side * 4, -170], [-52 + side * 2, -100], [-42, -20], [-44, 40], [-36, 84]]), by: [side * 130, 0])
+  }
+  // Thick rubber sole
+  sole = extrude(plan, 30)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

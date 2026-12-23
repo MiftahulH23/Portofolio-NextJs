@@ -1,0 +1,9 @@
+partdown 2
+part "Tali jam" {
+  material "Leather" (density: 0.0009 g/mm3)
+  color "#33251c"
+  made by sew
+  // Strap round the left wrist
+  strap = sculpt([limb([[210, -39, 1078], [240.5, -30, 1078], [246, 0, 1078], [240.5, 30, 1078], [210, 39, 1078], [179.5, 30, 1078], [174, 0, 1078], [179.5, -30, 1078], [210, -39, 1078]], d: [[6, 6, 24]])], detail: 1.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

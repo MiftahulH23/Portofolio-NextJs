@@ -1,0 +1,20 @@
+partdown 2
+part "Helm" {
+  material "ABS" (density: 0.00105 g/mm3)
+  color "#3c3f45"
+  made by mold
+  param z0: length = 1878 "Height of the eyes"
+  // Open-face helmet that clears the hair, with a rim and a short peak
+  helmet = sculpt([
+    group([
+      ball([0, 8, 40], d: [248, 276, 244]),
+      limb([[0, 14, 20], [0, 18, -60]], d: [[240, 262, 80], [226, 232, 60]], blend: 20),
+      cut(ball([0, 8, 40], d: [222, 250, 218])),
+      cut(limb([[0, 14, 20], [0, 18, -130]], d: [[214, 236, 80], [204, 212, 80]])),
+      cut(slab(path([-160, -200], line([160, -200]), line([108, -60]), spline([[106, 10], [92, 58], [40, 76], [0, 78], [-40, 76], [-92, 58], [-106, 10]]), line([-108, -60])), 200, on: xz, round: 2, at: [0, -124, 0]), blend: 3),
+      cut(slab(rect(400, 500), 100, on: xy, at: [0, 0, -128]), blend: 3),
+      limb([[-82, -98, 76], [-46, -124, 85], [0, -134, 88], [46, -124, 85], [82, -98, 76]], d: [[26, 30, 9], [36, 38, 10], [40, 40, 10], [36, 38, 10], [26, 30, 9]], blend: 4)
+    ], at: [0, 0, z0])
+  ], blend: 6, detail: 2.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

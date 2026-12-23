@@ -1,0 +1,13 @@
+partdown 2
+part "Pinggul celana" {
+  material "Nylon cloth" (density: 0.00115 g/mm3)
+  color "#33415c"
+  made by sew
+  // The top of the jeans, under the shirt
+  hips = sculpt([
+    limb([[0, 6, 1150], [0, 6, 1090]], d: [[330, 220, 90], [350, 226, 110]]),
+    ball([88, 12, 1050], d: [172, 200, 140], pair: true, blend: 24),
+    cut(slab(rect(500, 500), 200, on: xy, at: [0, 0, 1290]))
+  ], blend: 20, detail: 3.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

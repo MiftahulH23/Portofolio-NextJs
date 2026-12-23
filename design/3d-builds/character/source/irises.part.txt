@@ -1,0 +1,13 @@
+partdown 2
+part "Iris dan garis mata" {
+  material "Resin" (density: 0.00115 g/mm3)
+  color "#2a1a14"
+  made by cast
+  let lash = formula(is: limb([[-15, 1.5, -1.8], [-8, -1.4, 3.2], [1, -2.4, 5.6], [10, -1, 4.6], [17.5, 4.2, 0.8]], d: [1.4, 2.4, 2.8, 2.8, 1.6]))
+  // Dark irises, and the line of the upper lashes
+  irises = sculpt([
+    ball([36.5, -81, 1878.6], d: [13.4, 4.4, 13.4], pair: true),
+    group([lash()], at: [37, -82, 1878], turn: [0, -3 deg, 0], pair: true)
+  ], blend: 0.3, detail: 0.7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

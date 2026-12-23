@@ -1,0 +1,21 @@
+partdown 2
+part "Rambut" {
+  material "Resin" (density: 0.00115 g/mm3)
+  color "#1d1613"
+  made by cast
+  param z0: length = 1878 "Height of the eyes"
+  // One combed lock: from the parting, over the brow, down the other side
+  let lock = formula(y, z, w, is: limb([[-60, y + 22, z - 2], [-30, y + 3, z + 7], [8, y - 2, z + 8], [46, y + 6, z - 2], [80, y + 34, z - 30]], d: [[w * 0.6, w * 0.8, w * 0.6], [w, w, w], [w, w * 1.1, w * 1.05], [w, w * 1.1, w], [w * 0.5, w * 0.8, w * 0.6]]))
+  // A thick top swept to one side over shorter sides, opened for the face and the ears
+  hair = sculpt([
+    group([
+      ball([-1, 14, 42], d: [204, 214, 172]),
+      ball([0, 6, 4], d: [190, 190, 116], blend: 16),
+      ball([0, 34, -34], d: [164, 150, 108], blend: 26),
+      group([lock(-74, 94, 30)], blend: 7), group([lock(-60, 106, 30)], blend: 4), group([lock(-41, 113, 32)], blend: 4), group([lock(-18, 115, 34)], blend: 6), group([lock(10, 111, 36)], blend: 16),
+      cut(slab(path([-100, -160], line([100, -160]), line([93, -60]), line([87, 16]), spline([[81, 48], [68, 72], [46, 85], [0, 83], [-44, 78], [-64, 58], [-85, 20]]), line([-93, -60])), 150, on: xz, round: 2, at: [0, -116, 0]), blend: 2),
+      cut(slab(path([-130, -200], line([140, -200]), line([140, -84]), line([96, -84]), spline([[66, -66], [44, -30], [34, 0], [10, 10], [-14, 2], [-20, -14]]), line([-26, -26]), line([-130, -26])), 400, on: yz, round: 1), blend: 2)
+    ], at: [0, 0, z0])
+  ], blend: 12, detail: 1.4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

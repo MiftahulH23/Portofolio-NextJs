@@ -1,0 +1,12 @@
+partdown 2
+part "Paha celana" {
+  material "Nylon cloth" (density: 0.00115 g/mm3)
+  color "#33415c"
+  made by sew
+  param side: count = 1 in -1..1 "1 left, -1 right"
+  // Straight jeans leg, down to a round knee
+  thigh = sculpt([
+    limb([[side * 95, 6, 1080], [side * 106, 2, 960], [side * 121, 0, 780], [side * 129, 0, 566]], d: [[166, 194, 120], [172, 198, 90], [156, 170, 80], [134, 144, 136]])
+  ], blend: 16, detail: 3.2)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

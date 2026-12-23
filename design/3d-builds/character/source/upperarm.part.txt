@@ -1,0 +1,10 @@
+partdown 2
+part "Lengan atas" {
+  material "Silicone" (density: 0.0011 g/mm3)
+  color "#cf9874"
+  made by cast
+  param side: count = 1 in -1..1 "1 left, -1 right"
+  // Upper arm down to a round elbow
+  arm = sculpt([limb([[side * 210, 0, 1580], [side * 210, 0, 1460], [side * 210, 2, 1317]], d: [[92, 98, 90], [90, 96, 60], [80, 84, 80]])], detail: 2.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

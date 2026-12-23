@@ -22,7 +22,7 @@ describe("detectWebGL", () => {
   });
 
   it("is true when a webgl context exists", () => {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as RenderingContext);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as never);
     expect(detectWebGL()).toBe(true);
   });
 });

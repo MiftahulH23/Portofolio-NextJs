@@ -1,4 +1,5 @@
 // Usage: npm run models <name> [...]   Reads design/3d-builds/<name>/, writes public/models/<name>.glb
+// A manifest's "stl" names the design whose shapes it takes, in place of its own.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +16,7 @@ for (const name of names) {
   try {
     const manifest = JSON.parse(await readFile(path.join(dir, "manifest.json"), "utf8"));
     const { glb, triangles } = await buildGlb(manifest, async (file) => {
-      const b = await readFile(path.join(dir, "stl", file));
+      const b = await readFile(path.join(root, "design/3d-builds", manifest.stl ?? name, "stl", file));
       return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
     });
     await mkdir(path.join(root, "public/models"), { recursive: true });

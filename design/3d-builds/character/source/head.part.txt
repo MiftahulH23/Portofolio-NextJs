@@ -1,0 +1,44 @@
+partdown 2
+part "Kepala" {
+  material "Silicone" (density: 0.0011 g/mm3)
+  color "#c98f66"
+  made by cast
+
+  param eye_z: length = 1878 "Height of the eyes"
+  param eye_x: length = 37 "Half the distance between the eyes"
+
+  let almond = formula(is: slab(spline([[-15.5, -3], [-8, 2.8], [1, 5.2], [10, 4.2], [16.5, 0.8], [8, -4.4], [-2, -5.6], [-10, -5]]), 46, on: xz))
+  let ear = formula(is: group([
+    limb([[0, 4, 26], [8, 14, 32], [12, 24, 20], [9, 22, -6], [1, 8, -28]], d: [10, 11, 12, 11, 11], blend: 6),
+    ball([2, 10, 2], d: [10, 30, 52], blend: 6),
+    raise(ball([9, 10, 6], d: [16, 17, 32]), by: -4, blend: 5)
+  ]))
+  // Skull, full cheeks and a soft round jaw melt into one form
+  head = sculpt([
+    group([
+      ball([0, 8, 36], d: [168, 202, 160]),
+      ball([0, -12, -8], d: [174, 160, 136], blend: 30),
+      ball([0, -16, -64], d: [164, 126, 122], blend: 30),
+      ball([0, -54, -101], d: [112, 72, 62], blend: 34),
+      ball([47, -46, -48], d: [68, 58, 72], pair: true, blend: 26),
+      // A soft brow
+      limb([[8, -86, 24], [38, -80, 27], [62, -60, 20]], d: [12, 13, 10], pair: true, blend: 26),
+      raise(ball([37, -84, 0], d: [48, 34, 26], pair: true), by: -3, blend: 14),
+      ball([37, -65, 0], d: [44, 38, 36], pair: true, blend: 7),
+      // Low bridge, rounded tip and broad wings
+      limb([[0, -84, 10], [0, -92, -10], [0, -101, -30]], d: [[20, 16, 16], [24, 20, 18], [32, 27, 26]], blend: 16),
+      ball([0, -102, -34], d: [31, 27, 27], blend: 9),
+      limb([[0, -98, -43], [0, -92, -56]], d: [[14, 16, 12], [16, 12, 10]], blend: 9),
+      ball([17, -89, -38], d: [21, 27, 21], pair: true, blend: 11),
+      cut(ball([9.5, -98, -50], d: [8, 11, 5], pair: true), blend: 5),
+      ball([0, -72, -72], d: [66, 44, 46], blend: 20),
+      raise(limb([[0, -102, -52], [0, -102, -58]], d: 7), by: -1.2, blend: 6),
+      raise(ball([0, -98, -91], d: [44, 24, 9]), by: -1.8, blend: 10),
+      cut(limb([[-26, -92, -70.5], [0, -99, -72.5], [26, -92, -70.5]], d: 6), blend: 2),
+      cut(group([almond()], at: [eye_x, -92, 0], turn: [0, -3 deg, 0], pair: true), blend: 0.6),
+      group([ear()], at: [84, 4, -38], turn: [0, 8 deg, -14 deg], pair: true, blend: 8)
+    ], at: [0, 0, eye_z], blend: 20),
+    limb([[0, 34, 1650], [0, 32, 1730], [0, 22, 1800]], d: [[142, 132, 60], [140, 130, 60], [138, 134, 60]], blend: 16)
+  ], blend: 20, detail: 1.4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Alis" {
+  material "Resin" (density: 0.00115 g/mm3)
+  color "#2a1f1a"
+  made by cast
+  // Full, fairly level brows, soft at both ends, and the thin dark line where the lips meet
+  brows = sculpt([limb([[18, -96, 1897.5], [27, -96, 1900.5], [40, -92.5, 1903.5], [52, -85.5, 1902.5], [65, -74.5, 1896]], d: [[4, 4, 4], [8, 5, 8], [9, 5, 8.6], [8, 5, 6.6], [3, 5, 2.4]], pair: true),
+    limb([[-28, -90, 1807.8], [-14, -95, 1805.2], [0, -97, 1806], [14, -95, 1805.2], [28, -90, 1807.8]], d: [[1.4, 4, 1.4], [1.8, 5, 1.7], [1.8, 5, 1.7], [1.8, 5, 1.7], [1.4, 4, 1.4]])], detail: 0.7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

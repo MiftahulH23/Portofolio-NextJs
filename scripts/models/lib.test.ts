@@ -120,3 +120,12 @@ test("a part that is drawn many times can have its own, lower limit", async () =
   expect(await sizes({})).toBeGreaterThan(3000);
   expect(await sizes({ maxTriangles: 200 })).toBeLessThanOrEqual(212);
 });
+
+test("a part with a wide crease angle is smooth where others keep their edges", async () => {
+  const points = async (crease?: number) => {
+    const doc = await parse((await buildGlb({ ...manifest, parts: [{ ...manifest.parts[0], crease }] }, read)).glb);
+    return doc.getRoot().listMeshes()[0].listPrimitives()[0].getAttribute("NORMAL")!.getCount();
+  };
+  expect(await points()).toBe(24);
+  expect(await points(100)).toBeLessThan(24);
+});

@@ -1,0 +1,18 @@
+partdown 2
+part "Sneaker" {
+  material "Nylon cloth" (density: 0.00115 g/mm3)
+  color "#e8e4da"
+  made by sew
+  param side: count = 1 in -1..1 "1 left, -1 right"
+  let cx = side * 130
+  // Low white sneaker: round toe, padded collar, laces over the tongue
+  upper = sculpt([
+    ball([cx + side * 2, -128, 44], d: [100, 154, 70]),
+    limb([[cx, -90, 56], [cx, -30, 74], [cx, 36, 74]], d: [[92, 80, 72], [86, 80, 92], [84, 84, 72]], blend: 24),
+    ball([cx, 52, 48], d: [84, 92, 84], blend: 20),
+    limb([[cx, -20, 116], [cx + 34, 14, 116], [cx + 32, 44, 114], [cx, 62, 114], [cx - 32, 44, 114], [cx - 34, 14, 116], [cx, -20, 116]], d: 16, blend: 10),
+    limb([[cx - 26, -92, 87], [cx + 26, -84, 90]], d: 8, blend: 1), limb([[cx - 27, -68, 97], [cx + 27, -60, 100]], d: 8, blend: 1), limb([[cx - 27, -44, 107], [cx + 27, -37, 109]], d: 8, blend: 1),
+    cut(slab(rect(300, 500), 60, on: xy, at: [cx, 0, -8]))
+  ], blend: 12, detail: 2)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

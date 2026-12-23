@@ -1,0 +1,11 @@
+partdown 2
+part "Tali ransel" {
+  material "Leather" (density: 0.0009 g/mm3)
+  color "#5a3520"
+  made by sew
+  // Two straps from the top of the pack over the shoulders and back under the arms
+  straps = sculpt([
+    limb([[100, 128, 1640], [112, 86, 1718], [118, 10, 1731], [118, -62, 1692], [118, -112, 1600], [134, -122, 1500], [156, -98, 1400], [176, -30, 1340], [166, 60, 1322], [120, 128, 1320]], d: [[40, 12, 14], [40, 14, 14], [40, 16, 14], [40, 14, 16], [38, 12, 16], [32, 12, 16], [18, 16, 20], [12, 18, 24], [14, 18, 24], [20, 16, 24]], pair: true)
+  ], detail: 2.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

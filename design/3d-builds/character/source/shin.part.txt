@@ -1,0 +1,14 @@
+partdown 2
+part "Betis celana" {
+  material "Nylon cloth" (density: 0.00115 g/mm3)
+  color "#33415c"
+  made by sew
+  param side: count = 1 in -1..1 "1 left, -1 right"
+  // Lower leg with a turned-up hem
+  shin = sculpt([
+    limb([[side * 130, 0, 558], [side * 130, 6, 400], [side * 130, 8, 220], [side * 130, 10, 100]], d: [[118, 128, 118], [128, 142, 80], [122, 136, 70], [122, 136, 50]]),
+    limb([[side * 130, 10, 112], [side * 130, 10, 100]], d: [[134, 148, 32], [134, 148, 32]], blend: 3),
+    cut(slab(rect(300, 300), 100, on: xy, at: [side * 130, 0, 34]), blend: 2)
+  ], blend: 10, detail: 2.8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -16,6 +16,14 @@ vi.mock("./useModel", () => ({
 }));
 vi.mock("../world/models/bike", () => ({ createBikeModel: () => ({ group: new Group() }), applyBikePose: standIn.pose }));
 
+const figure = vi.hoisted(() => ({ missing: false, helmet: vi.fn(), pose: vi.fn() }));
+vi.mock("./character/Character", () => ({
+  useCharacter: () => {
+    if (figure.missing) throw new Error("404");
+    return { group: new Group(), helmet: figure.helmet, pose: figure.pose };
+  },
+}));
+
 vi.mock("./SoftShadow", () => ({ SoftShadow: () => null }));
 
 import { WorkshopBike } from "./WorkshopBike";
@@ -38,13 +46,35 @@ test("a model that fails to load leaves a rideable stand-in", () => {
   expect(standIn.pose.mock.calls[0][1]).toBe(ride.state.bike);
 });
 
-test("StrictMode's double render does not leave a second rider on the bike", () => {
+function bikeModel() {
   const model = new Group();
   for (const name of ["fork", "wheel_front", "wheel_rear", "crank"]) {
     const node = new Group();
     node.name = name;
     model.add(node);
   }
+  return model;
+}
+
+test("the main character rides with a helmet on", () => {
+  standIn.model = bikeModel();
+  render(<WorkshopBike ride={createRideRef()} tier="high" />);
+  standIn.model = null;
+  expect(figure.helmet).toHaveBeenLastCalledWith(true);
+});
+
+test("a character that fails to load leaves the plain rider on the detailed bike", () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  figure.missing = true;
+  standIn.model = bikeModel();
+  const { container } = render(<WorkshopBike ride={createRideRef()} tier="high" />);
+  standIn.model = null;
+  figure.missing = false;
+  expect(container.querySelectorAll("group primitive")).toHaveLength(2);
+});
+
+test("StrictMode's double render does not leave a second rider on the bike", () => {
+  const model = bikeModel();
   standIn.model = model;
   const { container } = render(<StrictMode><WorkshopBike ride={createRideRef()} tier="high" /></StrictMode>);
   standIn.model = null;

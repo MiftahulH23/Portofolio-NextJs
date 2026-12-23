@@ -16,7 +16,7 @@ const SHIRT = 0x71805f, OVERALLS = 0x4a4f5c, SKIN = 0xd9a079, LEATHER = 0x8a5a38
 const HEAD = 0.76, SLIM = 0.84;
 
 /** The joint between two equal halves of length `half` that join `a` to `b`, bent toward `hint`. */
-function joint(a: Vector3, b: Vector3, half: number, hint: Vector3) {
+export function joint(a: Vector3, b: Vector3, half: number, hint: Vector3) {
   const along = b.clone().sub(a), reach = Math.min(along.length() / 2, half * 0.999);
   along.normalize();
   const out = hint.clone().addScaledVector(along, -hint.dot(along)).normalize();

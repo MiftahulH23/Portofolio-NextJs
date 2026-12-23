@@ -1,0 +1,14 @@
+partdown 2
+part "Lengan kaos" {
+  material "Nylon cloth" (density: 0.00115 g/mm3)
+  color "#e9dcc0"
+  made by sew
+  param side: count = 1 in -1..1 "1 left, -1 right"
+  // A short loose sleeve; the arm comes out of its open end
+  sleeve = sculpt([
+    limb([[side * 206, 0, 1652], [side * 212, 0, 1570], [side * 216, 0, 1470]], d: [[120, 132, 112], [130, 140, 60], [138, 146, 60]]),
+    cut(slab(rect(300, 300), 100, on: xy, at: [side * 214, 0, 1437]), blend: 4),
+    cut(limb([[side * 215, 0, 1420], [side * 214, 0, 1530]], d: [[122, 130, 40], [110, 118, 40]]), blend: 3)
+  ], blend: 16, detail: 2.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Ransel" {
+  material "Leather" (density: 0.0009 g/mm3)
+  color "#7a4a2c"
+  made by sew
+  // Roll-top backpack with a front pocket, resting on the back
+  pack = sculpt([
+    slab(rect(270, 390, corner: 60), 130, on: xz, round: 34, at: [0, 180, 1440]),
+    limb([[-108, 176, 1640], [108, 176, 1640]], d: [70, 70], blend: 8),
+    slab(rect(200, 170, corner: 36), 60, on: xz, round: 24, at: [0, 252, 1352], blend: 3),
+    raise(limb([[-130, 246, 1560], [0, 250, 1530], [130, 246, 1560]], d: 12), by: -5, blend: 5)
+  ], blend: 8, detail: 3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

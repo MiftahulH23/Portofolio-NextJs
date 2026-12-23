@@ -1,0 +1,352 @@
+{
+  "name": "character",
+  "maxTriangles": 9000,
+  "maxBytes": 204800,
+  "nodes": [
+    {
+      "name": "torso",
+      "pivot": [
+        0,
+        1.12,
+        0
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "pivot": [
+        0,
+        1.68,
+        -0.02
+      ]
+    },
+    {
+      "name": "hair",
+      "parent": "head",
+      "pivot": [
+        0,
+        1.68,
+        -0.02
+      ]
+    },
+    {
+      "name": "helmet",
+      "parent": "head",
+      "pivot": [
+        0,
+        1.68,
+        -0.02
+      ]
+    },
+    {
+      "name": "backpack",
+      "parent": "torso",
+      "pivot": [
+        0,
+        1.12,
+        0
+      ]
+    },
+    {
+      "name": "upperarm_l",
+      "pivot": [
+        0.21,
+        1.667,
+        0
+      ]
+    },
+    {
+      "name": "forearm_l",
+      "pivot": [
+        0.21,
+        1.317,
+        0
+      ]
+    },
+    {
+      "name": "hand_l",
+      "pivot": [
+        0.21,
+        0.967,
+        0
+      ]
+    },
+    {
+      "name": "thigh_l",
+      "pivot": [
+        0.13,
+        1.12,
+        0
+      ]
+    },
+    {
+      "name": "shin_l",
+      "pivot": [
+        0.13,
+        0.56,
+        0
+      ]
+    },
+    {
+      "name": "foot_l",
+      "pivot": [
+        0.13,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "upperarm_r",
+      "pivot": [
+        -0.21,
+        1.667,
+        0
+      ]
+    },
+    {
+      "name": "forearm_r",
+      "pivot": [
+        -0.21,
+        1.317,
+        0
+      ]
+    },
+    {
+      "name": "hand_r",
+      "pivot": [
+        -0.21,
+        0.967,
+        0
+      ]
+    },
+    {
+      "name": "thigh_r",
+      "pivot": [
+        -0.13,
+        1.12,
+        0
+      ]
+    },
+    {
+      "name": "shin_r",
+      "pivot": [
+        -0.13,
+        0.56,
+        0
+      ]
+    },
+    {
+      "name": "foot_r",
+      "pivot": [
+        -0.13,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "head.stl",
+      "node": "head",
+      "material": "skin",
+      "maxTriangles": 2450,
+      "crease": 70
+    },
+    {
+      "file": "eyes.stl",
+      "node": "head",
+      "material": "eye_white",
+      "maxTriangles": 90,
+      "crease": 70
+    },
+    {
+      "file": "irises.stl",
+      "node": "head",
+      "material": "eye_dark",
+      "maxTriangles": 150,
+      "crease": 70
+    },
+    {
+      "file": "brows.stl",
+      "node": "head",
+      "material": "brow",
+      "maxTriangles": 190,
+      "crease": 70
+    },
+    {
+      "file": "lips.stl",
+      "node": "head",
+      "material": "lip",
+      "maxTriangles": 180,
+      "crease": 70
+    },
+    {
+      "file": "hair.stl",
+      "node": "hair",
+      "material": "hair",
+      "maxTriangles": 1190,
+      "crease": 70
+    },
+    {
+      "file": "helmet.stl",
+      "node": "helmet",
+      "material": "helmet",
+      "maxTriangles": 620,
+      "crease": 50
+    },
+    {
+      "file": "shirt.stl",
+      "node": "torso",
+      "material": "shirt",
+      "maxTriangles": 620,
+      "crease": 70
+    },
+    {
+      "file": "hips.stl",
+      "node": "torso",
+      "material": "denim",
+      "maxTriangles": 90,
+      "crease": 70
+    },
+    {
+      "file": "backpack.stl",
+      "node": "backpack",
+      "material": "leather",
+      "maxTriangles": 170,
+      "crease": 60
+    },
+    {
+      "file": "sleeve_l.stl",
+      "node": "upperarm_l",
+      "material": "shirt",
+      "maxTriangles": 130,
+      "crease": 60
+    },
+    {
+      "file": "upperarm_l.stl",
+      "node": "upperarm_l",
+      "material": "skin",
+      "maxTriangles": 150,
+      "crease": 70
+    },
+    {
+      "file": "forearm_l.stl",
+      "node": "forearm_l",
+      "material": "skin",
+      "maxTriangles": 150,
+      "crease": 70
+    },
+    {
+      "file": "hand_l.stl",
+      "node": "hand_l",
+      "material": "skin",
+      "maxTriangles": 250,
+      "crease": 60
+    },
+    {
+      "file": "thigh_l.stl",
+      "node": "thigh_l",
+      "material": "denim",
+      "maxTriangles": 180,
+      "crease": 70
+    },
+    {
+      "file": "shin_l.stl",
+      "node": "shin_l",
+      "material": "denim",
+      "maxTriangles": 190,
+      "crease": 60
+    },
+    {
+      "file": "shoe_l.stl",
+      "node": "foot_l",
+      "material": "sneaker",
+      "maxTriangles": 200,
+      "crease": 60
+    },
+    {
+      "file": "sole_l.stl",
+      "node": "foot_l",
+      "material": "sole",
+      "maxTriangles": 60,
+      "crease": 50
+    },
+    {
+      "file": "sleeve_r.stl",
+      "node": "upperarm_r",
+      "material": "shirt",
+      "maxTriangles": 130,
+      "crease": 60
+    },
+    {
+      "file": "upperarm_r.stl",
+      "node": "upperarm_r",
+      "material": "skin",
+      "maxTriangles": 150,
+      "crease": 70
+    },
+    {
+      "file": "forearm_r.stl",
+      "node": "forearm_r",
+      "material": "skin",
+      "maxTriangles": 150,
+      "crease": 70
+    },
+    {
+      "file": "hand_r.stl",
+      "node": "hand_r",
+      "material": "skin",
+      "maxTriangles": 250,
+      "crease": 60
+    },
+    {
+      "file": "thigh_r.stl",
+      "node": "thigh_r",
+      "material": "denim",
+      "maxTriangles": 180,
+      "crease": 70
+    },
+    {
+      "file": "shin_r.stl",
+      "node": "shin_r",
+      "material": "denim",
+      "maxTriangles": 190,
+      "crease": 60
+    },
+    {
+      "file": "shoe_r.stl",
+      "node": "foot_r",
+      "material": "sneaker",
+      "maxTriangles": 200,
+      "crease": 60
+    },
+    {
+      "file": "sole_r.stl",
+      "node": "foot_r",
+      "material": "sole",
+      "maxTriangles": 60,
+      "crease": 50
+    },
+    {
+      "file": "watch_strap.stl",
+      "node": "forearm_l",
+      "material": "strap",
+      "maxTriangles": 50,
+      "crease": 50
+    },
+    {
+      "file": "watch_case.stl",
+      "node": "forearm_l",
+      "material": "steel",
+      "maxTriangles": 44,
+      "crease": 40
+    },
+    {
+      "file": "straps.stl",
+      "node": "backpack",
+      "material": "leather",
+      "maxTriangles": 150,
+      "crease": 70
+    }
+  ]
+}

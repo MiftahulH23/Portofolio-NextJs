@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { type Group, Light, type Material, Mesh, Sprite } from "three";
 import type { BikeState } from "@/world/bike";
@@ -10,6 +10,8 @@ import { applyBikePose, createBikeModel } from "../world/models/bike";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { fuse } from "./instances";
 import { ModelBoundary } from "./ModelBoundary";
+import { useCharacter } from "./character/Character";
+import { ridePose } from "./character/poses";
 import { createRider } from "./Rider";
 import { type RideRef, stand } from "./ride-ref";
 import { SoftShadow } from "./SoftShadow";
@@ -37,23 +39,44 @@ function assemble(source: Group) {
   };
 }
 
-function DetailedBike({ ride }: { ride: RideRef }) {
+/** The main character in the saddle. */
+function MainRider({ ride, tier }: { ride: RideRef; tier: Tier }) {
+  const rider = useCharacter(tier);
+  useLayoutEffect(() => rider.helmet(true), [rider]);
+  useFrame(() => {
+    const { bike: b } = ride.state;
+    rider.pose(ridePose(b.crank, b.v, bikeInput.gas, b.steer * STEER));
+  });
+  return <primitive object={rider.group} />;
+}
+
+/** The rider built in code, until the character is there and if it can't be loaded. */
+function PlainRider({ ride }: { ride: RideRef }) {
+  const rider = useMemo(() => createRider(), []);
+  useDisposeOnChange(useMemo(() => [rider], [rider]));
+  useFrame(() => {
+    const { bike: b } = ride.state;
+    rider.pose(b.crank, b.v, bikeInput.gas, b.steer * STEER);
+  });
+  return <primitive object={rider.group} />;
+}
+
+function DetailedBike({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const model = useModel(URL);
   const bike = useMemo(() => assemble(model), [model]);
   useDisposeOnChange(bike.all);
-  const rider = useMemo(() => createRider(), []);
-  useDisposeOnChange(useMemo(() => [rider], [rider]));
   const group = useRef<Group>(null);
   useFrame((_, dt) => {
     const { bike: b } = ride.state;
     if (group.current) stand(group.current, ride);
     bike.pose(b, Math.min(dt, MAX_DT));
-    rider.pose(b.crank, b.v, bikeInput.gas, b.steer * STEER);
   });
   return (
     <group ref={group}>
       <primitive object={bike.model} />
-      <primitive object={rider.group} />
+      <ModelBoundary standIn={<PlainRider ride={ride} />}>
+        <MainRider ride={ride} tier={tier} />
+      </ModelBoundary>
     </group>
   );
 }
@@ -89,7 +112,7 @@ export function WorkshopBike({ ride, tier }: { ride: RideRef; tier: Tier }) {
   return (
     <>
       <ModelBoundary standIn={<SimpleBike ride={ride} />}>
-        <DetailedBike ride={ride} />
+        <DetailedBike ride={ride} tier={tier} />
       </ModelBoundary>
       <SoftShadow ride={ride} tier={tier} />
     </>

@@ -8,11 +8,12 @@ import { mergeGeometries, mergeVertices, toCreasedNormals } from "three/examples
 
 /**
  * @typedef {{ name: string, parent?: string, pivot: number[] }} ModelNode
- * @typedef {{ file: string, node: string, material: string, offset?: number[], maxTriangles?: number }} ModelPart
+ * @typedef {{ file: string, node: string, material: string, offset?: number[], maxTriangles?: number, crease?: number }} ModelPart
  * @typedef {{ name: string, maxTriangles: number, maxBytes: number, nodes: ModelNode[], parts: ModelPart[] }} Manifest
  */
 
-const CREASE = (35 * Math.PI) / 180;
+/** Degrees; edges sharper than this stay sharp. */
+const CREASE = 35;
 /** CAD millimetres, Z up, front -Y → world metres, Y up, front +Z. `+ 0` turns -0 into 0. */
 export const toWorld = ([x, y, z]) => [x / 1000, z / 1000, -y / 1000 + 0];
 
@@ -86,9 +87,9 @@ export async function buildGlb(manifest, readStl) {
     for (const name of new Set(own.map((p) => p.material))) {
       const shapes = own
         .filter((p) => p.material === name)
-        .map(({ geometry, maxTriangles = Infinity }) => {
+        .map(({ geometry, maxTriangles = Infinity, crease = CREASE }) => {
           const small = simplify(geometry, Math.min(cap, maxTriangles));
-          return toCreasedNormals(small, CREASE);
+          return toCreasedNormals(small, (crease * Math.PI) / 180);
         });
       const g = mergeVertices(mergeGeometries(shapes), 1e-5);
       triangles += triangleCount(g);

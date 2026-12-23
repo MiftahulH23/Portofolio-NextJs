@@ -1,0 +1,12 @@
+partdown 2
+part "Bola mata" {
+  material "Resin" (density: 0.00115 g/mm3)
+  color "#f3ece4"
+  made by cast
+  // Whites that fill the openings between the lids, with a small glint in each
+  whites = sculpt([
+    ball([37, -65.5, 1878], d: [35, 33, 30], pair: true),
+    ball([34.6, -83.6, 1880.8], d: [3.6, 2.6, 3.6]), ball([-38.4, -83.6, 1880.8], d: [3.6, 2.6, 3.6])
+  ], detail: 0.7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

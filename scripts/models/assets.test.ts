@@ -6,7 +6,7 @@ import { getBounds } from "@gltf-transform/functions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { expect, test } from "vitest";
 
-const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "paint_blue", "clear", "tea", "brass", "patina", "glass", "lamp", "steel", "wood", "rubber"];
+const MATERIALS = ["paint_red", "paint_cream", "paint_green", "paint_mustard", "paint_blue", "clear", "tea", "brass", "patina", "glass", "lamp", "steel", "wood", "rubber", "skin", "hair", "brow", "lip", "eye_white", "eye_dark", "shirt", "denim", "sneaker", "sole", "leather", "helmet", "strap"];
 type V3 = [number, number, number];
 interface Contract { name: string; nodes: Record<string, V3>; min: V3; max: V3 }
 
@@ -78,6 +78,12 @@ const MODELS: Contract[] = [
     min: [0.55, 1, 0.75],
     max: [0.75, 1.3, 1],
   },
+  ...["character", "character-light"].map((name): Contract => ({
+    name,
+    nodes: { torso: [0, 1.12, 0], head: [0, 1.68, -0.02], hair: [0, 1.68, -0.02], helmet: [0, 1.68, -0.02], upperarm_l: [0.21, 1.667, 0], forearm_l: [0.21, 1.317, 0], hand_l: [0.21, 0.967, 0], thigh_l: [0.13, 1.12, 0], shin_l: [0.13, 0.56, 0], foot_l: [0.13, 0, 0], upperarm_r: [-0.21, 1.667, 0], forearm_r: [-0.21, 1.317, 0], hand_r: [-0.21, 0.967, 0], thigh_r: [-0.13, 1.12, 0], shin_r: [-0.13, 0.56, 0], foot_r: [-0.13, 0, 0] },
+    min: [0.5, 1.95, 0.35],
+    max: [0.65, 2.1, 0.5],
+  })),
 ];
 
 test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }) => {
