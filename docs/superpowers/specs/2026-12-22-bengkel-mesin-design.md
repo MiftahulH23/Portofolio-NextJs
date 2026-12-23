@@ -148,8 +148,8 @@ Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
 - Dimainkan di panel yang bisa dipakai dengan mouse, sentuhan, dan keyboard. Lantai menara menyala saat bagiannya tersambung.
 
 Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
-- Papan diundi: 5×4, 6×5, lalu 6×6 yang jalurnya juga bersilangan. Semua tingkat langsung terbuka dan selalu bisa diselesaikan.
-- Data yang sampai di bagian yang salah urutan berhenti di sana. Tidak ada batas waktu atau langkah.
+- Papan diundi: 6×5, 6×6, lalu 7×7; sejak tingkat 2 jalurnya juga bersilangan. Semua tingkat langsung terbuka dan selalu bisa diselesaikan.
+- Data yang sampai di bagian yang salah urutan berhenti di sana. Tidak ada batas waktu, tetapi jumlah putaran dibatasi: yang diperlukan jalur hampir paling hemat ditambah sekitar 30%, 20%, dan 12%. Bila habis, papan yang sama bisa diulang. (Miftahul minta lebih menantang, 2026-12-23.)
 - Bel di dekat menara membuka teka-teki; sepeda menghadap menara dan diam selama panel terbuka. Menyelesaikan satu tingkat memulai pertunjukan menara.
 - Lentera dari Alur Data menyala setelah ketiga tingkat selesai.
 

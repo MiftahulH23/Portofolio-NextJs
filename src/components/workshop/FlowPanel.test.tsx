@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { workshopStore } from "@/world/workshop/areas";
-import { boardOf, type FlowLevel, trace, turned } from "@/world/workshop/flow/flow";
+import { boardOf, FLOW_LEVELS, type FlowLevel, trace, turned } from "@/world/workshop/flow/flow";
 import { AREAS } from "@/world/workshop/net";
 import { START_POSE } from "@/world/workshop/race/course";
 import { advance, createRideRef, ring, storeysLit, teleport } from "./ride-ref";
@@ -95,14 +95,46 @@ test("solving tells so, lights the tower, starts its show and is kept", () => {
   expect(within(dialog()).getByRole("radio", { name: /^Level 1/ })).toHaveAccessibleName("Level 1, Solved");
 });
 
+const left = () => Number(within(dialog()).getByTestId("turns").textContent);
+
+test("every turn is taken off those allowed, and none are left to waste", async () => {
+  const ride = open(), { board, limit } = boardOf(1, 0), stray = board.tiles.findIndex((t) => t.station === null), all = cells();
+  expect(left()).toBe(limit);
+  fireEvent.click(all[stray]);
+  expect(left()).toBe(limit - 1);
+  fireEvent.click(all[board.tiles.findIndex((t) => t.station === 0)]);
+  expect(left()).toBe(limit - 1);
+  for (let i = 1; i < limit; i++) fireEvent.click(all[stray]);
+  expect(left()).toBe(0);
+  expect(within(dialog()).getByRole("status")).toHaveTextContent("No turns left");
+  const lies = all[stray].getAttribute("aria-label");
+  fireEvent.click(all[stray]);
+  expect(all[stray].getAttribute("aria-label")).toBe(lies);
+  expect(ride.flowLog.get()).toEqual([]);
+  // The same board again, not another.
+  await userEvent.click(within(dialog()).getByRole("button", { name: "Start over" }));
+  expect(left()).toBe(limit);
+  expect(cells().map((c) => c.getAttribute("aria-label"))).toEqual(cells().map((c) => c.getAttribute("aria-label")));
+  solve(1);
+  expect(ride.flowLog.get()).toEqual([1]);
+});
+
+test("the last turn allowed can still win", () => {
+  const ride = open(), { board, limit } = boardOf(1, 0), all = cells(), last = solve(1, 1), stray = board.tiles.findIndex((t, i) => t.station === null && boardOf(1, 0).answer[i] === 0 && !trace(board).lit.some((l) => l.cell === i));
+  while (left() > 1) fireEvent.click(all[stray]);
+  expect(limit).toBeGreaterThan(1);
+  fireEvent.click(all[last]);
+  expect(ride.flowLog.get()).toEqual([1]);
+});
+
 test("the next level follows, and after the third there is none", async () => {
   open();
   solve(1);
   await userEvent.click(within(dialog()).getByRole("button", { name: "Next level" }));
   expect(within(dialog()).getByRole("radio", { name: /^Level 2/ })).toBeChecked();
-  expect(cells()).toHaveLength(30);
+  expect(cells()).toHaveLength(FLOW_LEVELS[2].cols * FLOW_LEVELS[2].rows);
   await userEvent.click(within(dialog()).getByRole("radio", { name: /^Level 3/ }));
-  expect(cells()).toHaveLength(36);
+  expect(cells()).toHaveLength(FLOW_LEVELS[3].cols * FLOW_LEVELS[3].rows);
   solve(3);
   expect(within(dialog()).getByRole("status")).toHaveTextContent("The data arrives!");
   expect(within(dialog()).queryByRole("button", { name: "Next level" })).toBeNull();
@@ -124,10 +156,10 @@ test("the arrow keys walk over the board without steering the bike, and Tab stay
   fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
   expect(document.activeElement).toBe(cells()[1]);
   fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(cells()[7]);
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
   expect(document.activeElement).toBe(cells()[6]);
-  fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
-  fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
-  expect(document.activeElement).toBe(cells()[5]);
   expect(outside).not.toHaveBeenCalled();
   window.removeEventListener("keydown", outside);
   const all = [...dialog().querySelectorAll<HTMLElement>("button:not([tabindex='-1']), input")];

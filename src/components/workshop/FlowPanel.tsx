@@ -1,11 +1,11 @@
 "use client";
 
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CircleCheck, Database, Globe, LayoutTemplate, type LucideIcon, Play, Shuffle, Waypoints, X } from "lucide-react";
+import { ArrowRight, CircleCheck, Database, Globe, LayoutTemplate, type LucideIcon, Play, RotateCcw, Shuffle, Waypoints, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { fmt } from "@/lib/format";
-import { type Board, boardOf, type FlowLevel, type Link, linksOf, STATIONS, trace, turned } from "@/world/workshop/flow/flow";
+import { type Board, boardOf, type FlowLevel, type Link, linksOf, spent, STATIONS, trace, turned } from "@/world/workshop/flow/flow";
 import { getAudio } from "../world/audio";
 import { action, panel } from "./RacePanel";
 import { endFlow, flowed, type RideRef } from "./ride-ref";
@@ -13,7 +13,12 @@ import { endFlow, flowed, type RideRef } from "./ride-ref";
 const LEVELS: readonly FlowLevel[] = [1, 2, 3];
 const ICONS: readonly LucideIcon[] = [Globe, LayoutTemplate, Waypoints, Database];
 const NAMES = ["Browser", "Front-End", "API", "Database"] as const;
-const draw = (level: FlowLevel) => boardOf(level, Math.floor(Math.random() * 1e6)).board;
+const draw = (level: FlowLevel) => boardOf(level, Math.floor(Math.random() * 1e6));
+type Drawn = ReturnType<typeof draw>;
+interface Game { level: FlowLevel; /** As it was drawn, to start over from. */ drawn: Drawn; board: Board; /** Counts the boards, so a new one starts at its first piece. */ n: number }
+const deal = (level: FlowLevel, drawn: Drawn, n: number): Game => ({ level, drawn, board: drawn.board, n });
+/** This many turns left or fewer are shown in red. */
+const FEW = 3;
 const useTexts = () => useLanguage().ui.world.workshop.flow;
 
 /** At the tower: what it is about, and the way in. */
@@ -34,6 +39,7 @@ export function FlowStart({ solved, onStart }: { solved: readonly FlowLevel[]; o
   );
 }
 
+const main = "flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#f3b45c] px-4 text-sm font-bold text-[#231a16] hover:bg-[#ffc677]";
 const EDGE = [[50, 0], [100, 50], [50, 100], [0, 50]] as const;
 /** A line between two sides; from one side to the middle where data starts or ends. */
 const line = ([a, b]: Link) => `M${EDGE[a].join(" ")}${a === b ? "L50 50" : (a + 2) % 4 === b ? `L${EDGE[b].join(" ")}` : `Q50 50 ${EDGE[b].join(" ")}`}`;
@@ -89,9 +95,9 @@ function Grid({ board, lit, onTurn }: { board: Board; lit: ReadonlyMap<number, n
 export function FlowPanel({ ride }: { ride: RideRef }) {
   const w = useTexts(), close = useLanguage().ui.world.workshop.race.close, box = useRef<HTMLDivElement>(null);
   const [solved, setSolved] = useState(() => ride.flowLog.get());
-  const [{ level, board, n }, setGame] = useState(() => {
+  const [{ level, drawn, board, n }, setGame] = useState(() => {
     const first = LEVELS.find((l) => !ride.flowLog.get().includes(l)) ?? 1;
-    return { level: first, board: draw(first), n: 0 };
+    return deal(first, draw(first), 0);
   });
   const now = useMemo(() => trace(board), [board]);
   const lit = useMemo(() => {
@@ -99,21 +105,23 @@ export function FlowPanel({ ride }: { ride: RideRef }) {
     for (const { cell, link } of now.lit) map.set(cell, [...(map.get(cell) ?? []), link]);
     return map;
   }, [now]);
-  const play = (to: FlowLevel) => {
-    setGame({ level: to, board: draw(to), n: n + 1 });
+  const left = drawn.limit - spent(board), out = left <= 0 && !now.done;
+  const play = (to: FlowLevel, again?: Drawn) => {
+    setGame(deal(to, again ?? draw(to), n + 1));
     flowed(ride, level, 1);
   };
   const turn = (cell: number) => {
-    if (now.done) return;
+    if (now.done || out) return;
     const next = turned(board, cell);
     if (next === board) return;
     const { reached } = trace(next), audio = getAudio();
-    setGame({ level, board: next, n });
+    setGame({ level, drawn, board: next, n });
     flowed(ride, level, reached);
     if (reached === STATIONS) {
       audio.chime();
       setSolved(ride.flowLog.get());
-    } else if (reached > now.reached) audio.pass();
+    } else if (left === 1) audio.bump();
+    else if (reached > now.reached) audio.pass();
     else audio.count();
   };
   // Keys stay in here: the arrows would steer and Space would ring the bell.
@@ -130,9 +138,9 @@ export function FlowPanel({ ride }: { ride: RideRef }) {
     <div className="fixed inset-0 z-40 flex items-center justify-start p-[18px] [@media(pointer:coarse)]:p-3 max-md:portrait:items-end max-md:portrait:justify-center">
       <div
         ref={box} role="dialog" aria-modal="true" aria-label={w.title} onKeyDown={keys}
-        className="flex max-h-full w-[min(100%,460px)] flex-col gap-3 overflow-y-auto rounded-xl bg-[#1d191d]/95 p-4 text-[#f6ead6] shadow-[0_10px_30px_rgba(0,0,0,.45)] [@media(orientation:landscape)_and_(max-height:520px)]:w-[min(100%,680px)] [@media(orientation:landscape)_and_(max-height:520px)]:flex-row [@media(orientation:landscape)_and_(max-height:520px)]:p-3"
+        className="flex max-h-full w-[min(100%,460px)] flex-col gap-3 overflow-y-auto rounded-xl bg-[#1d191d]/95 p-4 text-[#f6ead6] shadow-[0_10px_30px_rgba(0,0,0,.45)] [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:w-[min(100%,700px)] [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[1fr_auto] [@media(orientation:landscape)_and_(max-height:520px)]:grid-rows-[auto_1fr] [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-4 [@media(orientation:landscape)_and_(max-height:520px)]:p-3"
       >
-        <div className="flex min-w-0 flex-col gap-3 [@media(orientation:landscape)_and_(max-height:520px)]:flex-1">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-extrabold leading-tight">{w.title}</h2>
             <button type="button" aria-label={close} onClick={() => endFlow(ride)} className="-m-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10"><X aria-hidden="true" className="size-5" /></button>
@@ -159,13 +167,19 @@ export function FlowPanel({ ride }: { ride: RideRef }) {
             })}
           </ol>
         </div>
-        <div className="flex flex-col gap-3 [@media(orientation:landscape)_and_(max-height:520px)]:w-[min(330px,calc(100dvh-90px))]">
+        {/* As large as the height of the screen leaves room for. */}
+        <div className="mx-auto w-[min(100%,calc(100dvh-336px))] [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 [@media(orientation:landscape)_and_(max-height:520px)]:w-[calc(100dvh-48px)]">
           <Grid key={`${level}-${n}`} board={board} lit={lit} onTurn={turn} />
-          <div className="flex min-h-11 items-center justify-between gap-2">
-            <p role="status" className="text-sm font-semibold leading-snug">{now.done ? w.done : now.reached > 1 ? fmt(w.reached, { name: NAMES[now.reached - 1] }) : w.hint}</p>
-            {now.done && level < 3
-              ? <button type="button" onClick={() => play((level + 1) as FlowLevel)} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#f3b45c] px-4 text-sm font-bold text-[#231a16] hover:bg-[#ffc677]">{w.next}<ArrowRight aria-hidden="true" className="size-4" /></button>
-              : <button type="button" onClick={() => play(level)} className={`${action} min-h-11 shrink-0 px-3`}><Shuffle aria-hidden="true" className="size-4" />{w.fresh}</button>}
+        </div>
+        <div className="flex min-w-0 flex-col justify-end gap-3">
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <p role="status" className="text-sm font-semibold leading-snug">{now.done ? w.done : out ? w.out : now.reached > 1 ? fmt(w.reached, { name: NAMES[now.reached - 1] }) : w.hint}</p>
+            {!now.done && <p className="flex shrink-0 items-baseline gap-1.5 text-sm font-semibold">{w.turns}<span data-testid="turns" className={`text-2xl font-extrabold leading-none tabular-nums ${left <= FEW ? "text-[#ff9f8a]" : ""}`}>{left}</span></p>}
+            {now.done && level < 3 && <button type="button" onClick={() => play((level + 1) as FlowLevel)} className={main}>{w.next}<ArrowRight aria-hidden="true" className="size-4" /></button>}
+          </div>
+          <div className="-mx-1 -my-1.5 flex justify-between gap-2">
+            <button type="button" onClick={() => play(level, drawn)} className={out ? main : `${action} min-h-11 px-3`}><RotateCcw aria-hidden="true" className="size-4" />{w.over}</button>
+            <button type="button" onClick={() => play(level)} className={`${action} min-h-11 px-3`}><Shuffle aria-hidden="true" className="size-4" />{w.fresh}</button>
           </div>
         </div>
       </div>

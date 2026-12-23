@@ -1,6 +1,7 @@
 import type { FlowLevel } from "./flow";
 
-const KEY = "bengkel:alur", ALL: readonly FlowLevel[] = [1, 2, 3];
+/** The number goes up when the puzzles get harder, as older solutions would count for less. */
+const KEY = "bengkel:alur-2", ALL: readonly FlowLevel[] = [1, 2, 3];
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 export interface FlowLog { /** The levels solved so far, in order. */ get(): readonly FlowLevel[]; solved(level: FlowLevel): void }
 

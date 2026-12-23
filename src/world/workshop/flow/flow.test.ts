@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { type Board, boardOf, FLOW_LEVELS, type Tile, trace, turned } from "./flow";
+import { type Board, boardOf, cheapest, FLOW_LEVELS, spent, type Tile, trace, turned } from "./flow";
 import { createFlowLog } from "./log";
 
 const seeds = Array.from({ length: 30 }, (_, i) => i + 1), levels = [1, 2, 3] as const;
@@ -52,15 +52,44 @@ test.each(levels)("level %i: every board starts unsolved with only the browser l
   }
 });
 
-test("the way gets longer with each level, and passes itself only in the third", () => {
+test("turns are counted, also those that were taken for nothing", () => {
+  const board = turned(turned(row(), 3), 1);
+  expect(spent(board)).toBe(2);
+  expect(spent(turned(board, 2))).toBe(2);
+});
+
+test("the fewest turns that let the data through are found", () => {
+  expect(cheapest(row())).toBe(0);
+  // The straight piece needs one more turn to lie as before.
+  expect(cheapest(turned(row(), 3))).toBe(1);
+  expect(cheapest(row([2, 1]))).toBe(Infinity);
+});
+
+test.each(levels)("level %i: the turns allowed are enough for the hidden way, but leave little to waste", (level) => {
+  for (const seed of seeds) {
+    const { board, answer, limit } = boardOf(level, seed), needed = answer.reduce((a, b) => a + b, 0), fewest = cheapest(board);
+    expect(needed).toBeGreaterThanOrEqual([0, 9, 15, 22][level]);
+    expect(limit).toBeGreaterThan(needed);
+    expect(limit).toBeLessThanOrEqual(Math.ceil(fewest * [0, 1.65, 1.45, 1.3][level]));
+  }
+});
+
+test("a board is drawn quickly enough not to be noticed", () => {
+  const from = performance.now();
+  for (const seed of seeds) boardOf(3, seed);
+  expect((performance.now() - from) / seeds.length).toBeLessThan(120);
+});
+
+test("the way gets longer with each level, and passes itself from the second on", () => {
   const twice = (b: Board) => b.tiles.filter((t) => t.links.length === 2).length;
   const long = levels.map((level) => seeds.reduce((sum, seed) => sum + boardOf(level, seed).length, 0) / seeds.length);
-  expect(long[0]).toBeGreaterThanOrEqual(10);
+  expect(long[0]).toBeGreaterThanOrEqual(14);
   expect(long[1]).toBeGreaterThan(long[0] + 4);
   expect(long[2]).toBeGreaterThan(long[1] + 4);
   for (const seed of seeds) {
     expect(twice(boardOf(1, seed).board)).toBe(0);
-    expect(twice(boardOf(3, seed).board)).toBeGreaterThanOrEqual(2);
+    expect(twice(boardOf(2, seed).board)).toBeGreaterThanOrEqual(1);
+    expect(twice(boardOf(3, seed).board)).toBeGreaterThanOrEqual(3);
   }
 });
 

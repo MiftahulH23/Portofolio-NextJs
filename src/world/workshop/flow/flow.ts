@@ -9,9 +9,9 @@ export interface Board { cols: number; rows: number; tiles: readonly Tile[] }
 export type FlowLevel = 1 | 2 | 3;
 
 export const STATIONS = 4;
-/** `way` is how many steps the data takes at least, `twice` how many cells it passes through a second time. */
-export const FLOW_LEVELS: Record<FlowLevel, { cols: number; rows: number; way: number; twice: number }> = {
-  1: { cols: 5, rows: 4, way: 10, twice: 0 }, 2: { cols: 6, rows: 5, way: 17, twice: 0 }, 3: { cols: 6, rows: 6, way: 25, twice: 2 },
+/** `way` is how many steps the data takes at least, `twice` how many cells it passes through a second time, `turns` how many it takes at least to open, and `spare` the share of turns allowed on top of those the hidden way needs. */
+export const FLOW_LEVELS: Record<FlowLevel, { cols: number; rows: number; way: number; twice: number; turns: number; spare: number }> = {
+  1: { cols: 6, rows: 5, way: 14, twice: 0, turns: 9, spare: 0.3 }, 2: { cols: 6, rows: 6, way: 21, twice: 1, turns: 15, spare: 0.2 }, 3: { cols: 7, rows: 7, way: 30, twice: 3, turns: 22, spare: 0.12 },
 };
 
 const spin = (s: number, by: number) => (((s + by) % 4) + 4) % 4 as Side;
@@ -22,6 +22,9 @@ export function turned(board: Board, cell: number): Board {
   if (board.tiles[cell].station !== null) return board;
   return { ...board, tiles: board.tiles.map((t, i) => (i === cell ? { ...t, turns: t.turns + 1 } : t)) };
 }
+
+/** Quarter turns taken on this board so far. */
+export const spent = (board: Board) => board.tiles.reduce((sum, t) => sum + t.turns, 0);
 
 function beside({ cols, rows }: Pick<Board, "cols" | "rows">, cell: number, side: Side): number | null {
   const x = (cell % cols) + [0, 1, 0, -1][side], y = Math.floor(cell / cols) + [-1, 0, 1, 0][side];
@@ -47,6 +50,32 @@ export function trace(board: Board): Trace {
     out = a === into ? b : a;
   }
   return { lit, reached, done: false };
+}
+
+/** No way through may need fewer turns than this: the least over every way, with each piece turned as it comes. */
+export function cheapest(board: Board): number {
+  const start = board.tiles.findIndex((t) => t.station === 0), [[, out]] = linksOf(board.tiles[start]), cost = new Map<number, number>(), queue: number[][] = [];
+  const reach = (turns: number, from: number, side: Side, next: number) => {
+    const cell = beside(board, from, side);
+    if (cell === null) return;
+    const key = (cell * 4 + spin(side, 2)) * STATIONS + next;
+    if (turns >= (cost.get(key) ?? Infinity)) return;
+    cost.set(key, turns);
+    (queue[turns] ??= []).push(key);
+  };
+  reach(0, start, out, 1);
+  for (let turns = 0; turns < queue.length; turns++) for (const key of queue[turns] ?? []) {
+    if (cost.get(key) !== turns) continue;
+    const next = key % STATIONS, into = (Math.floor(key / STATIONS) % 4) as Side, cell = Math.floor(key / STATIONS / 4), tile = board.tiles[cell];
+    if (tile.station !== null && tile.station !== next) continue;
+    for (const by of tile.station === null ? [0, 1, 2, 3] : [0]) {
+      const link = linksOf({ ...tile, turns: tile.turns + by }).find((l) => l.includes(into));
+      if (!link) continue;
+      if (tile.station === STATIONS - 1) return turns;
+      reach(turns + by, cell, link[0] === into ? link[1] : link[0], tile.station === null ? next : next + 1);
+    }
+  }
+  return Infinity;
 }
 
 interface Step { cell: number; into: Side | null; out: Side | null }
@@ -81,8 +110,11 @@ function wander(r: Rand, size: { cols: number; rows: number; way: number; twice:
 /** Whether the piece in two sides' place looks the same after this many quarter turns. */
 const same = (a: readonly Link[], b: readonly Link[]) => a.every(([p, q]) => b.some((l) => l.includes(p) && l.includes(q)));
 
-/** A board with a way through it, scrambled. `answer` is how often each piece must be turned to open that way, and `length` its steps. */
-export function boardOf(level: FlowLevel, seed: number): { board: Board; answer: number[]; length: number } {
+/** How many turns more than the cheapest way the hidden one may need, as a share. */
+const NEAR = 1.12;
+
+/** A board with a way through it, scrambled. `answer` is how often each piece must be turned to open that way, `limit` the turns allowed, and `length` its steps. */
+export function boardOf(level: FlowLevel, seed: number): { board: Board; answer: number[]; limit: number; length: number } {
   const size = FLOW_LEVELS[level], { cols, rows } = size, r = mulberry32(seed * 7919 + level);
   for (;;) {
     const way = wander(r, size), visits = (cell: number) => way!.filter((s) => s.cell === cell);
@@ -106,8 +138,10 @@ export function boardOf(level: FlowLevel, seed: number): { board: Board; answer:
         return { ...t, links: t.links.map(([a, b]): Link => [spin(a, by), spin(b, by)]) };
       }), board = { cols, rows, tiles };
       if (trace(board).reached > 1) continue;
-      const answer = tiles.map((t, i) => [0, 1, 2, 3].find((k) => same(linksOf({ ...t, turns: k }), solved[i].links))!);
-      return { board, answer, length: way.length };
+      const answer = tiles.map((t, i) => (visits(i).length ? [0, 1, 2, 3].find((k) => same(linksOf({ ...t, turns: k }), solved[i].links))! : 0)), needed = answer.reduce((a, b) => a + b, 0);
+      // Another way that is much cheaper would make the limit generous.
+      if (needed < size.turns || needed > cheapest(board) * NEAR) continue;
+      return { board, answer, limit: needed + Math.max(2, Math.round(needed * size.spare)), length: way.length };
     }
   }
 }
