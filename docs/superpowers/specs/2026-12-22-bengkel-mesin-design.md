@@ -26,7 +26,7 @@ Halaman `/` menjadi pulau bengkel yang cerah, seperti mainan mekanik. Pengunjung
 - LCP `/` ≤ 2,5 detik di Lighthouse mobile. Kode dan model 3D tidak dimuat sebelum diperlukan.
 - `lint`, `test`, `build`, dan `test:e2e` lulus.
 
-**Bukan tujuan:** multiplayer, papan skor online, fisika rigid-body penuh, siklus siang-malam, editor peta, mini game Kurir Surat (boleh menyusul), perubahan isi portofolio.
+**Bukan tujuan:** multiplayer, papan skor online, fisika rigid-body penuh, siklus siang-malam, editor peta, perubahan isi portofolio.
 
 **Yang harus dihindari**
 - Recruiter harus bermain dulu untuk melihat informasi.
@@ -114,14 +114,16 @@ Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas
 
 ## 4. Mini game
 
-Keduanya opsional. Informasi portofolio tidak pernah terkunci. Tidak ada tombol gerak baru dan tidak ada game over.
+> Diperbarui 2026-12-23, disetujui Miftahul: roda gigi yang dikumpulkan menjadi **lentera kuningan**, Mesin Utama menjadi paviliun lentera, dan kelima mesin bisa dimainkan (4.3). Di bagian lain dokumen ini, "roda gigi" yang dikumpulkan dibaca sebagai lentera.
+
+Semuanya opsional. Informasi portofolio tidak pernah terkunci. Tidak ada tombol gerak baru dan tidak ada game over.
 
 ### 4.1 Hidupkan Mesin Utama
-- Enam roda gigi, satu di sekitar tiap area: terlihat dari jalan, tetapi perlu sedikit menyimpang. Gigi diambil dengan melewatinya.
-- HUD menampilkan `n/6`. Gigi yang belum diambil tampil samar di minimap setelah area itu dikunjungi. [usulan]
-- Tiap gigi yang diambil terpasang di mesin raksasa di tengah danau. Setelah enam, mesin hidup, kincir berputar, dan pulau merayakannya sekitar lima detik. Tidak ada dialog yang menghalangi.
-- Dialog "Penjelajahan selesai" tetap muncul setelah enam gerbang dikunjungi, dan kini juga menampilkan jumlah gigi. "Ulangi dari awal" mengosongkan gigi.
-- Perolehan gigi bertahan selama tab terbuka, sama seperti gerbang yang dikunjungi sekarang.
+- Enam lentera kuningan, satu di sekitar tiap area: terlihat dari jalan, tetapi perlu sedikit menyimpang. Lentera diambil dengan melewatinya.
+- HUD menampilkan `n/6`. Lentera yang belum diambil tampil samar di minimap setelah area itu dikunjungi. [usulan]
+- Tiap lentera yang diambil tergantung di Mesin Utama, paviliun lentera di danau. Setelah enam, mesin hidup, kincir berputar, dan pulau merayakannya sekitar lima detik. Tidak ada dialog yang menghalangi.
+- Dialog "Penjelajahan selesai" tetap muncul setelah enam gerbang dikunjungi, dan kini juga menampilkan jumlah lentera. "Ulangi dari awal" mengosongkan lentera.
+- Perolehan lentera bertahan selama tab terbuka, sama seperti gerbang yang dikunjungi sekarang.
 
 ### 4.2 Balap Uji Coba
 - Lintasan sekitar 10 ring di Lapangan Uji Mesin, lama sekitar 30–45 detik. Lintasan tidak melewati gerbang dan tidak dilalui kereta. [usulan]
@@ -129,6 +131,11 @@ Keduanya opsional. Informasi portofolio tidak pernah terkunci. Tidak ada tombol 
 - Selama balapan, panah penunjuk mengarah ke ring berikutnya. HUD menampilkan waktu, ring, dan tombol "Berhenti".
 - Balapan juga berhenti bila pengendara menjauh lebih dari 60 unit dari lintasan. Esc menutup kartu lebih dulu; bila tidak ada kartu, Esc menghentikan balapan. [usulan]
 - Di akhir tampil waktu dan rekor pribadi. Rekor disimpan di `localStorage`; bila tidak tersedia, cukup di memori. "Ulangi dari awal" tidak menghapus rekor.
+
+### 4.3 Permainan di tiap mesin
+- Bel di dekat mesin memulai permainannya dan menjadi tombol aksinya. Tidak ada tombol baru dan tidak ada kalah; yang dicatat waktu dan rekor pribadi.
+- Skills: bunyikan bel saat cahaya sampai di papan emas. Experience: saat kotak di bawah alat tekan. Projects: saat warna tong cocok dengan sampahnya. Education: bersepeda melewati titik bercahaya. Contact: antar tiga surat ke menara.
+- Pertunjukan mesin menjadi perayaan saat permainannya selesai.
 
 ## 5. Model dari 3D Builds
 
