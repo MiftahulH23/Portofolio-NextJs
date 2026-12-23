@@ -4,25 +4,38 @@ import { Medal as MedalIcon, RotateCcw, Square, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { fmt } from "@/lib/format";
 import { COURSE } from "@/world/workshop/race/course";
-import { MEDALS, type Medal, type Race } from "@/world/workshop/race/race";
+import type { Medal } from "@/world/workshop/race/race";
+import { placeOf } from "@/world/workshop/race/rivals";
+import type { RideRef } from "./ride-ref";
+import { hex } from "@/world/palette";
 
 /** Seconds that "Go!" stays, and the difference to the record after an arch. */
+const RIDERS = 4;
 const GO_SECONDS = 0.9, GAP_SECONDS = 3;
 
 /** What the panel shows, in steps coarse enough not to redraw it every frame. */
 export type RaceReading =
   | { phase: "countdown"; count: number }
-  | { phase: "running"; clock: number; done: number; go: boolean; gap: number | null; fresh: boolean; energy: number; spent: boolean }
-  | { phase: "over"; seconds: number; medal: Medal | null; record: boolean; gap: number | null };
+  | { phase: "running"; clock: number; done: number; go: boolean; gap: number | null; fresh: boolean; energy: number; spent: boolean; place: number }
+  | { phase: "over"; seconds: number; medal: Medal | null; record: boolean; gap: number | null; place: number; standings: Standing[] };
+/** `name` is null for the player, `time` for those still on their way. */
+interface Standing { name: string | null; color: number | null; time: number | null }
 
 const tenth = (n: number) => Math.round(n * 10) / 10;
-export function readRace(race: Race | null): RaceReading | null {
+/** Who is over the finish, in order, and then the others as far as they have got. */
+function standingsOf(rivals: RideRef["rivals"], seconds: number, place: number): Standing[] {
+  const sorted = [...rivals].sort((a, b) => (a.finished ?? Infinity) - (b.finished ?? Infinity) || b.along - a.along).map(({ name, color, finished }): Standing => ({ name, color, time: finished === null ? null : tenth(finished) }));
+  sorted.splice(place - 1, 0, { name: null, color: null, time: tenth(seconds) });
+  return sorted;
+}
+
+export function readRace({ race, rivals, along }: RideRef): RaceReading | null {
   if (!race) return null;
   if (race.phase === "countdown") return { phase: "countdown", count: Math.ceil(race.left) };
-  if (race.phase === "over") return { phase: "over", seconds: race.seconds, medal: race.medal, record: race.record, gap: race.gap === null ? null : tenth(race.gap) };
+  if (race.phase === "over") return { phase: "over", seconds: race.seconds, medal: race.medal, record: race.record, place: race.place, standings: standingsOf(rivals, race.seconds, race.place), gap: race.gap === null ? null : tenth(race.gap) };
   const { seconds, next, splits, gap, energy, spent } = race;
   return {
-    phase: "running", clock: Math.floor(seconds * 10) / 10, done: next, go: seconds < GO_SECONDS, spent, energy: Math.round(energy * 50) * 2,
+    phase: "running", clock: Math.floor(seconds * 10) / 10, place: placeOf(rivals, along), done: next, go: seconds < GO_SECONDS, spent, energy: Math.round(energy * 50) * 2,
     gap: gap === null ? null : tenth(gap), fresh: next > 0 && seconds - splits[next - 1] < GAP_SECONDS,
   };
 }
@@ -33,7 +46,7 @@ export function clockText(seconds: number) {
   return `${Math.floor(whole / 60)}:${(whole % 60).toFixed(1).padStart(4, "0")}`;
 }
 const gapText = (gap: number) => `${gap < 0 ? "−" : "+"}${Math.abs(gap).toFixed(1)}`;
-const METAL: Record<Medal, string> = { gold: "#f5c451", silver: "#d3dae0", bronze: "#d28a55" };
+export const METAL: Record<Medal, string> = { gold: "#f5c451", silver: "#d3dae0", bronze: "#d28a55" };
 
 /** What a screen reader hears; it changes at each arch, never with the clock. */
 export function useRaceNews(r: RaceReading | null) {
@@ -41,11 +54,11 @@ export function useRaceNews(r: RaceReading | null) {
   if (!r) return null;
   if (r.phase === "countdown") return w.ready;
   const gap = r.gap === null ? "" : `, ${fmt(r.gap <= 0 ? w.ahead : w.behind, { s: Math.abs(r.gap).toFixed(1) })}`;
-  if (r.phase === "running") return r.done ? fmt(w.gate, { n: r.done, total: COURSE.length }) + gap : w.go;
-  return `${fmt(w.done, { time: clockText(r.seconds) })}${gap}. ${r.medal ? w.medals[r.medal] : w.noMedal}.${r.record ? ` ${w.record}` : ""}`;
+  if (r.phase === "running") return r.done ? `${fmt(w.gate, { n: r.done, total: COURSE.length })}, ${fmt(w.place, { n: r.place, total: RIDERS })}${gap}` : w.go;
+  return `${fmt(w.place, { n: r.place, total: RIDERS })}. ${fmt(w.done, { time: clockText(r.seconds) })}${gap}. ${r.medal ? w.medals[r.medal] : w.noMedal}.${r.record ? ` ${w.record}` : ""}`;
 }
 
-const panel = "w-[min(100%,360px)] rounded-xl bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)] [@media(pointer:coarse)]:w-[min(56vw,300px)]";
+export const panel = "w-[min(100%,360px)] rounded-xl bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)] [@media(pointer:coarse)]:w-[min(56vw,300px)]";
 const action = "pointer-events-auto flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold hover:bg-white/10 [@media(pointer:coarse)]:min-h-11";
 
 interface Handlers { onStop(): void; onRestart(): void }
@@ -57,13 +70,16 @@ export function RacePanel({ race, onStop, onRestart }: { race: Exclude<RaceReadi
       <div className="flex items-baseline gap-2.5 tabular-nums">
         <span className="text-[30px] font-extrabold leading-none tracking-[-0.02em] [@media(pointer:coarse)]:text-2xl">{clockText(on?.clock ?? 0)}</span>
         {on?.fresh && on.gap !== null && <span className={`text-lg font-bold ${on.gap <= 0 ? "text-[#8fe0b0]" : "text-[#ff9f8a]"}`}>{gapText(on.gap)}</span>}
-        <span className="ml-auto text-sm font-bold">{`${done}/${COURSE.length}`}</span>
+        {on && <span data-testid="place" aria-label={fmt(w.place, { n: on.place, total: RIDERS })} role="img" className="ml-auto text-2xl font-extrabold leading-none [@media(pointer:coarse)]:text-xl">{on.place}<span className="text-base font-bold opacity-65">/{RIDERS}</span></span>}
       </div>
+      <div className="mt-2.5 flex items-center gap-2.5">
       <div
         role="meter" aria-label={w.energy} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energy}
-        className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/15"
+        className="h-2 flex-1 overflow-hidden rounded-full bg-white/15"
       >
         <div className={`h-full origin-left rounded-full ${on?.spent ? "bg-[#ff7d62]" : "bg-[#f0b45a]"}`} style={{ transform: `scaleX(${energy / 100})` }} />
+      </div>
+      <span className="text-sm font-bold tabular-nums">{`${done}/${COURSE.length}`}</span>
       </div>
       {done === 0 && (
         <p className="mt-2 text-sm font-medium leading-snug">
@@ -88,8 +104,7 @@ export function StartCount({ race }: { race: RaceReading }) {
 }
 
 export function RaceResult({ race, best, onStop, onRestart }: { race: Extract<RaceReading, { phase: "over" }>; best: number | null } & Handlers) {
-  const w = useLanguage().ui.world.workshop.race, { medal, seconds, record, gap } = race;
-  const next: Medal | null = medal === "gold" ? null : medal === "silver" ? "gold" : medal === "bronze" ? "silver" : "bronze";
+  const w = useLanguage().ui.world.workshop.race, { medal, seconds, record, gap, standings } = race;
   return (
     <section aria-label={w.title} className={`${panel} px-4 pb-3 pt-3.5`}>
       <div className="flex items-center gap-3.5">
@@ -103,7 +118,16 @@ export function RaceResult({ race, best, onStop, onRestart }: { race: Extract<Ra
         </div>
       </div>
       <p className="mt-2.5 text-sm font-semibold tabular-nums">{record ? w.record : best !== null && fmt(w.best, { time: clockText(best) })}</p>
-      {next && <p className="text-sm tabular-nums text-[#f6ead6]/80">{fmt(w.next[next], { time: clockText(MEDALS[next]) })}</p>}
+      <ol className="mt-2 flex flex-col text-sm font-semibold tabular-nums">
+        {standings.map(({ name, color, time }, i) => (
+          <li key={name ?? "you"} className={`flex min-h-7 items-center gap-2 rounded-md px-1.5 ${name ? "" : "bg-white/12"}`}>
+            <span className="w-3 text-right">{i + 1}</span>
+            <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: color === null ? "#f6ead6" : hex(color) }} />
+            <span className="flex-1">{name ?? w.you}</span>
+            {time !== null && <span>{clockText(time)}</span>}
+          </li>
+        ))}
+      </ol>
       <div className="-mx-1 mt-2.5 flex gap-2">
         <button type="button" onClick={onRestart} className="pointer-events-auto flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#f3b45c] px-4 text-sm font-bold text-[#231a16] hover:bg-[#ffc677]">
           <RotateCcw aria-hidden="true" className="size-4" />{w.restart}

@@ -95,11 +95,11 @@ test("with reduced motion no show is promised, as the machines stay still", () =
 });
 
 test("at the start line the race is offered, and the bell counts down to it", () => {
-  const ride = show();
-  expect(screen.getByText("Press Space to start the Dusk Race")).toBeInTheDocument();
+  const ride = show(), offer = () => screen.queryByRole("button", { name: /^Start the race/ });
+  expect(offer()).toBeInTheDocument();
   expect(ring(ride)).toBe("race");
   tick();
-  expect(screen.queryByText("Press Space to start the Dusk Race")).toBeNull();
+  expect(offer()).toBeNull();
   expect(screen.getByText("3")).toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("Get ready");
   step(ride, 1.2);
@@ -130,7 +130,7 @@ test("the difference to the record shows at an arch", () => {
   const ride = show();
   ride.best.save({ seconds: 60, splits: COURSE.map((_, i) => 5 * (i + 1)), trail: [] });
   tick();
-  expect(screen.getByText("Your record 1:00.0")).toBeInTheDocument();
+  expect(screen.getByText("Record 1:00.0")).toBeInTheDocument();
   ring(ride);
   step(ride, COUNTDOWN + 1.05);
   pass(ride, 0);
@@ -150,7 +150,8 @@ test("the race can be stopped, and started over", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Stop" }));
   tick();
   expect(ride.race).toBeNull();
-  expect(screen.queryByRole("region", { name: "Dusk Race" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+  expect(screen.getByRole("button", { name: /^Start the race/ })).toBeInTheDocument();
 });
 
 test("the result tells the time, the medal and the record, and can be closed", async () => {
@@ -158,8 +159,10 @@ test("the result tells the time, the medal and the record, and can be closed", a
   COURSE.forEach((_, i) => pass(ride, i));
   tick();
   expect(screen.getByText("Gold medal")).toBeInTheDocument();
+  // The rivals are still on their way.
+  expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual([expect.stringMatching(/^1You0:/), "2Bayu", "3Citra", "4Damar"]);
   expect(screen.getByText("A new personal best!")).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent(/Finished in 0:0\d\.\d.*Gold medal/);
+  expect(screen.getByRole("status")).toHaveTextContent(/Place 1 of 4.*0:0\d\.\d.*Gold medal/);
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
   tick();
   expect(screen.queryByText("Gold medal")).toBeNull();
@@ -180,4 +183,51 @@ test("a bell far from everything only rings", () => {
   teleport(ride, 0, -30, 0);
   expect(ring(ride)).toBeNull();
   expect(Math.hypot(START_LINE.x, START_LINE.z)).toBeGreaterThan(100);
+});
+
+test("the level is chosen at the start line, with its own record, and kept", async () => {
+  const ride = show();
+  expect(screen.getByRole("radio", { name: /Easy/ })).toBeChecked();
+  ride.best.save({ seconds: 70, splits: COURSE.map((_, i) => 6 * (i + 1)), trail: [] });
+  tick();
+  expect(screen.getByText("Record 1:10.0")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("radio", { name: /Hard/ }));
+  tick();
+  expect(screen.getByRole("radio", { name: /Hard/ })).toBeChecked();
+  expect(screen.queryByText("Record 1:10.0")).toBeNull();
+  expect(createRideRef().settings.get().level).toBe("hard");
+  await userEvent.click(screen.getByRole("button", { name: /^Start the race/ }));
+  expect(ride.rivals).toHaveLength(3);
+  expect(ride.race).toMatchObject({ phase: "countdown" });
+});
+
+test("the ghost can be switched off once there is a record", async () => {
+  const ride = show();
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  ride.best.save({ seconds: 70, splits: COURSE.map((_, i) => 6 * (i + 1)), trail: [] });
+  tick();
+  await userEvent.click(screen.getByRole("checkbox", { name: "Ride against my record" }));
+  tick();
+  expect(screen.getByRole("checkbox")).not.toBeChecked();
+  expect(ride.settings.get().ghost).toBe(false);
+});
+
+test("the place shows while racing and is remembered at the end", () => {
+  const ride = race(), place = () => screen.getByTestId("place").textContent;
+  ride.rivals = ride.rivals.map((r) => ({ ...r, along: 200 }));
+  step(ride, 0.05);
+  tick();
+  expect(place()).toBe("4/4");
+  ride.rivals = ride.rivals.map((r, i) => (i < 2 ? { ...r, finished: 50 + i } : { ...r, along: 0 }));
+  COURSE.forEach((_, i) => pass(ride, i));
+  tick();
+  expect(screen.getByText("Bronze medal")).toBeInTheDocument();
+  expect(ride.settings.get().places).toEqual({ easy: 3 });
+  expect(screen.getAllByRole("listitem").map((l) => l.textContent!.slice(1, 6))).toEqual(["Bayu0", "Citra", "You0:", "Damar"]);
+});
+
+test("the rivals leave when the race is stopped", async () => {
+  const ride = race();
+  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+  expect(ride.rivals).toEqual([]);
 });

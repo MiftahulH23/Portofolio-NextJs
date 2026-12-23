@@ -38,3 +38,6 @@ export const overLip = (a: Spot, b: Spot) =>
     const was = from(r, a.x, a.z), now = from(r, b.x, b.z);
     return was.along > -RAMP.long && was.along <= 0 && now.along > 0 && now.along < RAMP.long && now.across < RAMP.half + RAMP.flank / 2;
   });
+
+/** How far to the left of the loop's middle a ramp's deck lies at this point, with a run-up and a landing. */
+export const rampAt = (s: number): number | null => SPOTS.find(([at]) => s > at - RAMP.long - 5 && s < at + 5)?.[1] ?? null;

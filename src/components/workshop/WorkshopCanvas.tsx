@@ -12,6 +12,8 @@ import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { workshopStore } from "@/world/workshop/areas";
 import type { Layout } from "@/world/workshop/layout";
+import { atStart } from "@/world/workshop/race/course";
+import { LEVEL_KEYS } from "@/world/workshop/race/settings";
 import type { Race } from "@/world/workshop/race/race";
 import type { RideState } from "@/world/workshop/ride";
 import { getAudio } from "../world/audio";
@@ -33,6 +35,7 @@ import { ProjectMachines } from "./machines/ProjectMachines";
 import { Arches } from "./race/Arches";
 import { Ramps } from "./race/Ramps";
 import { Pointer, Rival, Rush } from "./race/Rival";
+import { Rivals } from "./race/Rivals";
 import { SprintButton } from "./SprintButton";
 import { Lamps } from "./Lamps";
 import { MainGate } from "./MainGate";
@@ -41,11 +44,11 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, beginRace, createRideRef, endRace, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginRace, chooseLevel, createRideRef, endRace, type RideRef, ring, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; layout(): Layout } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; rivals(): RideRef["rivals"]; layout(): Layout } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
@@ -70,16 +73,18 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, layout: () => ride.layout };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, rivals: () => ride.rivals, layout: () => ride.layout };
     return () => {
       delete window.__workshop;
     };
   }, [ride]);
   useEffect(() => {
-    // R starts a race over, from anywhere on the course.
+    // R starts a race over, from anywhere on the course; at the start line 1, 2 and 3 choose the level.
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "KeyR" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !ride.race) return;
-      beginRace(ride);
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const level = LEVEL_KEYS[["Digit1", "Digit2", "Digit3"].indexOf(e.code)];
+      if (e.code === "KeyR" && ride.race) beginRace(ride);
+      else if (level && !ride.race && atStart(ride.state.bike.x, ride.state.bike.z)) chooseLevel(ride, level);
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
@@ -146,6 +151,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <Lamps ride={ride} tier={tier} />
         <Arches ride={ride} tier={tier} />
         <Ramps ride={ride} />
+        <Rivals ride={ride} tier={tier} />
         <Rival ride={ride} />
         <Pointer ride={ride} />
         <Rush ride={ride} />

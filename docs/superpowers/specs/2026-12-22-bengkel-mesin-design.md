@@ -123,12 +123,12 @@ Semuanya opsional. Informasi portofolio tidak pernah terkunci. Di bagian lain do
 - Satu putaran pulau dari garis start dekat Gerbang Utama, melewati titik wajib berupa gapura lentera. Di antara titik wajib, rute bebas: jalan utama, jembatan, atau jalan pintas di rumput.
 - Bel di garis start memulai hitungan 3-2-1.
 - Sprint memakai tenaga terbatas yang pulih saat mengayuh biasa. Rem sambil berbelok membuat sepeda menikung lebih tajam. Beberapa tanjakan pendek bisa dipakai melompat.
-- Lawannya bayangan rekor sendiri. Medali perunggu, perak, dan emas berdasarkan waktu; emas sulit tetapi bisa dicapai.
+- Lawannya tiga pesepeda (Bayu, Citra, Damar) dan, bila diinginkan, bayangan rekor sendiri. Ada tiga level: Mudah, Sedang, Sulit; semuanya langsung terbuka. Lawan mematuhi aturan yang sama dengan pemain. Medali menurut posisi finis: 1 emas, 2 perak, 3 perunggu. Rekor disimpan terpisah per level. (Disetujui Miftahul 2026-12-23, menggantikan medali berdasarkan waktu.)
 - HUD: waktu, selisih dengan rekor di tiap titik wajib, tenaga, dan tombol berhenti serta ulang cepat.
 
 Angka yang dipakai (keputusan perancang, boleh dikoreksi):
 - Sebelas gapura. Setelah satu putaran penuh, pengendara melewati garis start lagi lalu menyeberangi jembatan; garis akhirnya di ujung jembatan. Tambahan ini membuat jembatan punya peran.
-- Emas ≤ 59 detik, perak ≤ 63, perunggu ≤ 71. Pengendara otomatis dengan jalur rapi dan sprint yang diatur mencapai sekitar 58 detik.
+- Lawan tercepat finis sekitar 68 detik di Mudah, 63 di Sedang, dan 59 di Sulit.
 - Sprint penuh bertahan 5 detik dan pulih dalam 12 detik. Bila habis total, pulihnya lebih lambat dan sprint terkunci sampai 40%. Lompatan sungguhan mengembalikan 15%.
 - Tombol R mengulang, Escape berhenti. Rekor dan bayangannya disimpan di perangkat pengunjung.
 
@@ -141,7 +141,7 @@ Angka yang dipakai (keputusan perancang, boleh dikoreksi):
 - Dimainkan di panel yang bisa dipakai dengan mouse, sentuhan, dan keyboard. Lantai menara menyala saat bagiannya tersambung.
 
 ### 4.4 Enam lentera
-- Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari medali balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
+- Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari juara 1 di tiap level balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
 - Setelah enam, mesin hidup dan pulau merayakannya sekitar lima detik, tanpa dialog yang menghalangi.
 - Rekor dan lentera disimpan di `localStorage`; bila tidak tersedia, cukup di memori.
 
@@ -167,7 +167,7 @@ Robot masuk 3D Builds karena bagiannya kaku; geraknya tetap lewat kode. [usulan]
 
 - Tetap memakai Next.js, React Three Fiber, drei, dan three yang sudah ada.
 - Logika dunia tetap TypeScript murni di `src/world/`, tanpa React dan three, dan dites di Node.
-- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 380 ribu segitiga dan ≤ 180 draw call di tier tinggi; ≤ 210 ribu segitiga di tier rendah (dinaikkan 2026-12-23 untuk gaya senja, setelah diukur).
+- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 390 ribu segitiga (termasuk tiga lawan) dan ≤ 180 draw call di tier tinggi; ≤ 210 ribu segitiga di tier rendah (dinaikkan 2026-12-23 untuk gaya senja, setelah diukur).
 - Bayangan dinamis hanya di tier tinggi. Tier rendah memakai bayangan sederhana di bawah benda.
 - Penurunan tier otomatis, layar gagal WebGL, dan layar context hilang dipertahankan. Model yang gagal dimuat tidak boleh menghentikan dunia: pakai bentuk pengganti sederhana.
 

@@ -17,16 +17,16 @@ export interface Running {
   aloft: number; trail: Trail;
   at: { x: number; z: number } | null;
 }
-export interface Over { phase: "over"; seconds: number; medal: Medal | null; record: boolean; gap: number | null; left: number }
+export interface Over { phase: "over"; seconds: number; medal: Medal | null; record: boolean; gap: number | null; /** 1 is first. */ place: number; left: number }
 export type Race = Countdown | Running | Over;
-export interface Tick { x: number; y: number; z: number; heading: number; air: number; sprinting: boolean }
+export interface Tick { x: number; y: number; z: number; heading: number; air: number; sprinting: boolean; /** How many rivals are over the finish already. */ ahead: number }
 
 export const COUNTDOWN = 3, RESULT_SECONDS = 20;
 /** Seconds a full sprint lasts and a full rest takes, slower for `spent` legs; the share needed to sprint `again`, and what a real jump gives back. */
 export const ENERGY = { lasts: 5, recovers: 12, spent: 20, again: 0.4, jump: 0.15, aloft: 0.35 } as const;
-/** The slowest time for each, in seconds. */
-export const MEDALS: Record<Medal, number> = { gold: 59, silver: 63, bronze: 71 };
-export const medalOf = (seconds: number): Medal | null => (["gold", "silver", "bronze"] as const).find((m) => seconds <= MEDALS[m]) ?? null;
+const MEDALS: readonly Medal[] = ["gold", "silver", "bronze"];
+/** For the first three over the finish. */
+export const medalOf = (place: number): Medal | null => MEDALS[place - 1] ?? null;
 
 const HANDS_OFF: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
 /** What the rider may do right now. */
@@ -58,5 +58,6 @@ export function stepRace(race: Race | null, tick: Tick, rawDt: number, best: Bes
   if (splits.length < COURSE.length) return { ...on, splits, gap, next: race.next + 1 };
   const won = !old || seconds < old.seconds;
   if (won) best.save({ seconds, splits, trail });
-  return { phase: "over", seconds, medal: medalOf(seconds), record: won, gap, left: RESULT_SECONDS };
+  const place = tick.ahead + 1;
+  return { phase: "over", seconds, place, medal: medalOf(place), record: won, gap, left: RESULT_SECONDS };
 }

@@ -4,11 +4,11 @@ import type { BikeInput } from "../../bike";
 import { createBest } from "./best";
 import { COURSE, crosses, START_LINE } from "./course";
 import { ghostAt } from "./ghost";
-import { allowed, COUNTDOWN, ENERGY, MEDALS, medalOf, type Race, RESULT_SECONDS, startRace, stepRace, type Tick } from "./race";
+import { allowed, COUNTDOWN, ENERGY, medalOf, type Race, RESULT_SECONDS, startRace, stepRace, type Tick } from "./race";
 
 const DT = 1 / 60, none = () => createBest(null);
 const all: BikeInput = { gas: true, brake: false, left: true, right: false, boost: true };
-const still: Tick = { x: START_LINE.x - START_LINE.dx * 4, y: 0, z: START_LINE.z - START_LINE.dz * 4, heading: 0, air: 0, sprinting: false };
+const still: Tick = { x: START_LINE.x - START_LINE.dx * 4, y: 0, z: START_LINE.z - START_LINE.dz * 4, heading: 0, air: 0, sprinting: false, ahead: 0 };
 const wait = (race: Race | null, seconds: number, tick: Partial<Tick> = {}, best = none()) => {
   for (let i = 0; i < Math.round(seconds / DT); i++) race = stepRace(race, { ...still, ...tick }, DT, best);
   return race;
@@ -99,10 +99,13 @@ test("a real jump gives some strength back, a hop does not", () => {
   expect(jump(0.1)).toBeLessThan(0);
 });
 
-test("medals go by time", () => {
-  expect(MEDALS.gold).toBeLessThan(MEDALS.silver);
-  expect(MEDALS.silver).toBeLessThan(MEDALS.bronze);
-  expect([MEDALS.gold, MEDALS.gold + 0.01, MEDALS.silver + 0.01, MEDALS.bronze + 0.01].map(medalOf)).toEqual(["gold", "silver", "bronze", null]);
+test("medals go to the first three over the finish", () => {
+  expect([1, 2, 3, 4].map(medalOf)).toEqual(["gold", "silver", "bronze", null]);
+  let race: Race | null = go();
+  for (let i = 0; i < COURSE.length - 1; i++) race = through(race, i);
+  const g = COURSE[COURSE.length - 1];
+  for (const d of [-0.4, 0.4]) race = stepRace(race, { ...still, x: g.x + g.dx * d, z: g.z + g.dz * d, ahead: 2 }, DT, none());
+  expect(race).toMatchObject({ phase: "over", place: 3, medal: "bronze" });
 });
 
 test("the ghost rides the record again, smoothly", () => {

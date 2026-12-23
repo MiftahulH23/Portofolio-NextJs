@@ -1,4 +1,4 @@
-import { CapsuleGeometry, Group, InstancedMesh, LatheGeometry, Mesh, MeshStandardMaterial, type Object3D, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "three";
+import { type BufferGeometry, CapsuleGeometry, Group, InstancedMesh, LatheGeometry, Mesh, MeshStandardMaterial, type Object3D, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "three";
 import { Batch } from "./Batch";
 import { PALETTE } from "./materials";
 
@@ -38,12 +38,13 @@ function limb(from: number, to: number, length: number) {
   return new LatheGeometry(points.map((p) => new Vector2(p.x * SLIM, p.y)), 10);
 }
 
-function torso() {
+/** Hips to helmet, with a backpack; the shirt also colours the helmet's stripes. */
+export function torso(shirt = SHIRT) {
   const b = new Batch();
   const body = new LatheGeometry([[0, -0.1], [0.12, -0.09], [0.185, -0.02], [0.19, 0.08], [0.17, 0.2], [0.185, 0.36], [0.2, 0.46], [0.16, 0.56], [0.07, 0.62], [0, 0.63]].map(([x, y]) => new Vector2(x, y)), 14);
   const bib = new LatheGeometry([[0.19, -0.1], [0.202, -0.02], [0.205, 0.08], [0.185, 0.2], [0.194, 0.3]].map(([x, y]) => new Vector2(x, y)), 14);
   const tilt: [number, number, number] = [0.3, 0, 0];
-  b.add(body, SHIRT, { turn: tilt, scale: [1.05, 1, 0.8] }).add(bib, OVERALLS, { turn: tilt, scale: [1.05, 1, 0.82] });
+  b.add(body, shirt, { turn: tilt, scale: [1.05, 1, 0.8] }).add(bib, OVERALLS, { turn: tilt, scale: [1.05, 1, 0.82] });
   b.add(new SphereGeometry(0.2, 14, 8), OVERALLS, { at: [0, -0.03, -0.02], scale: [1.05, 0.72, 0.95] });
   b.from({ turn: tilt });
   for (const x of [-0.1, 0.1]) {
@@ -61,8 +62,8 @@ function torso() {
   for (const x of [-1, 1]) b.add(new SphereGeometry(0.033, 8, 6), SKIN, { at: [x * 0.14, 0.14, 0], scale: [0.6, 1, 0.8] }).add(new SphereGeometry(0.017, 8, 6), HAIR, { at: [x * 0.054, 0.175, 0.146] });
   b.add(new SphereGeometry(0.153, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), HAIR, { at: [0, 0.155, -0.014], turn: [-0.45, 0, 0] });
   b.add(new SphereGeometry(0.182, 20, 9, 0, Math.PI * 2, 0, Math.PI * 0.47), HELMET, { at: [0, 0.2, -0.005], turn: [-0.08, 0, 0], scale: [0.95, 0.95, 1.08] });
-  b.add(new TorusGeometry(0.18, 0.014, 5, 20), SHIRT, { at: [0, 0.213, -0.005], turn: [Math.PI / 2 - 0.08, 0, 0], scale: [0.95, 1.08, 1] });
-  for (const x of [-0.075, 0, 0.075]) b.add(new TorusGeometry(0.176, 0.013, 5, 12, Math.PI), SHIRT, { at: [x, 0.2, -0.005], turn: [0, Math.PI / 2, 0], scale: [1.08, 0.95 - Math.abs(x) * 1.1, 1] });
+  b.add(new TorusGeometry(0.18, 0.014, 5, 20), shirt, { at: [0, 0.213, -0.005], turn: [Math.PI / 2 - 0.08, 0, 0], scale: [0.95, 1.08, 1] });
+  for (const x of [-0.075, 0, 0.075]) b.add(new TorusGeometry(0.176, 0.013, 5, 12, Math.PI), shirt, { at: [x, 0.2, -0.005], turn: [0, Math.PI / 2, 0], scale: [1.08, 0.95 - Math.abs(x) * 1.1, 1] });
   return b.build();
 }
 
@@ -79,37 +80,29 @@ function aim(part: Object3D, from: Vector3, to: Vector3) {
   part.quaternion.setFromUnitVectors(UP, direction.subVectors(to, from).normalize());
 }
 
-export function createRider() {
-  const group = new Group(), material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
-  const upper = new Mesh(torso(), material);
-  upper.castShadow = upper.receiveShadow = true;
-  group.add(upper);
-  // Left and right are drawn together; these stand-ins only hold where each one is.
-  const pairs = {
+const PARTS = ["thigh", "shin", "shoe", "sleeve", "forearm", "glove"] as const;
+type Part = (typeof PARTS)[number];
+/** One of each limb; left and right are the same. White sleeves can be tinted. */
+export function limbParts(sleeve = SHIRT): Record<Part, BufferGeometry> {
+  return {
     thigh: new Batch().add(limb(0.098, 0.07, LEG), OVERALLS).build(),
     shin: new Batch().add(limb(0.07, 0.048, LEG - 0.09), OVERALLS).build(),
     shoe: shoe(),
-    sleeve: new Batch().add(limb(0.066, 0.05, ARM), SHIRT).build(),
+    sleeve: new Batch().add(limb(0.066, 0.05, ARM), sleeve).build(),
     forearm: new Batch().add(limb(0.045, 0.034, ARM), SKIN).build(),
     glove: new Batch().add(new SphereGeometry(0.052, 9, 7), LEATHER, { scale: [1.15, 0.9, 1] }).build(),
   };
-  type Part = keyof typeof pairs;
-  const drawn = (Object.keys(pairs) as Part[]).map((name) => {
-    const mesh = new InstancedMesh(pairs[name], material, 2);
-    // Gloves are hidden in the shadow of the arms and the handlebar.
-    mesh.castShadow = name !== "glove";
-    mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    group.add(mesh);
-    return { name, mesh };
-  });
-  const joints = () => ({ thigh: new Group(), shin: new Group(), shoe: new Group(), sleeve: new Group(), forearm: new Group(), glove: new Group() });
-  const sides = ([-1, 1] as const).map((side) => ({ side, ...joints() }));
+}
 
-  function pose(crank: number, v: number, gas: boolean, steer = 0) {
+/** Where the upper body and each limb are, measured from the bike; the same objects are moved each time. */
+export function riderPose() {
+  const upper = new Group(), joints = () => Object.fromEntries(PARTS.map((name) => [name, new Group()])) as Record<Part, Group>;
+  const sides = ([-1, 1] as const).map((side) => ({ side, ...joints() }));
+  return (crank: number, v: number, gas: boolean, steer = 0) => {
     const lean = Math.min(0.2, Math.max(0, v) * 0.007), lift = gas ? Math.abs(Math.sin(crank)) * 0.012 : 0;
     upper.position.set(0, HIP.y + lift, HIP.z);
     upper.rotation.set(lean, 0, 0);
+    upper.updateMatrix();
     for (const s of sides) {
       const { hip, knee, pedal } = legPose(crank, s.side);
       aim(s.thigh, hip, knee);
@@ -123,10 +116,35 @@ export function createRider() {
       aim(s.sleeve, shoulder, elbow);
       aim(s.forearm, elbow, grip);
       s.glove.position.copy(grip);
+      for (const name of PARTS) s[name].updateMatrix();
     }
+    return { upper, sides };
+  };
+}
+
+export function createRider() {
+  const group = new Group(), material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), at = riderPose();
+  const upper = new Mesh(torso(), material);
+  upper.castShadow = upper.receiveShadow = true;
+  group.add(upper);
+  const limbs = limbParts();
+  // Left and right are drawn together.
+  const drawn = PARTS.map((name) => {
+    const mesh = new InstancedMesh(limbs[name], material, 2);
+    // Gloves are hidden in the shadow of the arms and the handlebar.
+    mesh.castShadow = name !== "glove";
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return { name, mesh };
+  });
+
+  function pose(crank: number, v: number, gas: boolean, steer = 0) {
+    const { upper: body, sides } = at(crank, v, gas, steer);
+    upper.position.copy(body.position);
+    upper.rotation.copy(body.rotation);
     for (const { name, mesh } of drawn) {
       sides.forEach((s, i) => {
-        s[name].updateMatrix();
         mesh.setMatrixAt(i, s[name].matrix);
       });
       mesh.instanceMatrix.needsUpdate = true;

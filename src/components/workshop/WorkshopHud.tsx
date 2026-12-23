@@ -10,16 +10,18 @@ import { hears } from "@/world/workshop/areas";
 import { AREAS } from "@/world/workshop/net";
 import { atStart } from "@/world/workshop/race/course";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { clockText, RacePanel, RaceResult, readRace, StartCount, useRaceNews } from "./RacePanel";
-import { beginRace, endRace, type RideRef } from "./ride-ref";
+import { RaceStart } from "./RaceStart";
+import { RacePanel, RaceResult, readRace, StartCount, useRaceNews } from "./RacePanel";
+import { beginRace, chooseLevel, endRace, type RideRef } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
 import { useWorkshop } from "./useWorkshop";
 import { WorkshopMinimap } from "./WorkshopMinimap";
 
-function read({ state: { bike }, race, best, played }: RideRef) {
+function read(ride: RideRef) {
+  const { state: { bike }, race, best, played, settings } = ride;
   const { x, z, v } = bike, start = atStart(x, z), machine = hears(x, z);
   return {
-    speed: kmh(v), near: nearestArea(x, z), race: readRace(race), best: best.load()?.seconds ?? null,
+    speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), choice: settings.get(), best: best.load()?.seconds ?? null,
     offer: race ? null : start ? "race" as const : machine && !played.has(machine) ? "bell" as const : null,
   };
 }
@@ -51,13 +53,13 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
   const visited = useWorkshop((s) => s.visited.length);
   // With reduced motion the machines stay still, so there is no show to promise.
   const still = usePrefersReducedMotion();
-  const { speed, near, offer, race, best } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
-  const news = useRaceNews(race), hint = offer === "race" ? [w.race.offer, w.race.offerTouch] : offer && !still ? [w.bellKey, w.bellTouch] : null;
+  const { speed, near, offer, race, best, choice } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
+  const news = useRaceNews(race), hint = offer === "bell" && !still;
   const handlers = { onStop: () => endRace(ride), onRestart: () => beginRace(ride) };
   return (
     <>
       {/* During a race the panel keeps to the side, off the road and the arches. */}
-      <div className={`pointer-events-none fixed inset-x-0 top-[calc(14px+env(safe-area-inset-top))] z-20 flex flex-col gap-2 px-4 [@media(pointer:coarse)]:items-start ${race && race.phase !== "over" ? "items-start" : "items-center"}`}>
+      <div className={`pointer-events-none fixed inset-x-0 top-[calc(14px+env(safe-area-inset-top))] z-20 flex flex-col gap-2 px-4 [@media(pointer:coarse)]:items-start ${offer === "race" || (race && race.phase !== "over") ? "items-start" : "items-center"}`}>
         {(!race || race.phase === "over") && (
           <p className={`${plate} flex items-center gap-2.5 py-1.5 pl-1.5 pr-3.5 text-[15px] font-bold tabular-nums`}>
             <span aria-hidden="true" style={{ background: hex(AREA_COLORS[near.index]) }} className="grid size-7 place-items-center rounded-full text-sm text-[#fff5e0]">{near.index + 1}</span>
@@ -66,11 +68,11 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
         )}
         {hint && (
           <p className={`${plate} max-w-[min(100%,60vw)] px-3.5 py-1.5 text-sm font-semibold`}>
-            <span className="[@media(pointer:coarse)]:hidden">{hint[0]}</span>
-            <span className="hidden [@media(pointer:coarse)]:inline">{hint[1]}</span>
-            {offer === "race" && best !== null && <span className="block text-center tabular-nums text-[#f0b45a] [@media(pointer:coarse)]:text-left">{fmt(w.race.best, { time: clockText(best) })}</span>}
+            <span className="[@media(pointer:coarse)]:hidden">{w.bellKey}</span>
+            <span className="hidden [@media(pointer:coarse)]:inline">{w.bellTouch}</span>
           </p>
         )}
+        {offer === "race" && <RaceStart choice={choice} best={best} onLevel={(level) => chooseLevel(ride, level)} onGhost={(ghost) => ride.settings.set({ ghost })} onStart={handlers.onRestart} />}
         {race && (race.phase === "over" ? <RaceResult race={race} best={best} {...handlers} /> : <RacePanel race={race} {...handlers} />)}
       </div>
       {race && <StartCount race={race} />}

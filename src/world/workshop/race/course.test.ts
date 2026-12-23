@@ -7,8 +7,8 @@ import { createNet } from "../net";
 import { RAMPS } from "../ramps";
 import { createBest } from "./best";
 import { COURSE } from "./course";
-import { racingLine, ride } from "./pilot";
-import { MEDALS } from "./race";
+import { racingLine } from "./line";
+import { ride } from "./pilot";
 
 const net = createNet(), layout = createLayout(net, machineSolids(en)), tidy = racingLine(0.5);
 /** Sprints in long bursts, and stops before the legs are empty. */
@@ -26,16 +26,6 @@ test("sprinting wisely beats holding the button, which beats never sprinting", {
   const [best, held, slow] = [time(tidy, wise()), time(tidy, () => true), time(tidy, () => false)];
   expect(best).toBeLessThan(held - 0.8);
   expect(held).toBeLessThan(slow - 3);
-});
-
-test("bronze is for finishing well without a sprint, silver for sprinting, gold for a clean line too", { timeout: 20_000 }, () => {
-  const best = time(tidy, wise());
-  expect(time(racingLine(0), () => false)).toBeLessThan(MEDALS.bronze);
-  expect(time(racingLine(0), () => false)).toBeGreaterThan(MEDALS.silver);
-  expect(time(racingLine(0), () => true)).toBeLessThan(MEDALS.silver);
-  expect(time(racingLine(0), () => true)).toBeGreaterThan(MEDALS.gold);
-  expect(best).toBeLessThan(MEDALS.gold);
-  expect(best).toBeGreaterThan(MEDALS.gold - 2);
 });
 
 test("no ramp throws a rider past a gate, and gates stand clear of what is built", () => {

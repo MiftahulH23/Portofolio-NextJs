@@ -124,7 +124,9 @@ const running = (page: Page) => page.waitForFunction(() => window.__workshop!.ra
 
 test("the bell starts the race after a countdown, R starts it over and Escape stops it", async ({ page }) => {
   await start(page);
-  await expect(page.getByText("Press Space to start the Dusk Race")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start the race" })).toBeVisible();
+  await page.keyboard.press("Digit3");
+  await expect(page.getByRole("radio", { name: "Hard" })).toBeChecked();
   const { z } = (await state(page)).bike;
   await page.keyboard.down("KeyW");
   await page.keyboard.press("Space");
@@ -140,19 +142,21 @@ test("the bell starts the race after a countdown, R starts it over and Escape st
   await page.waitForFunction(() => window.__workshop!.race()?.phase === "countdown");
   expect((await state(page)).bike.z).toBeCloseTo(z, 1);
   await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
+  await expect(panel.getByRole("button", { name: "Stop" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Start the race" })).toBeVisible();
 });
 
 test("the last arch ends the race, and the record is there on the next visit", async ({ page }) => {
   await start(page);
   await page.keyboard.press("Space");
   await running(page);
+  expect(await page.evaluate(() => window.__workshop!.rivals().length)).toBe(3);
   await rideArches(page);
   await expect(page.getByText("Gold medal", { exact: true })).toBeVisible();
   await expect(page.getByText("A new personal best!", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
   await start(page);
-  await expect(page.getByText(/^Your record 0:\d\d\.\d$/).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/^Record 0:\d\d\.\d$/).filter({ visible: true })).toBeVisible();
 });
 
 test("without any machine model the areas and cards still work", async ({ page }) => {
@@ -209,7 +213,8 @@ test.describe("phone held sideways", () => {
 
   test("the race can be ridden by touch without anything covering anything", async ({ page }) => {
     await start(page);
-    await page.getByRole("button", { name: "Ring bell" }).tap();
+    await page.getByRole("radio", { name: "Medium" }).tap();
+    await page.getByRole("button", { name: "Start the race" }).tap();
     const panel = page.getByRole("region", { name: "Dusk Race" }), sprint = page.getByRole("button", { name: "Sprint" });
     await expect(panel).toContainText("0/11");
     const box = (await panel.boundingBox())!, fast = (await sprint.boundingBox())!, ride = (await page.getByRole("button", { name: "Ride" }).boundingBox())!;
@@ -225,7 +230,7 @@ test.describe("phone held sideways", () => {
     });
     await sprint.dispatchEvent("pointerup", { pointerId: 1 });
     await panel.getByRole("button", { name: "Stop" }).tap();
-    await expect(panel).toBeHidden();
+    await expect(panel.getByRole("button", { name: "Stop" })).toBeHidden();
   });
 
   test("the card stays beside the bike and clear of the map and the buttons", async ({ page }) => {

@@ -2,48 +2,25 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { CapsuleGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry, AdditiveBlending, PlaneGeometry, Vector3 } from "three";
+import { Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, AdditiveBlending, PlaneGeometry, Vector3 } from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { COURSE } from "@/world/workshop/race/course";
 import { ghostAt } from "@/world/workshop/race/ghost";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
+import { cyclist } from "./cyclist";
 import type { RideRef } from "../ride-ref";
-
-const ICE = 0xffffff;
-/** A plain figure on a bicycle, in one piece: it is only seen as a glow. */
-function figure() {
-  const b = new Batch(8);
-  for (const z of [-0.62, 0.62]) b.add(new TorusGeometry(0.44, 0.035, 6, 22), ICE, { at: [0, 0.46, z], turn: [0, Math.PI / 2, 0] });
-  const bar = (from: [number, number, number], to: [number, number, number], r: number) => {
-    const a = new Vector3(...from), way = new Vector3(...to).sub(a), long = way.length();
-    b.cylinder(ICE, [r, r, long], [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2], [Math.atan2(Math.hypot(way.x, way.z), way.y), Math.atan2(way.x, way.z), 0], 6);
-  };
-  bar([0, 0.46, -0.62], [0, 0.95, -0.22], 0.025);
-  bar([0, 0.42, 0], [0, 0.95, 0.42], 0.03);
-  bar([0, 0.95, -0.22], [0, 0.95, 0.42], 0.03);
-  bar([0, 0.46, 0.62], [0, 1.1, 0.4], 0.028);
-  bar([-0.28, 1.12, 0.38], [0.28, 1.12, 0.38], 0.02);
-  for (const s of [-1, 1]) {
-    bar([s * 0.1, 1, -0.2], [s * 0.13, 0.72, 0.18], 0.075);
-    bar([s * 0.13, 0.72, 0.18], [s * 0.13, 0.32 + 0.12 * s, 0.02], 0.055);
-    bar([s * 0.18, 1.45, 0.06], [s * 0.26, 1.13, 0.36], 0.045);
-  }
-  b.add(new CapsuleGeometry(0.15, 0.36, 3, 10), ICE, { at: [0, 1.24, -0.08], turn: [0.45, 0, 0] });
-  b.add(new SphereGeometry(0.15, 12, 9), ICE, { at: [0, 1.72, 0.12] });
-  return b.build();
-}
 
 /** The visitor's own record, riding along as a pale figure. */
 export function Rival({ ride }: { ride: RideRef }) {
   const ref = useRef<Mesh>(null);
   const m = useMemo(() => {
-    const geometry = figure(), material = new MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false, toneMapped: false });
+    const geometry = cyclist(), material = new MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false, toneMapped: false });
     return { geometry, material, fade: (o: number) => void (material.opacity = o) };
   }, []);
   useDisposeOnChange(useMemo(() => [m.geometry, m.material], [m]));
   useFrame(() => {
-    const { race, best, state } = ride, run = race && race.phase !== "over" ? best.load() : null;
+    const { race, best, state, settings } = ride, run = race && race.phase !== "over" && settings.get().ghost ? best.load() : null;
     // It waits at the start as well, a little to the side.
     const at = run && ghostAt(run.trail, race!.phase === "running" ? race!.seconds : 0);
     if (!ref.current) return;

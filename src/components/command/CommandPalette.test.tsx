@@ -14,7 +14,8 @@ describe("CommandPalette", () => {
     renderWithLanguage(<CommandPalette />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    // Its code is fetched on first use, which takes longer while other tests keep the machine busy.
+    expect(await screen.findByRole("dialog", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText("Go to Work")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

@@ -130,7 +130,8 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       const { race, best } = ride;
       if (race?.phase === "running") {
         COURSE.forEach((c, i) => i > race.next && dot(g, c, 6, "#f6ead6"));
-        const ghost = ghostAt(best.load()?.trail ?? [], race.seconds);
+        for (const r of ride.rivals) dot(g, r.ride.bike, 9, hex(r.color));
+        const ghost = ride.settings.get().ghost && ghostAt(best.load()?.trail ?? [], race.seconds);
         if (ghost) dot(g, ghost, 9, "#9fd8ff");
         dot(g, COURSE[race.next], 14, GOLD);
       }
