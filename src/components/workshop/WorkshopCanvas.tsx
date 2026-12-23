@@ -49,6 +49,7 @@ import { Scenery } from "./Scenery";
 import { Robots } from "./traffic/Robots";
 import { Trains } from "./traffic/Trains";
 import { Village } from "./village/Village";
+import { Villagers } from "./village/Villagers";
 import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
@@ -60,7 +61,7 @@ import { useReading } from "./use-reading";
 const onFoot = (ride: RideRef) => ride.walk !== null;
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; walk(): RideRef["walk"]; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"] } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; walk(): RideRef["walk"]; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"]; villagers(): RideRef["villagers"] } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
@@ -99,7 +100,7 @@ function Ride({ ride, onBell, onReady }: { ride: RideRef; onBell(): void; onRead
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, walk: () => ride.walk, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, walk: () => ride.walk, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots, villagers: () => ride.villagers };
     return () => {
       delete window.__workshop;
     };
@@ -193,6 +194,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
         <Ramps ride={ride} />
         <Trains ride={ride} tier={tier} />
         <Robots ride={ride} tier={tier} />
+        <Villagers ride={ride} tier={tier} />
         <Rivals ride={ride} tier={tier} />
         <Rival ride={ride} />
         <Pointer ride={ride} />

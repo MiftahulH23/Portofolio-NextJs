@@ -1,7 +1,6 @@
 import type { Circle } from "../../geometry";
 import type { Layout } from "../layout";
 import type { RoadNet } from "../net";
-import { rampBetween } from "../ramps";
 import { off, roomBeside } from "./verge";
 
 export const TRAINS = 4;
@@ -27,8 +26,8 @@ const SLANT = 0.2, EASE = 4;
 /** A rider this far ahead or nearer, and this near to its track, stops the train. */
 const SEES = 8.5, CLEARANCE = 1.75, RINGS = 1.2, PATIENCE = 3.2, ROUND = 9;
 const LENGTH = CAR.gap * (CAR.count - 1) + 1.5, BEHIND = LENGTH + 6;
-/** Tracks to choose from, the usual one first. A ramp keeps this much to each side of its middle. */
-const TRACKS = [LANE, 0.4, -0.8, 4.9, -3.2, -4.9], RAMP_KEEPS = 2.95;
+/** Tracks to choose from, the usual one first. */
+const TRACKS = [LANE, 0.4, -0.8, 4.9, -3.2, -4.9];
 
 export const createTrains = (net: RoadNet): Train[] =>
   Array.from({ length: TRAINS }, (_, i) => ({ s: 70 + (i * net.loop.length) / TRAINS, side: LANE, v: CRUISE, trail: Array(TRAIL).fill(LANE), since: 0, held: 0, round: 0, rang: false }));
@@ -70,9 +69,7 @@ export function stepTrains(net: RoadNet, trains: readonly Train[], bike: Obstacl
     if (t.held > PATIENCE) t.round = ROUND;
     t.round = near && t.round > 0 ? Math.max(0.01, t.round - dt) : 0;
 
-    const ramp = rampBetween(t.s - 4, t.s + 26);
-    const free = TRACKS.filter((side) => ramp === null || Math.abs(side - ramp) > RAMP_KEEPS);
-    const want = (t.round > 0 && free.filter((side) => close.every((on) => Math.abs(side - on.lateral) > CLEARANCE + 0.25)).sort((a, b) => Math.abs(a - t.side) - Math.abs(b - t.side))[0]) || free[0];
+    const want = (t.round > 0 && TRACKS.filter((side) => close.every((on) => Math.abs(side - on.lateral) > CLEARANCE + 0.25)).sort((a, b) => Math.abs(a - t.side) - Math.abs(b - t.side))[0]) || LANE;
 
     const queue = trains.some((o) => {
       const gap = (((o.s - t.s) % lap) + lap) % lap;

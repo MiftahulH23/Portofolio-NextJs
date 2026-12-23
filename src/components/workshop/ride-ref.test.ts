@@ -1,10 +1,12 @@
 import { expect, test } from "vitest";
 import { POST_POSE } from "@/world/workshop/courier/addresses";
 import { START_LINE } from "@/world/workshop/race/course";
+import { rideHeight } from "@/world/workshop/island";
 import { AREAS } from "@/world/workshop/net";
+import { RAMPS } from "@/world/workshop/ramps";
 import { carsOf } from "@/world/workshop/traffic/trains";
 import { robotAt } from "@/world/workshop/traffic/robots";
-import { advance, beginCourier, beginRace, createRideRef, endCourier, endRace, play, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginRace, createRideRef, endCourier, endRace, play, rampsOut, ring, teleport } from "./ride-ref";
 
 test("the bell wakes the machine nearby, and only that one", () => {
   const ride = createRideRef();
@@ -83,4 +85,64 @@ test("a robot nearby greets the bell", () => {
   teleport(ride, x + 6, z, 0);
   ring(ride);
   expect(ride.robots[4].greet).toBeGreaterThan(0);
+});
+
+test("residents are solid for the visitor, greet the bell, and stay out of races", () => {
+  const ride = createRideRef(), v = ride.villagers.find((w) => w.does === "stand" && w.solid)!;
+  teleport(ride, v.x + 3, v.z, -Math.PI / 2);
+  ring(ride);
+  expect(v.greet).toBeGreaterThan(0);
+  let near = Infinity;
+  for (let i = 0; i < 90; i++) {
+    advance(ride, { gas: true, brake: false, left: false, right: false, boost: false }, 1 / 60);
+    near = Math.min(near, Math.hypot(ride.state.bike.x - v.x, ride.state.bike.z - v.z));
+  }
+  expect(near).toBeGreaterThan(0.7);
+  beginRace(ride);
+  for (let i = 0; i < 300; i++) advance(ride, { gas: false, brake: false, left: false, right: false, boost: false }, 1 / 30);
+  for (const w of ride.villagers) if (w.does === "walk") expect(Math.abs(ride.net.nearest(w.x, w.z).lateral)).toBeGreaterThan(8);
+});
+
+test("the ramps are there for a race only", () => {
+  const ride = createRideRef(), r = RAMPS[0], none = { gas: false, brake: false, left: false, right: false, boost: false };
+  const over = () => {
+    let most = 0;
+    teleport(ride, r.x - Math.sin(r.turn) * 12, r.z - Math.cos(r.turn) * 12, r.turn);
+    for (let i = 0; i < 240; i++) {
+      advance(ride, { ...none, gas: true }, 1 / 60);
+      most = Math.max(most, ride.state.y - rideHeight(ride.net, ride.state.bike.x, ride.state.bike.z));
+    }
+    return most;
+  };
+  expect(rampsOut(ride)).toBe(false);
+  expect(over()).toBeLessThan(0.02);
+  beginRace(ride);
+  for (let i = 0; i < 300; i++) advance(ride, none, 1 / 60);
+  expect(rampsOut(ride)).toBe(true);
+  expect(over()).toBeGreaterThan(0.9);
+  // Given up on top of a ramp, the bike comes down softly.
+  teleport(ride, r.x - Math.sin(r.turn), r.z - Math.cos(r.turn), r.turn);
+  for (let i = 0; i < 30; i++) advance(ride, none, 1 / 60);
+  const high = ride.state.y;
+  endRace(ride);
+  advance(ride, none, 1 / 60);
+  expect(rampsOut(ride)).toBe(false);
+  expect(high - ride.state.y).toBeLessThan(0.2);
+  expect(over()).toBeLessThan(0.02);
+  beginCourier(ride);
+  expect(rampsOut(ride)).toBe(false);
+});
+
+test("the trains wait beside the road for as long as the ramps are out", () => {
+  const ride = createRideRef(), none = { gas: false, brake: false, left: false, right: false, boost: false }, went = () => ride.trains.map((t) => t.s);
+  beginRace(ride);
+  advance(ride, none, 1 / 60);
+  ride.race = { phase: "over", seconds: 90, medal: null, record: false, gap: null, place: 2, left: 9 };
+  const before = went();
+  for (let i = 0; i < 120; i++) advance(ride, none, 1 / 60);
+  expect(rampsOut(ride)).toBe(true);
+  expect(went()).toEqual(before);
+  endRace(ride);
+  for (let i = 0; i < 120; i++) advance(ride, none, 1 / 60);
+  went().forEach((s, i) => expect(s).toBeGreaterThan(before[i]));
 });

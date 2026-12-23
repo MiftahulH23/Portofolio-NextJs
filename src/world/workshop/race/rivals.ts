@@ -71,7 +71,7 @@ function stepRival(net: RoadNet, obstacles: Obstacles, r: Rival, others: readonl
   const wanted = { gas: !done && (clock + r.mood) % 4 >= r.skill.ease, boost: !done && (clock + r.mood) % ROUND < r.skill.burst, ...steerAlong(r.line, along, bike, stray + dodge(r, others)) };
   // Over the finish they roll to a stop.
   if (done) wanted.brake = bike.v > 1;
-  const keys = allowed(r.race, wanted), ride = stepRide(net, obstacles, r.ride, keys, dt, true), sprinting = keys.boost && keys.gas && ride.bike.v > 2;
+  const keys = allowed(r.race, wanted), ride = stepRide(net, obstacles, r.ride, keys, dt, true, true), sprinting = keys.boost && keys.gas && ride.bike.v > 2;
   const race = done ? r.race : stepRace(r.race, { ...ride.bike, y: ride.y, air: ride.air, sprinting, ahead: 0 }, dt, NO_RECORD);
   return { ...r, ride, sprinting, along, race, finished: r.finished ?? (race?.phase === "over" ? race.seconds : null) };
 }

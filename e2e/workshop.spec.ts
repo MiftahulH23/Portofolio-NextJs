@@ -305,6 +305,44 @@ test("without any machine model the areas and cards still work", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("the village is alive without the mosque's model, and its people make way and greet", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => !e.message.startsWith("Could not load /models/mosque") && errors.push(e.message));
+  await page.route("**/models/mosque.glb", (r) => r.abort());
+  await start(page);
+  const student = () => page.evaluate(() => (({ x, z, v, greet, heading }) => ({ x, z, v, greet, heading }))(window.__workshop!.villagers().find((v) => v.look === "student")!));
+  const before = await student();
+  await expect.poll(async () => Math.hypot((await student()).x - before.x, (await student()).z - before.z), { timeout: 15_000 }).toBeGreaterThan(2);
+  // On foot, right in the way.
+  await page.evaluate(() => {
+    const v = window.__workshop!.villagers().find((w) => w.look === "student")!;
+    window.__workshop!.tp(v.x + Math.sin(v.heading) * 4, v.z + Math.cos(v.heading) * 4, v.heading + Math.PI);
+  });
+  await page.keyboard.press("KeyF");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.walk() !== null)).toBe(true);
+  await page.keyboard.press("Space");
+  expect((await student()).greet).toBeGreaterThan(0);
+  const me = await page.evaluate(() => (({ x, z }) => ({ x, z }))(window.__workshop!.walk()!));
+  for (let i = 0; i < 12; i++) {
+    const p = await student();
+    expect(Math.hypot(p.x - me.x, p.z - me.z)).toBeGreaterThan(0.7);
+    await page.waitForTimeout(400);
+  }
+  await expect(page.getByText("The island couldn't load.")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("a card goes by itself, unless it is kept", async ({ page }) => {
+  await start(page);
+  await rideInto(page, "education");
+  const card = page.getByRole("dialog");
+  await expect(card).toBeHidden({ timeout: 8_000 });
+  await rideInto(page, "contact");
+  await card.getByRole("button", { name: "Keep open" }).click();
+  await page.waitForTimeout(6_500);
+  await expect(card).toBeVisible();
+});
+
 test.describe("phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 

@@ -1,0 +1,153 @@
+import type { Circle } from "../geometry";
+import { strideRate } from "./gait";
+import { groundHeight } from "./island";
+import type { Layout, Thing } from "./layout";
+import type { RoadNet } from "./net";
+import { type Building, from, type Pavement } from "./village";
+
+/** Who it is; what each one wears is up to whoever draws them. */
+export type LookId = "student" | "farmer" | "mother" | "worker" | "teacher" | "imam" | "elder" | "cook" | "guest" | "tea" | "grandmother";
+interface Spot { x: number; z: number }
+
+/** Mutable on purpose, like the ride they belong to. */
+export interface Villager {
+  x: number; y: number; z: number; heading: number; v: number;
+  /** Counts strides, for the legs. */
+  phase: number;
+  look: LookId; does: "walk" | "stand" | "sit";
+  /** Seconds left of greeting the visitor. */
+  greet: number;
+  /** How far the head is turned from straight ahead. */
+  turn: number;
+  /** In the visitor's way; whoever is within a building isn't. */
+  solid: boolean;
+  /** Which way they face when nothing is the matter. */
+  home: number;
+  /** A walker's own stretch of pavement, with the distance to each point along it. */
+  beat: { points: Pavement["points"]; far: number[] } | null;
+  at: number; way: 1 | -1;
+  /** Seconds before going on, and seconds of having been held up. */
+  pause: number; held: number;
+}
+
+export const VILLAGER_RADIUS = 0.3;
+/** How long a greeting takes. */
+export const GREETS = 2.4;
+const PACE: Partial<Record<LookId, number>> = { farmer: 1.05, mother: 1.15 }, USUAL = 1.3;
+const HEARS = 18, SEES = 6, KEEPS = 1.9, WAITS = 3, TURNS = 3, LOOKS = 4, NECK = 1.15;
+/** Beats are at least this long, and a pavement twice as long as a good one is shared by two. */
+const SHORTEST = 9, SHARED = 32, BETWEEN = 3;
+
+const short = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const toward = (now: number, to: number, most: number) => now + Math.min(most, Math.max(-most, short(to - now)));
+
+/** Where a house on posts stands: level with the ground at the foot of its stairs. */
+export function stiltGround(net: RoadNet, t: Pick<Thing, "x" | "z" | "turn" | "scale">) {
+  const foot = from(t, 0, 4.2 * t.scale);
+  return groundHeight(net, foot.x, foot.z);
+}
+
+const PORCH = { left: -1.7, ahead: 2.05, up: 1.3 };
+/** The walkers' stretches, longest first, none of them touching another. */
+function beatsOf({ village }: Layout, near: Spot): NonNullable<Villager["beat"]>[] {
+  const close = village.pavements.filter(({ points }) => points.some((p) => Math.hypot(p.x - near.x, p.z - near.z) < 45));
+  const cut = close.flatMap(({ points }) => {
+    if (points.length < SHARED) return [points];
+    const half = Math.floor(points.length / 2);
+    return [points.slice(0, half - BETWEEN), points.slice(half + BETWEEN)];
+  }).map((points) => points.slice(1, -1)).filter((p) => p.length >= SHORTEST);
+  // Where two pavements meet, one of them is nobody's beat.
+  const apart: Pavement["points"][] = [];
+  for (const points of cut.sort((a, b) => b.length - a.length)) if (apart.every((o) => o.every((p) => points.every((q) => Math.hypot(p.x - q.x, p.z - q.z) > 1.6)))) apart.push(points);
+  return apart.map((points) => {
+    const far = [0];
+    for (let i = 1; i < points.length; i++) far.push(far[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z));
+    return { points, far };
+  });
+}
+
+function along({ points, far }: NonNullable<Villager["beat"]>, at: number) {
+  let i = 1;
+  while (i < far.length - 1 && far[i] < at) i++;
+  const a = points[i - 1], b = points[i], t = (at - far[i - 1]) / (far[i] - far[i - 1]);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, heading: Math.atan2(b.x - a.x, b.z - a.z) };
+}
+
+const WALKERS: LookId[] = ["student", "farmer", "mother", "worker", "teacher"];
+
+export function createVillagers(net: RoadNet, layout: Layout): Villager[] {
+  const { buildings } = layout.village, junction = net.bridge.samples[0].pos, of = (kind: Building["kind"]) => buildings.find((b) => b.kind === kind)!;
+  const plain = { v: 0, phase: 0, greet: 0, turn: 0, at: 0, way: 1 as const, pause: 0, held: 0 };
+  const placed = (look: LookId, b: { x: number; z: number; turn: number }, left: number, ahead: number, turn: number, does: "stand" | "sit" = "stand", solid = true, y?: number): Villager => {
+    const p = from(b, left, ahead), heading = b.turn + turn;
+    return { ...plain, ...p, y: y ?? groundHeight(net, p.x, p.z), heading, home: heading, look, does, solid, beat: null };
+  };
+  const walkers = beatsOf(layout, junction).slice(0, WALKERS.length).map((beat, i): Villager => {
+    const at = beat.far[beat.far.length - 1] * (0.25 + 0.12 * i), way = i % 2 ? -1 : 1, { heading, ...p } = along(beat, at), facing = way > 0 ? heading : heading + Math.PI;
+    return { ...plain, ...p, heading: facing, home: facing, look: WALKERS[i], does: "walk", solid: true, beat, at, way };
+  });
+  const mosque = of("mosque"), stall = of("stall"), cart = of("teaCart");
+  const house = layout.things.filter((t) => t.stilts).sort((a, b) => Math.hypot(a.x - junction.x, a.z - junction.z) - Math.hypot(b.x - junction.x, b.z - junction.z))[0];
+  return [
+    ...walkers,
+    placed("imam", mosque, -3.6, 8.1, -Math.PI / 2 + 0.35), placed("elder", mosque, -5.1, 8.1, Math.PI / 2 - 0.35),
+    placed("cook", stall, 0.5, -0.95, 0, "stand", false), placed("guest", stall, 1.05, 0.42, 0, "sit", false),
+    placed("tea", cart, 0.1, -1.05, 0),
+    placed("grandmother", house, PORCH.left * house.scale, PORCH.ahead * house.scale, 0, "stand", false, stiltGround(net, house) + PORCH.up * house.scale),
+  ];
+}
+
+/** Walks a stretch up and down. Somebody ahead is waited for; if they stay, it goes back the other way. */
+function stroll(v: Villager, beat: NonNullable<Villager["beat"]>, others: readonly Spot[], dt: number) {
+  const { heading } = along(beat, v.at), want = v.way > 0 ? heading : heading + Math.PI, f = { x: Math.sin(want), z: Math.cos(want) };
+  const blocked = others.some((o) => {
+    const dx = o.x - v.x, dz = o.z - v.z;
+    return Math.hypot(dx, dz) < KEEPS && dx * f.x + dz * f.z > -0.2;
+  });
+  v.held = blocked ? v.held + dt : 0;
+  if (v.held > WAITS) {
+    v.way = v.way > 0 ? -1 : 1;
+    v.held = 0;
+    v.v = 0;
+    return;
+  }
+  const facing = Math.abs(short(want - v.heading)) < 0.35, stop = blocked || v.pause > 0;
+  if (!stop) v.heading = toward(v.heading, want, TURNS * dt);
+  const pace = stop || !facing ? 0 : PACE[v.look] ?? USUAL;
+  v.v += (pace - v.v) * Math.min(1, dt * 6);
+  if (v.v < 0.02) v.v = 0;
+  const end = beat.far[beat.far.length - 1], next = v.at + v.v * v.way * dt;
+  v.at = Math.min(end, Math.max(0, next));
+  if (v.way > 0 ? next >= end : next <= 0) Object.assign(v, { way: -v.way, v: 0, pause: 1.5 + (v.at % 1) * 2 });
+  const { x, y, z } = along(beat, v.at);
+  Object.assign(v, { x, y, z });
+}
+
+/** `others` are things left on the pavement, such as the visitor's bike. With `still` nobody moves but their head. */
+export function stepVillagers(villagers: readonly Villager[], visitor: Spot, others: readonly Spot[], dt: number, still = false) {
+  for (const v of villagers) {
+    const dx = visitor.x - v.x, dz = visitor.z - v.z, to = Math.atan2(dx, dz), greeting = v.greet > 0;
+    v.greet = Math.max(0, v.greet - dt);
+    v.pause = Math.max(0, v.pause - dt);
+    if (!still) {
+      if (greeting) {
+        v.v += (0 - v.v) * Math.min(1, dt * 9);
+        if (v.v < 0.05) v.v = 0;
+        if (v.does !== "sit") v.heading = toward(v.heading, to, TURNS * dt);
+      } else if (v.beat) stroll(v, v.beat, [visitor, ...others], dt);
+      else v.heading = toward(v.heading, v.home, TURNS * 0.5 * dt);
+      v.phase += strideRate(v.v) * dt;
+    }
+    const looks = greeting || (Math.hypot(dx, dz) < SEES && Math.abs(short(to - v.heading)) < 1.9);
+    v.turn = toward(v.turn, looks ? Math.min(NECK, Math.max(-NECK, short(to - v.heading))) : 0, LOOKS * dt);
+  }
+}
+
+/** The bell, or a wave of the visitor's hand. */
+export function greetVillagers(villagers: readonly Villager[], visitor: Spot) {
+  for (const v of villagers) if (Math.hypot(v.x - visitor.x, v.z - visitor.z) < HEARS) v.greet = GREETS;
+}
+
+/** What they take up, of those within `reach`. */
+export const villagerSolids = (villagers: readonly Villager[], at: Spot, reach: number): Circle[] =>
+  villagers.filter((v) => v.solid && Math.hypot(v.x - at.x, v.z - at.z) < reach).map(({ x, z }) => ({ x, z, r: VILLAGER_RADIUS }));

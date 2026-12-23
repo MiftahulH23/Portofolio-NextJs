@@ -4,7 +4,6 @@ import { en } from "@/content/en";
 import { createLayout } from "../layout";
 import { machineSolids } from "../machines";
 import { createNet } from "../net";
-import { RAMP, rampHeight, RAMPS } from "../ramps";
 import { GATE_POSTS } from "../ride";
 import { pointAt } from "../road";
 import { CAR, carsOf, createTrains, park, solidsOf, stepTrains, type Train, TRAINS } from "./trains";
@@ -39,14 +38,15 @@ test("four trains of an engine and two wagons keep to the left, facing the way t
   }
 });
 
-test("a whole lap stays on the road, off the ramps, apart from each other and clear of everything solid", () => {
+test("a whole lap stays on the road, in its own lane, apart from each other and clear of everything solid", () => {
   const trains = fresh(), from = trains.map((t) => t.s), solid = [...layout.obstacles.circles, ...GATE_POSTS];
   let last = trains.map((t) => carsOf(net, t));
   run(trains, net.loop.length / 4.4, FAR, false, () => {
     const now = trains.map((t) => carsOf(net, t));
+    // With nobody about there is nothing to go round: the ramps are only there for a race.
+    for (const t of trains) expect(t.side).toBeCloseTo(3, 5);
     now.forEach((cars, k) => cars.forEach((c, i) => {
       expect(Math.abs(net.nearestOn("loop", c.x, c.z).lateral)).toBeLessThan(5.2);
-      for (const side of [-0.7, 0.7]) for (const along of [-1.2, 1.2]) expect(rampHeight(c.x + Math.cos(c.turn) * side + Math.sin(c.turn) * along, c.z - Math.sin(c.turn) * side + Math.cos(c.turn) * along)).toBe(0);
       // No jumps, sideways or on the spot.
       expect(Math.hypot(c.x - last[k][i].x, c.z - last[k][i].z)).toBeLessThan(0.35);
       expect(Math.abs(Math.sin(c.turn - last[k][i].turn))).toBeLessThan(0.06);
@@ -55,7 +55,6 @@ test("a whole lap stays on the road, off the ramps, apart from each other and cl
   });
   for (const c of trains.flatMap((t) => solidsOf(net, t))) for (const o of solid) expect(Math.hypot(c.x - o.x, c.z - o.z)).toBeGreaterThan(c.r + o.r);
   trains.forEach((t, i) => expect(t.s - from[i]).toBeGreaterThan(net.loop.length * 0.95));
-  expect(RAMPS.length * RAMP.long).toBeGreaterThan(0);
 }, 20_000);
 
 test("a rider in the way stops the train, which rings, and goes round one who stays", () => {

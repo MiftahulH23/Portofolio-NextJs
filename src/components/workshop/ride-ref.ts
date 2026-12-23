@@ -22,6 +22,7 @@ import { allowed, type Race, startRace, stepRace } from "@/world/workshop/race/r
 import { createRide, gateSolids, MAIN_GATE, type Obstacles, type RideState, stepGate, stepRide } from "@/world/workshop/ride";
 import { bikeSpotNear, spotBeside, stepWalk, type Walker } from "@/world/workshop/walk";
 import { createRobots, hail, type Robot, robotAt, robotSolid, stepRobots } from "@/world/workshop/traffic/robots";
+import { createVillagers, greetVillagers, stepVillagers, type Villager, villagerSolids } from "@/world/workshop/villagers";
 import { type Car, carsOf, createTrains, park, solidsOf, stepTrains, type Train } from "@/world/workshop/traffic/trains";
 
 /** Mutable on purpose: advanced once per frame, and only read by the renderers. */
@@ -55,7 +56,9 @@ export interface RideRef {
   notice: number;
   /** What is left of the celebration, 1 to 0, and whether one is waiting for the puzzle to be closed. */
   fete: number; feteDue: boolean;
-  trains: Train[]; robots: Robot[];
+  trains: Train[]; robots: Robot[]; villagers: Villager[];
+  /** Less motion is wanted: the villagers stay where they are. */
+  calm: boolean;
   /** Where each train's cars are right now. */
   cars: Car[][];
   /** A train near enough to be heard rang just now. */
@@ -72,7 +75,7 @@ const lanternsOf = ({ settings, log, flowLog }: Pick<RideRef, "settings" | "log"
 export function createRideRef(): RideRef {
   const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf), trains = createTrains(net);
   return {
-    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), villagers: createVillagers(net, layout), calm: false, cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
 }
@@ -83,6 +86,8 @@ export function visitor({ walk, state: { bike, y } }: RideRef): { x: number; y: 
 }
 
 const racing = ({ race }: RideRef) => race !== null && race.phase !== "over";
+/** The ramps stand on the road from the countdown until the result is put away, as long as the rivals are about. */
+export const rampsOut = ({ race }: Pick<RideRef, "race">) => race !== null;
 /** In the middle of a race, a delivery or the puzzle. */
 const busy = (ride: RideRef) => racing(ride) || delivering(ride.courier) || ride.flow !== null;
 
@@ -125,7 +130,7 @@ const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math
 /** What stops the bike: everything that stands on the island, and whatever drives by. */
 function obstaclesNow(ride: RideRef) {
   const { net, layout, trains, robots, cars } = ride, at = visitor(ride);
-  const moving = [...trains.flatMap((t, i) => (apart(cars[i][1], at) < TOUCHES ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), at) < TOUCHES ? [robotSolid(r)] : []))];
+  const moving = [...trains.flatMap((t, i) => (apart(cars[i][1], at) < TOUCHES ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), at) < TOUCHES ? [robotSolid(r)] : [])), ...villagerSolids(ride.villagers, at, TOUCHES)];
   return moving.length ? { ...layout.obstacles, circles: [...layout.obstacles.circles, ...moving] } : layout.obstacles;
 }
 /** Trains and robots go about; during a game the trains stand on their sidings. */
@@ -134,6 +139,7 @@ function traffic(ride: RideRef, dt: number, away: boolean) {
   ride.rang = stepTrains(ride.net, ride.trains, ride.walk ? [at, ride.state.bike] : at, dt, away) && ride.cars.some(([engine]) => apart(engine, at) < HEARD);
   ride.cars = ride.trains.map((t) => carsOf(ride.net, t));
   stepRobots(ride.robots, at, dt);
+  stepVillagers(ride.villagers, at, ride.walk ? [ride.state.bike] : [], dt, ride.calm);
 }
 
 const HANDS_OFF: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
@@ -211,7 +217,7 @@ export function advance(ride: RideRef, held: BikeInput, dt: number) {
   const hold = on || ride.cars.some((cars) => cars.some((c) => apart(c, MAIN_GATE) < GATE_FOR_TRAIN));
   if (ride.walk) stroll(ride, ride.walk, input, Math.min(dt, BIKE.maxDt), hold);
   else {
-    ride.state = stepRide(ride.net, obstaclesNow(ride), ride.state, keys, dt, hold);
+    ride.state = stepRide(ride.net, obstaclesNow(ride), ride.state, keys, dt, hold, rampsOut(ride));
     if (ride.wantsOff && !ride.state.air && Math.abs(ride.state.bike.v) <= PARKED.slow) getOff(ride);
   }
   if (ride.rivals.length) race(ride, dt);
@@ -222,7 +228,7 @@ export function advance(ride: RideRef, held: BikeInput, dt: number) {
   if (raced && ride.race?.phase === "over") ride.settings.finished(ride.settings.get().level, ride.race.place);
   if (!ride.race) ride.rivals = [];
   ride.courier = stepCourier(ride.courier, { x, z, v, air, sprinting: ride.sprinting }, dt, ride.log);
-  traffic(ride, step, racing(ride) || delivering(ride.courier));
+  traffic(ride, step, rampsOut(ride) || delivering(ride.courier));
   ride.wave = Math.max(0, ride.wave - step / WAVE_SECONDS);
   ride.life = stepLife(ride.life, x, z, step);
   ride.show = stepShow(ride.show, step);
@@ -302,6 +308,7 @@ function wake(ride: RideRef) {
 export function ring(ride: RideRef): "show" | null {
   if (ride.walk) ride.wave = 1;
   hail(ride.robots, visitor(ride));
+  greetVillagers(ride.villagers, visitor(ride));
   return !busy(ride) && wake(ride) ? "show" : null;
 }
 

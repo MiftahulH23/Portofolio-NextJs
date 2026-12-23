@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Tier } from "@/world/store";
 import { groundHeight } from "@/world/workshop/island";
 import type { Building } from "@/world/workshop/village";
-import { from } from "@/world/workshop/village";
+import { stiltGround } from "@/world/workshop/villagers";
 import { createYards } from "@/world/workshop/yards";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
@@ -86,9 +86,7 @@ const WALLS = [0xffffff, 0xd9b58a, 0xa9c6b4, 0xe3c98d, 0xb9c7cf];
 
 interface House { place: Matrix4; wall: Color }
 const housesOf = ({ net, layout }: RideRef): House[] => layout.things.filter((t) => t.stilts).map((t, i) => {
-  // Level with the ground at the foot of its stairs.
-  const foot = from(t, 0, 4.2 * t.scale), y = groundHeight(net, foot.x, foot.z);
-  return { place: new Matrix4().makeRotationY(t.turn).scale(new Vector3(t.scale, t.scale, t.scale)).setPosition(t.x, y, t.z), wall: new Color(WALLS[i % WALLS.length]) };
+  return { place: new Matrix4().makeRotationY(t.turn).scale(new Vector3(t.scale, t.scale, t.scale)).setPosition(t.x, stiltGround(net, t), t.z), wall: new Color(WALLS[i % WALLS.length]) };
 });
 
 /** Draws the houses between two distances from the camera, each with its own paint on the walls. */

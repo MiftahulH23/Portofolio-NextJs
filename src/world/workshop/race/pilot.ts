@@ -14,7 +14,7 @@ export function ride(line: readonly Spot[], best: Best, sprints: (r: { energy: n
   for (let i = 0; i < 240 / dt && race && race.phase !== "over"; i++) {
     near = follow(line, near, s.bike);
     const keys: BikeInput = { gas: true, ...steerAlong(line, near, s.bike), boost: race.phase === "running" && sprints(race) }, input = allowed(race, keys);
-    s = stepRide(net, layout.obstacles, s, input, dt, true);
+    s = stepRide(net, layout.obstacles, s, input, dt, true, true);
     race = stepRace(race, { x: s.bike.x, y: s.y, z: s.bike.z, heading: s.bike.heading, air: s.air, sprinting: input.boost && input.gas, ahead: 0 }, dt, best);
   }
   return { race, stuck: race?.phase === "running" ? COURSE[race.next] : null };

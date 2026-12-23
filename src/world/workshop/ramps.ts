@@ -41,6 +41,3 @@ export const overLip = (a: Spot, b: Spot) =>
 
 /** How far to the left of the loop's middle a ramp's deck lies at this point, with a run-up and a landing. */
 export const rampAt = (s: number): number | null => SPOTS.find(([at]) => s > at - RAMP.long - 5 && s < at + 5)?.[1] ?? null;
-const LAP = NET.loop.length;
-/** How far to the left the ramp between two spots of the loop lies, however many laps on; null without one. */
-export const rampBetween = (from: number, to: number): number | null => SPOTS.find(([at]) => (((at - from) % LAP) + LAP) % LAP < to - from)?.[1] ?? null;

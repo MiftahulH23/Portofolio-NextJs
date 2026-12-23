@@ -52,6 +52,15 @@ export function standPose(t: number): Pose {
   return Object.assign(body, ...parts);
 }
 
+/** Height of the bench that `sitPose` sits on. */
+export const SEAT_HEIGHT = 0.55;
+/** Sitting at a table, the forearms on its edge. */
+export function sitPose(t: number): Pose {
+  const breath = Math.sin(t * 1.6), hips = new Vector3(0, SEAT_HEIGHT + 0.095, 0), body = upright(hips, 0.13 + breath * 0.006, 0.8, Math.sin(t * 0.27) * 0.15);
+  const parts = SIDES.map(([s, side]) => ({ ...leg(s, hips.clone().setX(side * HIP_X), new Vector3(side * 0.15, 0, 0.47 + side * 0.03), 0, side * 0.1), ...swinging(s, side, shoulderOf(body.chest, side), 0.5, 1.13 + breath * 0.01, 0.1) }));
+  return Object.assign(body, ...parts);
+}
+
 const TOP = HIPS - 0.02, TAU = Math.PI * 2;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The smaller of two, rounded off where they cross. */

@@ -4,14 +4,13 @@ import type { Vec2 } from "../geometry";
 import { strideRate } from "./gait";
 import { rideHeight } from "./island";
 import type { RoadNet } from "./net";
-import { rampHeight } from "./ramps";
 import { dryLand, type Obstacles } from "./ride";
 
 /** The visitor on foot. `phase` counts strides, for the legs. */
 export interface Walker { x: number; y: number; z: number; heading: number; v: number; phase: number }
 
 export const WALKER_RADIUS = 0.35;
-const WALK = 2.2, RUN = 5, BACK = 1.3, TURN = 2.7, QUICK = 9, CLIMB = 6;
+const WALK = 2.2, RUN = 5, BACK = 1.3, TURN = 2.7, QUICK = 9;
 const ANYWHERE = { lo: -1e6, hi: 1e6 };
 
 const clear = ({ rects, circles }: Obstacles, { x, z }: Vec2, r: number) =>
@@ -39,9 +38,7 @@ export function stepWalk(net: RoadNet, obstacles: Obstacles, w: Walker, input: B
   const at = reach(net, around, w, to);
   // Held up by a wall, the legs slow down as well.
   const v = near(at, to, 1e-6) || !dt ? pace : Math.sign(pace) * Math.min(Math.abs(pace), Math.hypot(at.x - w.x, at.z - w.z) / dt);
-  const ramp = rampHeight(at.x, at.z), floor = rideHeight(net, at.x, at.z) + ramp, most = CLIMB * dt;
-  const y = ramp + rampHeight(w.x, w.z) > 0 ? Math.min(w.y + most, Math.max(w.y - most, floor)) : floor;
-  return { ...at, y, heading, v, phase: w.phase + strideRate(v) * dt };
+  return { ...at, y: rideHeight(net, at.x, at.z), heading, v, phase: w.phase + strideRate(v) * dt };
 }
 
 /** Free for something this big, and dry, without a wall or a rail on the way there. */

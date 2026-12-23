@@ -3,7 +3,7 @@ import { Vector3 } from "three";
 import { expect, test } from "vitest";
 import { gaitOf } from "@/world/workshop/gait";
 import { legPose } from "../Rider";
-import { blend, wavePose, GRIP_REACH, type Pose, ridePose, SOLE_ON_PEDAL, standPose, walkPose } from "./poses";
+import { blend, wavePose, GRIP_REACH, type Pose, ridePose, SEAT_HEIGHT, sitPose, SOLE_ON_PEDAL, standPose, walkPose } from "./poses";
 
 const TURN = Array.from({ length: 48 }, (_, i) => i / 48);
 const end = (pose: Pose, part: keyof Pose, length: number) => new Vector3(0, -length, 0).applyQuaternion(pose[part].turn).add(pose[part].at);
@@ -99,5 +99,21 @@ test("elbows bend and stretch with the swing of the arm", () => {
   for (const v of [2.2, 5]) {
     const reach = TURN.map((p) => { const w = walkPose(p, v); return w.upperarm_l.at.distanceTo(w.hand_l.at); });
     expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(0.02);
+  }
+});
+
+test("sitting, the thighs rest on the seat, the feet on the ground and the hands on the table", () => {
+  for (const t of [0, 1, 5]) {
+    const pose = sitPose(t);
+    whole(pose);
+    for (const s of ["l", "r"] as const) {
+      expect(pose[`foot_${s}`].at.y).toBe(0);
+      expect(Math.abs(pose[`shin_${s}`].at.y - pose[`thigh_${s}`].at.y)).toBeLessThan(0.12);
+      expect(pose[`hand_${s}`].at.y).toBeGreaterThan(0.88);
+      expect(pose[`hand_${s}`].at.y).toBeLessThan(1.02);
+      expect(pose[`hand_${s}`].at.z).toBeGreaterThan(0.3);
+    }
+    expect(pose.torso.at.y - SEAT_HEIGHT).toBeGreaterThan(0.06);
+    expect(pose.torso.at.y - SEAT_HEIGHT).toBeLessThan(0.14);
   }
 });

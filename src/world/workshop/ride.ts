@@ -156,10 +156,10 @@ export function stepGate(s: Pick<RideState, "gateOpen" | "gateWanted">, at: Vec2
   return { gateWanted, gateOpen: Math.min(1, Math.max(0, s.gateOpen + (gateWanted ? 1 : -1) * GATE_RATE * dt)) };
 }
 
-/** `hold` keeps the main gate open, as during a race. */
-export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input: BikeInput, rawDt: number, hold = false): RideState {
+/** `hold` keeps the main gate open, as during a race; `ramps` tells whether the ramps have been put out. */
+export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input: BikeInput, rawDt: number, hold = false, ramps = false): RideState {
   const dt = Math.min(Math.max(rawDt, 0), BIKE.maxDt);
-  const land = (x: number, z: number) => rideHeight(net, x, z), under = (x: number, z: number) => land(x, z) + rampHeight(x, z);
+  const land = (x: number, z: number) => rideHeight(net, x, z), under = (x: number, z: number) => land(x, z) + (ramps ? rampHeight(x, z) : 0);
   const paved = Math.abs(net.nearest(s.bike.x, s.bike.z).lateral) <= ROAD_WIDTH_HALF;
   const allowed = gradePower(slopeUnder(s.bike, land)) * (paved ? 1 : GRASS_POWER);
   const power = s.power + Math.min(POWER_RATE * dt, Math.max(-POWER_RATE * dt, allowed - s.power));
@@ -175,10 +175,10 @@ export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input
   bike = pushed(bike, kept.x, kept.z, dt);
 
   const slope = slopeUnder(bike, under), floor = under(bike.x, bike.z);
-  // Coming at a ramp from its side or its back, the wheels climb it quickly rather than at once.
+  // Coming at a ramp from its side or its back, the wheels climb it quickly rather than at once; when it is taken away they come down the same way.
   const onRamp = rampHeight(bike.x, bike.z) + rampHeight(s.bike.x, s.bike.z) > 0, most = FLANK_RATE * dt;
   let y = onRamp ? Math.min(s.y + most, Math.max(s.y - most, floor)) : floor, rise = 0, air = 0;
-  if (s.air || (bike.v > LEAP_SPEED && overLip(s.bike, bike))) {
+  if (s.air || (ramps && bike.v > LEAP_SPEED && overLip(s.bike, bike))) {
     const up = s.air ? s.rise : bike.v * (LEAP + slopeUnder(bike, land));
     rise = up - GRAVITY * dt;
     y = s.y + ((up + rise) / 2) * dt;

@@ -1,13 +1,15 @@
 "use client";
 
 import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import { InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import { rideHeight } from "@/world/workshop/island";
 import { RAMP, RAMPS } from "@/world/workshop/ramps";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
 import { weather } from "../dusk/look";
-import type { RideRef } from "../ride-ref";
+import { setVisible } from "../character/MainFigure";
+import { rampsOut, type RideRef } from "../ride-ref";
 
 const WOOD = 0xb98a55, DARK_WOOD = 0x8f6238, GREEN = 0x24594a, BRASS = 0xc9973a, GOLD = 0xffb52e;
 
@@ -29,6 +31,7 @@ function kicker() {
   return b.from({}).build();
 }
 
+/** Put out for a race only. */
 export function Ramps({ ride }: { ride: RideRef }) {
   const m = useMemo(() => {
     const mesh = new InstancedMesh(kicker(), weather(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 })), RAMPS.length);
@@ -45,5 +48,6 @@ export function Ramps({ ride }: { ride: RideRef }) {
     return { mesh, all: [mesh.geometry, mesh.material as MeshStandardMaterial, mesh] };
   }, [ride]);
   useDisposeOnChange(m.all);
-  return <primitive object={m.mesh} />;
+  useFrame(() => setVisible(m.mesh, rampsOut(ride)));
+  return <primitive object={m.mesh} visible={false} />;
 }

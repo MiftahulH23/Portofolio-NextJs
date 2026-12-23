@@ -80,6 +80,12 @@ html:has(.theme-d) {
   }
 }
 
+@keyframes card-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-d *,
   .theme-d *::before,

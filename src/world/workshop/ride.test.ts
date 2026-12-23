@@ -15,7 +15,7 @@ const idle: BikeInput = { gas: false, brake: false, left: false, right: false, b
 const gas: BikeInput = { ...idle, gas: true };
 const OPEN: Obstacles = { rects: [], circles: [] };
 const { net, state: initial } = createRide();
-const step = (s: RideState, input: BikeInput, dt = DT, obstacles = OPEN) => stepRide(net, obstacles, s, input, dt);
+const step = (s: RideState, input: BikeInput, dt = DT, obstacles = OPEN) => stepRide(net, obstacles, s, input, dt, false, true);
 
 function run(s: RideState, input: BikeInput, seconds: number, each?: (s: RideState, prev: RideState) => void) {
   for (let i = 0; i < seconds / DT; i++) {

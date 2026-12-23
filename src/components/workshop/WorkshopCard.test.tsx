@@ -1,7 +1,7 @@
 import { worldStore } from "@/world/store";
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useLanguage } from "@/context/LanguageContext";
 import { en } from "@/content/en";
 import { id } from "@/content/id";
@@ -53,4 +53,76 @@ test("each newly opened card starts compact on touch screens", async () => {
   expect(screen.getByRole("button", { name: "Hide details" })).toHaveAttribute("aria-expanded", "true");
   act(() => void worldStore.enterGate("projects"));
   expect(screen.getByRole("button", { name: "Show details" })).toHaveAttribute("aria-expanded", "false");
+});
+
+describe("how long a card stays", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms)), card = () => screen.queryByRole("dialog");
+  const pin = () => screen.getByRole("button", { name: "Keep open" });
+
+  test("it goes away by itself after five seconds", () => {
+    show();
+    act(() => void worldStore.enterGate("skills"));
+    wait(4900);
+    expect(card()).not.toBeNull();
+    wait(200);
+    expect(card()).toBeNull();
+    // Passing by again shows it again.
+    act(() => void worldStore.enterGate("skills"));
+    expect(card()).not.toBeNull();
+  });
+
+  test("kept open, it stays until the next area, whose card goes by itself again", () => {
+    show();
+    act(() => void worldStore.enterGate("skills"));
+    fireEvent.click(pin());
+    expect(pin()).toHaveAttribute("aria-pressed", "true");
+    wait(60000);
+    expect(card()).not.toBeNull();
+    act(() => void worldStore.enterGate("projects"));
+    expect(pin()).toHaveAttribute("aria-pressed", "false");
+    wait(5100);
+    expect(card()).toBeNull();
+  });
+
+  test("let go again, it goes after another five seconds", () => {
+    show();
+    act(() => void worldStore.enterGate("skills"));
+    fireEvent.click(pin());
+    wait(9000);
+    fireEvent.click(pin());
+    wait(4900);
+    expect(card()).not.toBeNull();
+    wait(200);
+    expect(card()).toBeNull();
+  });
+
+  test("while the mouse is over it, it waits", () => {
+    show();
+    act(() => void worldStore.enterGate("skills"));
+    wait(3000);
+    fireEvent.pointerEnter(card()!, { pointerType: "mouse" });
+    wait(9000);
+    expect(card()).not.toBeNull();
+    fireEvent.pointerLeave(card()!, { pointerType: "mouse" });
+    wait(1900);
+    expect(card()).not.toBeNull();
+    wait(300);
+    expect(card()).toBeNull();
+  });
+
+  test("unfolding it on a phone keeps it open", () => {
+    show();
+    act(() => void worldStore.enterGate("skills"));
+    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
+    wait(20000);
+    expect(card()).not.toBeNull();
+  });
+});
+
+test("it scrolls without a scrollbar", () => {
+  show();
+  act(() => void worldStore.enterGate("skills"));
+  expect(screen.getByRole("region").className).toMatch(/scrollbar-width:none/);
 });

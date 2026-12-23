@@ -28,7 +28,7 @@
 
 ## Task 1: making room
 **Files:** `layout.ts`, `shapes.ts`, `Scenery.tsx`, their tests
-- [ ] Measure triangles, draw calls and fps on the RTX 3050 at eight spots, both versions, including the spot by the skills tower that once read 47 fps on foot; keep the numbers in the plan
+- [x] Measure triangles, draw calls and fps on the RTX 3050 at eight spots, both versions, including the spot by the skills tower that once read 47 fps on foot; keep the numbers in the plan
 - [x] Tests, failing first: no `factory`, `crane` or `pipes` in the layout; 21 houses, all addresses reachable; the densest spot has fewer trees
 - [x] Remove them with their shapes; commit
 
@@ -62,7 +62,7 @@ createVillage(net): { buildings: Building[]; pavements: Pavement[] }
 - [x] Mosque: green and white, gold crown, carved Malay motifs on the eaves, lit windows; stall: tiled roof, benches, glass cupboard, hanging lamp; stilt house: wooden walls, stairs, porch, carved eaves
 - [x] About half of the 21 houses become stilt houses, with laundry and a few chickens made in code
 - [x] Pavement drawn as one strip that follows the ground; simple shapes stand in for missing models
-- [ ] **Stop: Miftahul judges the centre without people**, from pictures and in the browser; commit
+- [x] **Stop: Miftahul judges the centre without people**, from pictures and in the browser; commit
 
 ## Task 4: the first residents
 **Files:** new `src/world/workshop/villagers.ts` and test; new `src/components/workshop/village/{villager,Villagers}.ts(x)`; `ride-ref.ts`
@@ -72,14 +72,14 @@ interface Villager { x: number; y: number; z: number; heading: number; v: number
 stepVillagers(villagers, visitor, others, dt): void
 greetVillagers(villagers, visitor): void   // bell or wave
 ```
-- [ ] Tests, failing first: ten minutes of walking never leaves the pavement or enters anything solid, nobody overlaps; they stop for the visitor and go on afterwards, also when the visitor stays; bell and wave turn heads nearby; during a race or delivery no one is on its course
-- [ ] About ten residents: walkers, two at the stall, two in the mosque's yard, one on a porch, one at the tea cart; T-shirt, shirt, sarong and peci, headscarf; different heights and skin tones
-- [ ] One body ≤ 1.5k triangles, a simpler one from 25 units, none beyond 90; ≤ 16 draw calls for everybody; fewer background residents in the light version
-- [ ] A sitting pose, a greeting wave; with reduced motion they stand still and only turn their heads
-- [ ] Residents are solid for the visitor, softly: nobody can be pushed or boxed in; commit
+- [x] Tests, failing first: ten minutes of walking never leaves the pavement or enters anything solid, nobody overlaps; they stop for the visitor and go on afterwards, also when the visitor stays; bell and wave turn heads nearby; during a race or delivery no one is on its course
+- [x] About ten residents: walkers, two at the stall, two in the mosque's yard, one on a porch, one at the tea cart; T-shirt, shirt, sarong and peci, headscarf; different heights and skin tones
+- [x] One body ≤ 1.5k triangles, a simpler one from 25 units, none beyond 90; ≤ 16 draw calls for everybody; fewer background residents in the light version
+- [x] A sitting pose, a greeting wave; with reduced motion they stand still and only turn their heads
+- [x] Residents are solid for the visitor, softly: nobody can be pushed or boxed in; commit
 
 ## Task 5: checks
-- [ ] E2E: walk through the centre past a resident, race and delivery through it, a missing mosque model; phone size
-- [ ] Photos of the centre from the bridge, the road and on foot, desktop and phone; the same eight measurements as in Task 1, and a cause for any drop
-- [ ] Whole suite, tsc, eslint, build, a review of the stage's diff; fixes test-first
+- [x] E2E: walk through the centre past a resident, race and delivery through it, a missing mosque model; phone size
+- [x] Photos of the centre from the bridge, the road and on foot, desktop and phone; the same eight measurements as in Task 1, and a cause for any drop
+- [x] Whole suite, tsc, eslint, build, a review of the stage's diff; fixes test-first
 - [ ] Report in Indonesian; Miftahul judges before stage 3
