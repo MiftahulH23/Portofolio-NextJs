@@ -3,6 +3,8 @@ import type { Circle } from "../city";
 import type { AreaKey } from "./net";
 
 /** Sizes the tower's 3D model is drawn to: a storey's height, its width, where its ring hangs, and the ring's radius. */
+/** Height of the lantern tower's foot, below its first storey. */
+export const TOWER_FOOT = 3.3;
 export const TOWER = { storey: 3.4, across: 3.4, ringAt: 2.95, ring: 3 };
 export const PLATE = { w: 1.7, h: 0.62 };
 

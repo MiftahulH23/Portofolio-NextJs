@@ -4,6 +4,7 @@ import { type Board, BOARD, placeBoards } from "./boards";
 import { type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
 import { MILL, type Mill, millSpot } from "./mill";
 import { type AreaKey, AREAS, beside, type RoadId, type RoadNet } from "./net";
+import { COURSE } from "./race/course";
 import { pointAt } from "./road";
 import { GATE_POSTS, MAIN_GATE, type Obstacles } from "./ride";
 
@@ -18,17 +19,18 @@ export interface Layout {
   things: Thing[];
   boards: Board[];
   mill: Mill;
-  /** Where the letters of the post tower's game wait, facing the road. */
-  letterBoxes: { x: number; z: number; turn: number }[];
   fences: Fence[];
   /** Kept free for the machines of areas 2 to 6. */
   reserved: readonly MachineGround[];
   /** What stops the bike, grouped by the thing it belongs to. */
-  solids: { owner: "site" | "machine" | "board" | "mill" | "letterBox" | "fence" | ThingKind; circles: Circle[] }[];
+  solids: { owner: "site" | "machine" | "board" | "mill" | "arch" | "fence" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
   /** The part of the obstacles that can hide the rider from the camera. */
   tall: Circle[];
 }
+
+/** The machine's ground in this area. */
+export const groundOf = ({ reserved }: Pick<Layout, "reserved">, area: AreaKey) => reserved[AREAS.findIndex((a) => a.key === area) - 1];
 
 const TALL: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "waterTower", "crane", "scaffold", "sign", "round", "pine"]);
 
@@ -46,6 +48,8 @@ const SOLID: Partial<Record<ThingKind, [number, number, number][]>> = {
   crates: [[0, 0, 1.9]], pipes: row(0, 1, 2).map((_, i) => [0, i ? 1.6 : -1.6, 1.7]), logs: [[0, -1.2, 1.5], [0, 1.2, 1.5]], cart: [[0, 0, 1.7]], bench: row(0.8, 0.5, 3), barrier: row(1.3, 0.25, 5),
   lamp: [[0, 0, 0.35]], sign: row(1.6, 0.35, 6), round: [[0, 0, 0.45]], pine: [[0, 0, 0.45]], rock: [[0, 0, 1]],
 };
+/** Half as thick as the foot of an arch's post. */
+export const ARCH_POST = 0.45;
 const GAP = 2.5, FROM_ROAD = 8.1, FROM_SHORE = 4.6;
 
 function circlesOf(t: Thing): Circle[] {
@@ -73,7 +77,14 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   const solids: Layout["solids"] = [];
   const taken: Circle[] = [...GATE_POSTS], tall: Circle[] = [];
 
-  const keepFences = fences.filter((f) => fenceCircles(net, f).every((c) => reserved.every((g) => Math.hypot(c.x - g.x, c.z - g.z) > g.r + 0.5) && AREAS.every((a) => Math.hypot(c.x - a.x, c.z - a.z) > 14)));
+  // The posts of the race's arches; those on the bridge stand outside its rails.
+  const posts = COURSE.filter((g) => g.road === "loop").map((g) => [-1, 1].map((side): Circle => ({ x: g.x + g.dz * side * (g.half + ARCH_POST), z: g.z - g.dx * side * (g.half + ARCH_POST), r: ARCH_POST })));
+  for (const circles of posts) {
+    solids.push({ owner: "arch", circles });
+    taken.push(...circles);
+  }
+
+  const keepFences = fences.filter((f) => fenceCircles(net, f).every((c) => reserved.every((g) => Math.hypot(c.x - g.x, c.z - g.z) > g.r + 0.5) && posts.flat().every((p) => Math.hypot(c.x - p.x, c.z - p.z) > GAP + 1) && AREAS.every((a) => Math.hypot(c.x - a.x, c.z - a.z) > 14)));
   for (const f of keepFences) {
     const circles = fenceCircles(net, f);
     solids.push({ owner: "fence", circles });
@@ -154,19 +165,6 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     return true;
   });
 
-  const post = net.nearestOn("loop", AREAS[5].x, AREAS[5].z).s, tower = reserved[4];
-  const letterBoxes = [-38, 22, 53].map((from) => {
-    for (let k = 0; k < 24; k++) for (const side of [-1, 1]) {
-      const b = beside(net, "loop", post + from + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.5, side * 9), circles = [{ x: b.x, z: b.z, r: 0.45 }];
-      const away = Math.hypot(b.x - tower.x, b.z - tower.z);
-      if (away < 21 || away > 57 || !fits(b, circles, false)) continue;
-      solids.push({ owner: "letterBox", circles });
-      taken.push(...circles);
-      return b;
-    }
-    throw new Error("no room for a letter box");
-  });
-
   for (const b of boards) {
     const { s } = net.nearestOn("loop", b.x, b.z), half = BOARD[b.form].w / 2;
     for (const d of [-32, -20, -12, 12, 20, 32]) for (const side of [-half, -half / 2, 0, half / 2, half]) {
@@ -227,7 +225,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  return { things, boards, mill, letterBoxes, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+  return { things, boards, mill, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */

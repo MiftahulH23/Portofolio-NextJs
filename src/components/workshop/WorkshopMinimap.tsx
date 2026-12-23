@@ -5,6 +5,8 @@ import { hex } from "@/world/palette";
 import { overWater, shoreline } from "@/world/workshop/island";
 import { arrowTurn, toMap } from "@/world/workshop/map-view";
 import { type AreaKey, AREAS } from "@/world/workshop/net";
+import { COURSE, START_LINE } from "@/world/workshop/race/course";
+import { ghostAt } from "@/world/workshop/race/ghost";
 import type { RideRef } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
 import { useWorkshop } from "./useWorkshop";
@@ -37,24 +39,30 @@ function tick(g: CanvasRenderingContext2D, x: number, y: number) {
 }
 
 const GOLD = "#ffc23d", INK = "#2b2320";
-/** A gold play button under the number: there is a game here. */
-function playSign(g: CanvasRenderingContext2D, x: number, y: number) {
-  g.beginPath();
-  g.arc(x, y, 14, 0, Math.PI * 2);
-  g.fillStyle = GOLD;
-  g.fill();
-  g.strokeStyle = INK;
-  g.lineWidth = 3;
-  g.stroke();
-  g.beginPath();
-  for (const [dx, dy] of [[-4.5, -7.5], [8, 0], [-4.5, 7.5]]) g.lineTo(x + dx, y + dy);
-  g.closePath();
+/** A chequered flag where the race starts. */
+function flag(g: CanvasRenderingContext2D, x: number, y: number) {
+  const S = 7;
   g.fillStyle = INK;
+  g.fillRect(x - 3, y - 34, 4, 36);
+  g.fillRect(x - 3, y - 36, 4 * S + 6, 3 * S + 6);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) {
+    g.fillStyle = (i + k) % 2 ? INK : GOLD;
+    g.fillRect(x + i * S, y - 33 + k * S, S, S);
+  }
+}
+function dot(g: CanvasRenderingContext2D, at: Point, r: number, fill: string) {
+  const { mx, my } = toMap(at.x, at.z, SIZE);
+  g.beginPath();
+  g.arc(mx, my, r, 0, Math.PI * 2);
+  g.fillStyle = fill;
   g.fill();
+  g.lineWidth = 4;
+  g.strokeStyle = INK;
+  g.stroke();
 }
 
 /** Everything that only changes when an area is visited. */
-function paper({ net, games }: RideRef, visited: readonly AreaKey[]) {
+function paper({ net }: RideRef, visited: readonly AreaKey[]) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = SIZE;
   const g = cv.getContext("2d")!;
@@ -87,17 +95,7 @@ function paper({ net, games }: RideRef, visited: readonly AreaKey[]) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const a of AREAS) {
-    const { mx, my } = toMap(a.x, a.z, SIZE), playable = Boolean(games[a.key]);
-    if (playable) {
-      g.beginPath();
-      g.arc(mx, my, 24, 0, Math.PI * 2);
-      g.fillStyle = INK;
-      g.fill();
-      g.beginPath();
-      g.arc(mx, my, 22, 0, Math.PI * 2);
-      g.fillStyle = GOLD;
-      g.fill();
-    }
+    const { mx, my } = toMap(a.x, a.z, SIZE);
     g.beginPath();
     g.arc(mx, my, 17, 0, Math.PI * 2);
     g.fillStyle = hex(AREA_COLORS[a.index]);
@@ -108,9 +106,10 @@ function paper({ net, games }: RideRef, visited: readonly AreaKey[]) {
     g.fillStyle = "#fff5e0";
     g.font = "bold 23px system-ui, sans-serif";
     g.fillText(String(a.index + 1), mx, my + 1);
-    if (playable) playSign(g, mx, my + 29);
     if (visited.includes(a.key)) tick(g, mx + 17, my - 17);
   }
+  const start = toMap(START_LINE.x, START_LINE.z, SIZE);
+  flag(g, start.mx + 14, start.my + 8);
   return cv;
 }
 
@@ -128,6 +127,13 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       const { bike } = ride.state, me = toMap(bike.x, bike.z, SIZE);
       g.clearRect(0, 0, SIZE, SIZE);
       g.drawImage(map, 0, 0);
+      const { race, best } = ride;
+      if (race?.phase === "running") {
+        COURSE.forEach((c, i) => i > race.next && dot(g, c, 6, "#f6ead6"));
+        const ghost = ghostAt(best.load()?.trail ?? [], race.seconds);
+        if (ghost) dot(g, ghost, 9, "#9fd8ff");
+        dot(g, COURSE[race.next], 14, GOLD);
+      }
       g.save();
       g.translate(me.mx, me.my);
       g.rotate(arrowTurn(bike.heading));

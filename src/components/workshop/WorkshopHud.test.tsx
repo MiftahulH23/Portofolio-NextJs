@@ -4,11 +4,17 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AREAS } from "@/world/workshop/net";
 import { AREA_LINES, workshopStore } from "@/world/workshop/areas";
+import { COURSE, START_LINE, START_POSE } from "@/world/workshop/race/course";
+import { COUNTDOWN } from "@/world/workshop/race/race";
 import { advance, createRideRef, ring, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
+const env = vi.hoisted(() => ({ reduce: false }));
+vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => env.reduce }));
+
 let frames: FrameRequestCallback[] = [], now = 0;
 beforeEach(() => {
+  env.reduce = false;
   frames = [];
   localStorage.clear();
   vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f));
@@ -55,78 +61,123 @@ test("the area is announced once per change, not every metre", () => {
 const step = (ride: ReturnType<typeof createRideRef>, seconds = 0.1) => {
   for (let t = 0; t < seconds; t += 1 / 60) advance(ride, { gas: false, brake: false, left: false, right: false, boost: false }, 1 / 60);
 };
+const pass = (ride: ReturnType<typeof createRideRef>, i: number) => {
+  const g = COURSE[i];
+  for (const d of [-1.5, 1.5]) {
+    teleport(ride, g.x + g.dx * d, g.z + g.dz * d, 0);
+    step(ride, 0.01);
+  }
+};
+const race = () => {
+  const ride = show();
+  ring(ride);
+  step(ride, COUNTDOWN + 0.05);
+  tick();
+  return ride;
+};
 
-test("near a machine its game is offered; playing shows the goal, the progress and a way to stop", async () => {
-  const ride = show(), offer = () => screen.queryByText("Press Space to play: Light the lanterns");
-  expect(offer()).toBeNull();
+test("near a machine the bell is suggested, until it has been rung there", () => {
+  const ride = show(), hint = () => screen.queryByText("Press Space to ring the bell and see what happens");
   teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
   tick();
-  expect(offer()).toBeInTheDocument();
-  expect(ring(ride)).toBe("start");
-  step(ride);
+  expect(hint()).toBeInTheDocument();
+  expect(ring(ride)).toBe("show");
   tick();
-  expect(offer()).toBeNull();
-  expect(screen.getByText("Press Space when the light reaches the gold frame")).toBeInTheDocument();
-  expect(screen.getByText("0/4")).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent("Light the lanterns: 0 of 4");
-  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
-  tick();
-  expect(ride.referee.play).toBeNull();
-  expect(offer()).toBeInTheDocument();
+  expect(hint()).toBeNull();
 });
 
-test("the clock runs without being announced every second", () => {
+test("with reduced motion no show is promised, as the machines stay still", () => {
+  env.reduce = true;
   const ride = show();
   teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
-  ring(ride);
-  step(ride, 2.1);
   tick();
-  expect(screen.getByText("0:02")).toBeInTheDocument();
-  const said = screen.getByRole("status").textContent;
+  expect(screen.queryByText(/^Press Space/)).toBeNull();
+});
+
+test("at the start line the race is offered, and the bell counts down to it", () => {
+  const ride = show();
+  expect(screen.getByText("Press Space to start the Dusk Race")).toBeInTheDocument();
+  expect(ring(ride)).toBe("race");
+  tick();
+  expect(screen.queryByText("Press Space to start the Dusk Race")).toBeNull();
+  expect(screen.getByText("3")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Get ready");
+  step(ride, 1.2);
+  tick();
+  expect(screen.getByText("2")).toBeInTheDocument();
+  step(ride, COUNTDOWN - 1.2);
+  tick();
+  expect(screen.getAllByText("Go!")).toHaveLength(2);
+  expect(screen.getByRole("status")).toHaveTextContent("Go!");
+});
+
+test("the panel shows the time, the arches and the strength left, and the clock is not read out", () => {
+  const ride = race(), live = screen.getByRole("status");
+  expect(screen.getByRole("region", { name: "Dusk Race" })).toBeInTheDocument();
+  expect(screen.getByText(`0/${COURSE.length}`)).toBeInTheDocument();
+  expect(screen.getByRole("meter", { name: "Strength" })).toHaveAttribute("aria-valuenow", "100");
+  const said = live.textContent;
   step(ride, 2);
   tick();
-  expect(screen.getByText("0:04")).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent(said!);
+  expect(screen.getByText(/^0:02\.\d$/)).toBeInTheDocument();
+  expect(live).toHaveTextContent(said!);
+  pass(ride, 0);
+  tick();
+  expect(live).toHaveTextContent(`Arch 1 of ${COURSE.length}`);
 });
 
-test("a finished game shows the time and the record, starts the show, and then makes way", () => {
+test("the difference to the record shows at an arch", () => {
   const ride = show();
-  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
-  ring(ride);
-  const { play } = ride.referee;
-  ride.referee = { play: { ...play!, seconds: 21.4, state: { ...play!.state, done: 3, at: 0, wait: 0 } as never }, result: null };
-  ring(ride);
-  step(ride, 0.02);
+  ride.best.save({ seconds: 60, splits: COURSE.map((_, i) => 5 * (i + 1)), trail: [] });
   tick();
-  expect(screen.getByText("Your time 0:21.4")).toBeInTheDocument();
-  expect(screen.getByText("A new personal best!")).toBeInTheDocument();
-  expect(ride.show.skills).toBeGreaterThan(0.9);
-  step(ride, 7);
+  expect(screen.getByText("Your record 1:00.0")).toBeInTheDocument();
+  ring(ride);
+  step(ride, COUNTDOWN + 1.05);
+  pass(ride, 0);
   tick();
-  expect(screen.queryByText(/^Your time/)).toBeNull();
-  expect(screen.getByText("Press Space to play: Light the lanterns")).toBeInTheDocument();
+  expect(screen.getByText(/^−(3\.9|4\.0)$/)).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(/(3\.9|4\.0) s ahead of your record/);
 });
 
-test("riding past an area while playing counts the visit but opens no card", () => {
+test("the race can be stopped, and started over", async () => {
+  const ride = race();
+  pass(ride, 0);
+  tick();
+  await userEvent.click(screen.getByRole("button", { name: "Restart" }));
+  expect(ride.race).toMatchObject({ phase: "countdown" });
+  expect(ride.state).toMatchObject({ air: 0, bike: { x: START_POSE.x, z: START_POSE.z, v: 0 } });
+  tick();
+  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+  tick();
+  expect(ride.race).toBeNull();
+  expect(screen.queryByRole("region", { name: "Dusk Race" })).toBeNull();
+});
+
+test("the result tells the time, the medal and the record, and can be closed", async () => {
+  const ride = race();
+  COURSE.forEach((_, i) => pass(ride, i));
+  tick();
+  expect(screen.getByText("Gold medal")).toBeInTheDocument();
+  expect(screen.getByText("A new personal best!")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(/Finished in 0:0\d\.\d.*Gold medal/);
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  tick();
+  expect(screen.queryByText("Gold medal")).toBeNull();
+});
+
+test("riding past an area during the race counts the visit but opens no card", () => {
   workshopStore.reset();
-  const ride = show(), a = AREA_LINES[1];
-  teleport(ride, a.x - a.dx * 3, a.z - a.dz * 3, 0);
+  const ride = race(), a = AREA_LINES[1];
+  teleport(ride, a.x - a.dx * 4, a.z - a.dz * 4, 0);
   step(ride);
-  ring(ride);
   teleport(ride, a.x, a.z, 0);
   step(ride);
   expect(workshopStore.getState()).toMatchObject({ visited: ["skills"], card: null });
 });
 
-test("the letter round says what to do next", () => {
+test("a bell far from everything only rings", () => {
   const ride = show();
-  teleport(ride, AREAS[5].x, AREAS[5].z, 0);
-  ring(ride);
-  step(ride);
-  tick();
-  expect(screen.getByText("Follow the arrow to a letter box and fetch a letter")).toBeInTheDocument();
-  teleport(ride, ride.layout.letterBoxes[0].x, ride.layout.letterBoxes[0].z, 0);
-  step(ride);
-  tick();
-  expect(screen.getByText("Take the letter to the post tower")).toBeInTheDocument();
+  teleport(ride, 0, -30, 0);
+  expect(ring(ride)).toBeNull();
+  expect(Math.hypot(START_LINE.x, START_LINE.z)).toBeGreaterThan(100);
 });

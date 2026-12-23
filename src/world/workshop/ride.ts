@@ -4,6 +4,8 @@ import { resolveCollisions } from "../collision";
 import { gatePose } from "./gate-motion";
 import { BEACH, onBridge, overWater, rideHeight, ROAD_WIDTH_HALF, shoreDistance } from "./island";
 import { AREAS, createNet, type RoadNet } from "./net";
+import { pointAt } from "./road";
+import { overLip, RAMP, rampHeight } from "./ramps";
 
 export interface RideState {
   bike: BikeState;
@@ -12,6 +14,10 @@ export interface RideState {
   pitch: number;
   /** What the legs give right now, eased toward what the slope and surface allow. */
   power: number;
+  /** How far the wheels are above what is under them; 0 on the ground. */
+  air: number;
+  /** Speed upward while in the air. */
+  rise: number;
   /** 0 shut, 1 fully open. */
   gateOpen: number;
   gateWanted: boolean;
@@ -23,7 +29,8 @@ export const MAIN_GATE = (({ x, z }) => {
   const { tan, pos } = NET.nearestOn("loop", x, z);
   return { x: pos.x, y: pos.y, z: pos.z, yaw: Math.atan2(tan.x, tan.z) };
 })(AREAS[0]);
-export const START = { x: 112, z: -74, heading: 0 } as const;
+/** Far enough back to see the start of the race and the gate behind it whole. */
+export const START = (({ pos, tan }) => ({ x: pos.x, z: pos.z, heading: Math.atan2(tan.x, tan.z) }))(pointAt(NET.loop, NET.loop.length - 6));
 
 const GRASS_POWER = 0.6;
 /** A fast rider is seen from further off (extra distance per unit of speed), so the doors are clear in time. */
@@ -34,6 +41,10 @@ const HELD_SPEED = 2.5;
 const GLANCING = 0.8, GUIDE_RATE = 3;
 /** Most the rider's power may change per second, so grass and slopes slow the bike without a jolt. */
 const POWER_RATE = 0.8;
+/** Braking while steering swings the bike round: extra turning, and the share of the brake it keeps from biting. */
+const SWING = { rate: 1.7, spared: 0.45, from: 6 };
+/** Slower than this a rider rolls over the lip of a ramp. */
+const LEAP_SPEED = 7, FLANK_RATE = 9, GRAVITY = 14, LEAP = Math.sin(Math.atan(RAMP.high / RAMP.long));
 const HALF_WHEELBASE = 0.62;
 const GATE_NEAR = 16, GATE_FAR = 26, GATE_RATE = 1.2, PITCH_RATE = 8;
 const SHORE_GAP = 3, RAIL_INSIDE = 5.2, RAIL_OUTSIDE = 6.7, RAIL_EASE = 8;
@@ -45,7 +56,7 @@ export const gradePower = (g: number) => (g > 0 ? 1 - 1.8 * Math.min(g, 0.1) : 1
 
 export function createRide(): { net: RoadNet; state: RideState } {
   const { x, z, heading } = START;
-  return { net: NET, state: { bike: createBike(x, z, heading), y: rideHeight(NET, x, z), pitch: 0, power: 1, gateOpen: 0, gateWanted: false } };
+  return { net: NET, state: { bike: createBike(x, z, heading), y: rideHeight(NET, x, z), air: 0, rise: 0, pitch: 0, power: 1, gateOpen: 0, gateWanted: false } };
 }
 
 const gateForward = forward(MAIN_GATE.yaw);
@@ -124,21 +135,30 @@ function holdOnLand(net: RoadNet, from: BikeState, bike: BikeState, dt: number):
 }
 const pair = (p: { x: number; z: number }): [number, number] => [p.x, p.z];
 
-/** Rise per unit from the back wheel to the front one, on the road or off it. */
-function slopeUnder(net: RoadNet, { x, z, heading }: BikeState) {
-  const f = forward(heading), at = (d: number) => rideHeight(net, x + f.x * d, z + f.z * d);
+/** Rise per unit from the back wheel to the front one, over what `height` tells. */
+function slopeUnder({ x, z, heading }: BikeState, height: (x: number, z: number) => number) {
+  const f = forward(heading), at = (d: number) => height(x + f.x * d, z + f.z * d);
   return (at(HALF_WHEELBASE) - at(-HALF_WHEELBASE)) / (2 * HALF_WHEELBASE);
 }
 
-export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input: BikeInput, rawDt: number): RideState {
+function swing(bike: BikeState, input: BikeInput, dt: number): BikeState {
+  if (!input.brake || bike.v < SWING.from || input.left === input.right) return bike;
+  return { ...bike, heading: bike.heading + bike.steer * SWING.rate * dt, v: bike.v + BIKE.brake * SWING.spared * dt };
+}
+
+
+/** `hold` keeps the main gate open, as during a race. */
+export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input: BikeInput, rawDt: number, hold = false): RideState {
   const dt = Math.min(Math.max(rawDt, 0), BIKE.maxDt);
+  const land = (x: number, z: number) => rideHeight(net, x, z), under = (x: number, z: number) => land(x, z) + rampHeight(x, z);
   const paved = Math.abs(net.nearest(s.bike.x, s.bike.z).lateral) <= ROAD_WIDTH_HALF;
-  const allowed = gradePower(slopeUnder(net, s.bike)) * (paved ? 1 : GRASS_POWER);
+  const allowed = gradePower(slopeUnder(s.bike, land)) * (paved ? 1 : GRASS_POWER);
   const power = s.power + Math.min(POWER_RATE * dt, Math.max(-POWER_RATE * dt, allowed - s.power));
   let bike = stepBike(s.bike, input, dt, power);
+  if (!s.air) bike = swing(bike, input, dt);
 
   const away = Math.hypot(bike.x - MAIN_GATE.x, bike.z - MAIN_GATE.z), early = Math.abs(bike.v) * GATE_FORESIGHT;
-  const gateWanted = away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
+  const gateWanted = hold || away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
   const gateOpen = Math.min(1, Math.max(0, s.gateOpen + (gateWanted ? 1 : -1) * GATE_RATE * dt));
 
   const solid = away < GATE_NEAR ? [...GATE_POSTS, ...leaves(gateOpen), ...obstacles.circles] : obstacles.circles;
@@ -146,6 +166,17 @@ export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input
   if (c.hit) bike = pushed(bike, c.x, c.z, dt);
   bike = holdOnLand(net, s.bike, bike, dt);
 
-  const slope = -Math.atan(slopeUnder(net, bike));
-  return { bike, y: rideHeight(net, bike.x, bike.z), pitch: s.pitch + (slope - s.pitch) * Math.min(1, dt * PITCH_RATE), power, gateOpen, gateWanted };
+  const slope = slopeUnder(bike, under), floor = under(bike.x, bike.z);
+  // Coming at a ramp from its side or its back, the wheels climb it quickly rather than at once.
+  const onRamp = rampHeight(bike.x, bike.z) + rampHeight(s.bike.x, s.bike.z) > 0, most = FLANK_RATE * dt;
+  let y = onRamp ? Math.min(s.y + most, Math.max(s.y - most, floor)) : floor, rise = 0, air = 0;
+  if (s.air || (bike.v > LEAP_SPEED && overLip(s.bike, bike))) {
+    const up = s.air ? s.rise : bike.v * (LEAP + slopeUnder(bike, land));
+    rise = up - GRAVITY * dt;
+    y = s.y + ((up + rise) / 2) * dt;
+    if (y <= floor) [y, rise] = [floor, 0];
+    air = y - floor;
+  }
+  const nose = -Math.atan(air ? (0.6 * rise) / Math.max(6, bike.v) : slope);
+  return { bike, y, air, rise, pitch: s.pitch + (nose - s.pitch) * Math.min(1, dt * PITCH_RATE), power, gateOpen, gateWanted };
 }

@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type PerspectiveCamera, Vector3 } from "three";
-import { useLanguage } from "@/context/LanguageContext";
 import { forward } from "@/world/bike";
-import { playView } from "@/world/workshop/games/view";
 import { rideHeight, WATER_LEVEL } from "@/world/workshop/island";
-import { assemblyLine, lanternTower } from "@/world/workshop/machines";
 import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle } from "@/world/workshop/orbit";
 import { cardLift } from "./card-lift";
 import type { RideRef } from "./ride-ref";
@@ -65,10 +62,8 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
   const canvas = useThree((s) => s.gl).domElement;
   const orbit = useRef(createOrbit());
   useEffect(() => listenForDrag(canvas, orbit.current), [canvas]);
-  const want = useRef(new Vector3()), look = useRef(new Vector3()), aside = useRef(new Vector3()), lookNow = useRef(new Vector3());
-  const { content } = useLanguage();
-  const playable = useMemo(() => ({ rings: lanternTower(content.skills).rings, line: assemblyLine(content.experience), projects: content.projects }), [content]);
-  const close = useRef<ReturnType<typeof playView>>(null), show = useRef(0), first = useRef(true), lift = useRef(0);
+  const want = useRef(new Vector3()), look = useRef(new Vector3()), lookNow = useRef(new Vector3());
+  const first = useRef(true), lift = useRef(0), rush = useRef(0);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const { bike: b, y, pitch } = ride.state;
@@ -79,16 +74,6 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.tall);
     want.current.set(b.x + dx * room, y + 3 + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
     look.current.set(b.x + f.x * ahead, y + 1.2 + rise * ahead, b.z + f.z * ahead);
-    // While a machine is played from a standstill, the view moves up to it, unless the visitor turns it.
-    const { held, yaw, tilt } = orbit.current, view = playView(ride.layout, playable, ride.referee, size.width < size.height);
-    const wanted = view && Math.abs(b.v) < 2 && !held && Math.abs(yaw) + Math.abs(tilt) < 0.05;
-    if (view) close.current = view;
-    show.current += ((wanted ? 1 : 0) - show.current) * Math.min(1, dt * 3);
-    if (close.current && show.current > 0.01) {
-      const { eye, look: at } = close.current;
-      want.current.lerp(aside.current.set(eye.x, eye.y, eye.z), show.current);
-      look.current.lerp(aside.current.set(at.x, at.y, at.z), show.current);
-    }
     if (first.current || camera.position.distanceTo(want.current) > 40) {
       camera.position.copy(want.current);
       lookNow.current.copy(look.current);
@@ -101,7 +86,8 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     lift.current += (cardLift.now - lift.current) * Math.min(1, dt * 6);
     if (lift.current > 0.001) camera.setViewOffset(size.width, size.height, 0, lift.current * size.height, size.width, size.height);
     else if (camera.view?.enabled) camera.clearViewOffset();
-    easeFov(camera, (size.width < size.height ? 74 : 62) + v * 0.38, dt);
+    rush.current += ((ride.sprinting ? 1 : 0) - rush.current) * Math.min(1, dt * 3);
+    easeFov(camera, (size.width < size.height ? 74 : 62) + v * 0.38 + rush.current * 6, dt);
   });
   return null;
 }

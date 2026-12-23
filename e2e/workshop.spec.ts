@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { AREA_LINES } from "../src/world/workshop/areas";
+import { COURSE, START_LINE } from "../src/world/workshop/race/course";
 import { shoreDistance, WATER_LEVEL } from "../src/world/workshop/island";
 
 const state = (page: Page) => page.evaluate(() => window.__workshop!.state());
@@ -105,43 +106,53 @@ test("riding past an area opens its card, and again on the next pass", async ({ 
   await expect(card).toBeVisible();
 });
 
-/** Stands near an area's machine and starts its game. */
-async function play(page: Page, key: (typeof AREA_LINES)[number]["key"], title: string) {
-  const a = AREA_LINES.find((l) => l.key === key)!;
-  await page.evaluate(([x, z, h]) => window.__workshop!.tp(x, z, h), [a.x - a.dx * 8, a.z - a.dz * 8, Math.atan2(a.dx, a.dz)]);
-  await expect(page.getByText(new RegExp(`to play: ${title}$`)).filter({ visible: true })).toBeVisible();
-}
-
-test("the bell starts a game and Escape stops it", async ({ page }) => {
-  await start(page);
-  await play(page, "skills", "Light the lanterns");
-  await page.keyboard.press("Space");
-  const panel = page.getByRole("region", { name: "Light the lanterns" });
-  await expect(panel).toContainText("0/4");
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(page.getByText("Press Space to play: Light the lanterns")).toBeVisible();
-});
-
-/** Puts the bike on one dot after another. */
-async function visitDots(page: Page) {
-  for (let i = 0; i < 8; i++) {
-    await page.evaluate((n) => {
-      const { x, z } = window.__workshop!.game().play!.game.stops![n];
-      window.__workshop!.tp(x, z, 0);
+/** Puts the bike through one arch after another, up to the given one. */
+async function rideArches(page: Page, upTo = COURSE.length) {
+  const gates = COURSE.slice(0, upTo).map(({ x, z, dx, dz }) => ({ x, z, dx, dz }));
+  for (const [i, g] of gates.entries()) {
+    for (const d of [-1.5, 1.5]) {
+      await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [g.x + g.dx * d, g.z + g.dz * d]);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    }
+    await page.waitForFunction((n) => {
+      const race = window.__workshop!.race();
+      return race?.phase === "over" || (race?.phase === "running" && race.next > n);
     }, i);
-    await page.waitForFunction((n) => (window.__workshop!.game().play?.state.done ?? 8) > n, i);
   }
 }
+const running = (page: Page) => page.waitForFunction(() => window.__workshop!.race()?.phase === "running", null, { timeout: 15_000 });
 
-test("riding over the dots finishes the drawing, and the time is kept as the record", async ({ page }) => {
+test("the bell starts the race after a countdown, R starts it over and Escape stops it", async ({ page }) => {
   await start(page);
-  await play(page, "education", "Draw the blueprint");
+  await expect(page.getByText("Press Space to start the Dusk Race")).toBeVisible();
+  const { z } = (await state(page)).bike;
+  await page.keyboard.down("KeyW");
   await page.keyboard.press("Space");
-  await visitDots(page);
-  await expect(page.getByText("A new personal best!")).toBeVisible();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("bengkel:records")!).drawing)).toBeGreaterThan(0);
-  await expect(page.getByText("Press Space to play: Draw the blueprint")).toBeVisible({ timeout: 10_000 });
+  const panel = page.getByRole("region", { name: "Dusk Race" });
+  await expect(panel).toContainText("0/11");
+  // Nobody leaves before the countdown is over.
+  await page.waitForTimeout(800);
+  expect((await state(page)).bike.z).toBeCloseTo(z, 1);
+  await running(page);
+  await expect.poll(async () => (await state(page)).bike.z, { timeout: 15_000 }).toBeGreaterThan(z + 5);
+  await page.keyboard.up("KeyW");
+  await page.keyboard.press("KeyR");
+  await page.waitForFunction(() => window.__workshop!.race()?.phase === "countdown");
+  expect((await state(page)).bike.z).toBeCloseTo(z, 1);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
+
+test("the last arch ends the race, and the record is there on the next visit", async ({ page }) => {
+  await start(page);
+  await page.keyboard.press("Space");
+  await running(page);
+  await rideArches(page);
+  await expect(page.getByText("Gold medal", { exact: true })).toBeVisible();
+  await expect(page.getByText("A new personal best!", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await start(page);
+  await expect(page.getByText(/^Your record 0:\d\d\.\d$/).filter({ visible: true })).toBeVisible();
 });
 
 test("without any machine model the areas and cards still work", async ({ page }) => {
@@ -155,10 +166,10 @@ test("without any machine model the areas and cards still work", async ({ page }
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
   }
-  await play(page, "education", "Draw the blueprint");
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [START_LINE.x, START_LINE.z]);
   await page.keyboard.press("Space");
-  await visitDots(page);
-  await expect(page.getByText("A new personal best!")).toBeVisible();
+  await running(page);
+  await rideArches(page, 2);
   await expect(page.getByText("The preview couldn't load.")).toBeHidden();
   expect(errors).toEqual([]);
 });
@@ -196,16 +207,23 @@ test.describe("phone", () => {
 test.describe("phone held sideways", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
-  test("a game can be played by touch without anything covering anything", async ({ page }) => {
+  test("the race can be ridden by touch without anything covering anything", async ({ page }) => {
     await start(page);
-    await play(page, "projects", "Sort the waste");
     await page.getByRole("button", { name: "Ring bell" }).tap();
-    const panel = page.getByRole("region", { name: "Sort the waste" });
-    await expect(panel).toContainText("0/6");
-    // The bin and the waste are in the middle of the screen.
-    const box = (await panel.boundingBox())!;
+    const panel = page.getByRole("region", { name: "Dusk Race" }), sprint = page.getByRole("button", { name: "Sprint" });
+    await expect(panel).toContainText("0/11");
+    const box = (await panel.boundingBox())!, fast = (await sprint.boundingBox())!, ride = (await page.getByRole("button", { name: "Ride" }).boundingBox())!;
+    // The rider is in the middle of the screen.
     expect(box.x + box.width).toBeLessThan(844 / 2 - 60);
     expect(box.y + box.height).toBeLessThan(300);
+    expect(fast.y + fast.height).toBeLessThanOrEqual(ride.y);
+    await running(page);
+    await sprint.dispatchEvent("pointerdown", { pointerId: 1 });
+    await page.waitForFunction(() => {
+      const race = window.__workshop!.race();
+      return race?.phase === "running" && race.energy < 0.8;
+    });
+    await sprint.dispatchEvent("pointerup", { pointerId: 1 });
     await panel.getByRole("button", { name: "Stop" }).tap();
     await expect(panel).toBeHidden();
   });

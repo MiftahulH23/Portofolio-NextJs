@@ -5,7 +5,6 @@ import { useFrame } from "@react-three/fiber";
 import { InstancedMesh, Matrix4, MeshStandardMaterial, Vector3 } from "three";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { stateOf } from "@/world/workshop/games/game";
 import { assemblyLine, boxAt, type Line, STATION } from "@/world/workshop/machines";
 import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
@@ -85,10 +84,8 @@ function Detailed({ ride, line }: { ride: RideRef; line: Line }) {
       for (let i = 0; i < metres * ROLLERS; i++) rollers.put(i, at(((i + 0.5) * stretch) / ROLLERS - length / 2, AXLE).multiply(spin));
       load.put(metre / length).forEach((down, i) => arms.put(i, at(stations[i].x, -down * (PRESS - load.high(i + 1))).scale(new Vector3(scale, 1, scale))));
     };
-    /** During a game: the player's own box is on the belt, and the press that fitted something comes down. */
-    const strike = (station: number, down: number) => stations.forEach((s, i) => arms.put(i, at(s.x, i === station ? -down * (PRESS - load.high(stations.length) + 0.1) : 0).scale(new Vector3(scale, 1, scale))));
     const parts = [houses, arms, belt, rollers];
-    return { meshes: parts.flatMap((c) => c.meshes), all: [...parts.flatMap((c) => c.all), ...load.all], load, run, strike };
+    return { meshes: [...parts.flatMap((c) => c.meshes), ...load.meshes], all: [...parts.flatMap((c) => c.all), ...load.all], run };
   }, [model, line]);
   useDisposeOnChange(m.all);
   const text = useMemo(() => {
@@ -117,16 +114,14 @@ function Detailed({ ride, line }: { ride: RideRef; line: Line }) {
   const gone = useRef(line.length * 0.13);
   useEffect(() => m.run(gone.current), [m]);
   useFrame((_, dt) => {
-    const life = ride.life.experience, game = stateOf(ride.referee, "assembly");
-    m.load.show(!game);
-    if (game) return m.strike((game.done - 1) % line.stations.length, ride.referee.play!.hit);
+    const life = ride.life.experience;
     if (still || !life) return;
     gone.current = (gone.current + Math.min(dt, 0.1) * life * SPEED * (ride.show.experience ? 3.5 : 1)) % line.length;
     m.run(gone.current);
   });
   return (
     <>
-      {[...m.meshes, ...m.load.meshes].map((mesh) => <primitive key={mesh.uuid} object={mesh} />)}
+      {m.meshes.map((mesh) => <primitive key={mesh.uuid} object={mesh} />)}
       {text && <mesh geometry={text.geometry} material={text.material} />}
       {!still && <Petals ride={ride} area="experience" from={petals} />}
     </>

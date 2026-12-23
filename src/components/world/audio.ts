@@ -30,9 +30,10 @@ export function createAudio() {
     },
     bell: () => (tone(2093, 0.5, "triangle", 0.12), tone(2637, 0.45, "triangle", 0.08, 0.08), tone(2093, 0.5, "triangle", 0.1, 0.22)),
     chime: () => (tone(660, 0.4, "sine", 0.12), tone(880, 0.4, "sine", 0.1, 0.1), tone(1320, 0.6, "sine", 0.08, 0.2)),
-    /** A good try in a game, and a bad one. */
-    right: () => (tone(784, 0.18, "triangle", 0.12), tone(1175, 0.3, "triangle", 0.1, 0.07)),
-    wrong: () => (tone(247, 0.16, "sine", 0.12), tone(208, 0.24, "sine", 0.1, 0.09)),
+    /** A race: the countdown, its end, and riding through an arch. */
+    count: () => tone(523, 0.16, "triangle", 0.13),
+    go: () => (tone(1047, 0.5, "triangle", 0.14), tone(1568, 0.5, "triangle", 0.07)),
+    pass: () => (tone(784, 0.18, "triangle", 0.12), tone(1175, 0.3, "triangle", 0.1, 0.07)),
     horn: () => (tone(392, 0.35, "square", 0.05), tone(494, 0.35, "square", 0.04)),
     bump: () => tone(110, 0.18, "sine", 0.2),
   };

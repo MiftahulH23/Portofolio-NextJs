@@ -15,6 +15,8 @@ export function SoftShadow({ ride, tier }: { ride: RideRef; tier: Tier }) {
     if (!ref.current) return;
     stand(ref.current, ride);
     ref.current.rotation.z = 0;
+    // Stays on the ground during a jump.
+    ref.current.position.y -= ride.state.air;
   });
   return (
     <group ref={ref}>

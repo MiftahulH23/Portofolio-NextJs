@@ -5,7 +5,7 @@ import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { BackSide, Color, type DirectionalLight, Matrix4, type Mesh, ShaderMaterial, SphereGeometry, Vector3 } from "three";
 import type { Tier } from "@/world/store";
-import { groundOf } from "@/world/workshop/games/trail";
+import { groundOf } from "@/world/workshop/layout";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import type { RideRef } from "../ride-ref";
 import { noiseTexture } from "./look";

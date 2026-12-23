@@ -33,7 +33,7 @@ export function createAreaTracker() {
 export type Life = Record<AreaKey, number>;
 export const asleep = (): Life => ({ profile: 0, skills: 0, experience: 0, projects: 0, education: 0, contact: 0 });
 const WAKE = 45, SLEEP = 60, RATE = 0.8;
-/** Further off, a machine is too small to play. */
+/** Further off, a machine does not hear the bell. */
 const PLAY_WITHIN = 34;
 
 export function stepLife(life: Life, x: number, z: number, dt: number): Life {
@@ -49,7 +49,7 @@ export function stepLife(life: Life, x: number, z: number, dt: number): Life {
   return next;
 }
 
-/** Machines that can be played with the bicycle bell, and put on a short show when a game is won. */
+/** Machines that put on a short show for the bicycle bell. */
 const PLAYABLE: ReadonlySet<AreaKey> = new Set<AreaKey>(["skills", "experience", "projects", "education", "contact"]);
 export const SHOW_SECONDS = 7;
 

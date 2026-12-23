@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
@@ -12,7 +12,7 @@ import { getRuntime } from "@/world/runtime";
 import type { Tier } from "@/world/store";
 import { workshopStore } from "@/world/workshop/areas";
 import type { Layout } from "@/world/workshop/layout";
-import type { Play, Referee } from "@/world/workshop/games/game";
+import type { Race } from "@/world/workshop/race/race";
 import type { RideState } from "@/world/workshop/ride";
 import { getAudio } from "../world/audio";
 import { useKeyboardInput } from "../world/useKeyboardInput";
@@ -30,8 +30,10 @@ import { DraftingTable } from "./machines/DraftingTable";
 import { LanternTower } from "./machines/LanternTower";
 import { PostTower } from "./machines/PostTower";
 import { ProjectMachines } from "./machines/ProjectMachines";
-import { TimingCues } from "./cues/TimingCues";
-import { Letters, TrailCues } from "./cues/TrailCues";
+import { Arches } from "./race/Arches";
+import { Ramps } from "./race/Ramps";
+import { Pointer, Rival, Rush } from "./race/Rival";
+import { SprintButton } from "./SprintButton";
 import { Lamps } from "./Lamps";
 import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
@@ -39,42 +41,54 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, createRideRef, type RideRef, ring, stopGame, teleport } from "./ride-ref";
+import { advance, beginRace, createRideRef, endRace, type RideRef, ring, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; game(): Referee; layout(): Layout } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; layout(): Layout } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
 const keepSmooth = (): [number, number] => [55, 1000];
 
-/** Tells good tries, bad ones and the end of a game apart by ear. */
-function sound(was: Play, { play, result }: Referee) {
-  if (result) return getAudio().chime();
-  if (!play || play.game !== was.game) return;
-  const got = ({ state }: Play) => state.done + ("taken" in state ? state.taken.length : 0);
-  if (got(play) > got(was)) getAudio().right();
-  else if (play.state.missed > was.state.missed) getAudio().wrong();
+/** The race by ear: the countdown, each arch, landing after a jump, and the end. */
+function sound(was: { race: Race | null; air: number }, { race, state }: RideRef) {
+  const audio = getAudio(), before = was.race;
+  if (was.air > 0 && state.air === 0) audio.bump();
+  if (race?.phase === "countdown" && (before?.phase !== "countdown" || Math.ceil(before.left) !== Math.ceil(race.left))) return audio.count();
+  if (before?.phase === "countdown" && race?.phase === "running") return audio.go();
+  if (before?.phase !== "running") return;
+  if (race?.phase === "over") audio.chime();
+  else if (race?.phase === "running" && race.next > before.next) audio.pass();
 }
 
 /** The single per-frame tick; priority -1 runs before every renderer. */
 function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () => void }) {
   // The on-screen buttons write to this same input.
   const input = getRuntime(tier).input;
-  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : stopGame(ride)) }), [onBell, ride]);
+  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : endRace(ride)) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, game: () => ride.referee, layout: () => ride.layout };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, layout: () => ride.layout };
     return () => {
       delete window.__workshop;
     };
   }, [ride]);
+  useEffect(() => {
+    // R starts a race over, from anywhere on the course.
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "KeyR" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !ride.race) return;
+      beginRace(ride);
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, [ride]);
+  const was = useRef<{ race: Race | null; air: number }>({ race: null, air: 0 });
   useFrame((_, dt) => {
-    const { play } = ride.referee;
     advance(ride, input, dt);
-    if (play) sound(play, ride.referee);
+    sound(was.current, ride);
+    was.current = { race: ride.race, air: ride.state.air };
   }, -1);
   return null;
 }
@@ -87,8 +101,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
   const bell = useCallback(() => {
-    // During a game the answer to a try is heard instead.
-    if (ring(ride) !== "try" || !["lanterns", "assembly", "sorting"].includes(ride.referee.play!.game.key)) onBell();
+    if (ring(ride) !== "race") onBell();
   }, [onBell, ride]);
   // Visited areas are kept when leaving the page; an open card is not.
   useEffect(() => () => workshopStore.closeCard(), []);
@@ -131,9 +144,11 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <Grove ride={ride} tier={tier} />
         <LampGlow ride={ride} />
         <Lamps ride={ride} tier={tier} />
-        <TimingCues ride={ride} />
-        <TrailCues ride={ride} />
-        <Letters ride={ride} />
+        <Arches ride={ride} tier={tier} />
+        <Ramps ride={ride} />
+        <Rival ride={ride} />
+        <Pointer ride={ride} />
+        <Rush ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
         {tier === "high" && (
@@ -147,6 +162,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
       </Canvas>
       <WorkshopHud ride={ride} />
       <WorkshopCard />
+      <SprintButton />
       <TouchControls onBell={bell} />
       {stats !== null && <output className="fixed left-3 top-16 z-30 rounded-md bg-[#2b2320]/85 px-3 py-1.5 font-mono text-xs text-[#fff5e0]">{stats}</output>}
     </>

@@ -115,26 +115,32 @@ Satu jalur lingkar mengelilingi danau, dengan satu jembatan sebagai jalan pintas
 
 ## 4. Permainan
 
-> Ditulis ulang 2026-12-23. Miftahul menilai kelima permainan mesin kurang seru dan terlalu kekanak-kanakan, lalu memilih balap sepeda ditambah satu teka-teki. Rincian di bawah **menunggu persetujuan**. Permainan mesin yang lama dihapus; bel di mesin kembali memunculkan pertunjukannya.
+> Ditulis ulang 2026-12-23. Miftahul menilai kelima permainan mesin kurang seru dan terlalu kekanak-kanakan, lalu memilih balap sepeda ditambah satu teka-teki. Rancangan di bawah **disetujui Miftahul pada 2026-12-23**; Balap Senja dibuat lebih dulu. Permainan mesin yang lama dihapus; bel di mesin kembali memunculkan pertunjukannya.
 
 Semuanya opsional. Informasi portofolio tidak pernah terkunci. Di bagian lain dokumen ini, "roda gigi" yang dikumpulkan dibaca sebagai lentera.
 
-### 4.1 Balap Senja [usulan]
+### 4.1 Balap Senja
 - Satu putaran pulau dari garis start dekat Gerbang Utama, melewati titik wajib berupa gapura lentera. Di antara titik wajib, rute bebas: jalan utama, jembatan, atau jalan pintas di rumput.
 - Bel di garis start memulai hitungan 3-2-1.
 - Sprint memakai tenaga terbatas yang pulih saat mengayuh biasa. Rem sambil berbelok membuat sepeda menikung lebih tajam. Beberapa tanjakan pendek bisa dipakai melompat.
 - Lawannya bayangan rekor sendiri. Medali perunggu, perak, dan emas berdasarkan waktu; emas sulit tetapi bisa dicapai.
 - HUD: waktu, selisih dengan rekor di tiap titik wajib, tenaga, dan tombol berhenti serta ulang cepat.
 
-### 4.2 Kurir Pos [usulan]
+Angka yang dipakai (keputusan perancang, boleh dikoreksi):
+- Sebelas gapura. Setelah satu putaran penuh, pengendara melewati garis start lagi lalu menyeberangi jembatan; garis akhirnya di ujung jembatan. Tambahan ini membuat jembatan punya peran.
+- Emas ≤ 59 detik, perak ≤ 63, perunggu ≤ 71. Pengendara otomatis dengan jalur rapi dan sprint yang diatur mencapai sekitar 58 detik.
+- Sprint penuh bertahan 5 detik dan pulih dalam 12 detik. Bila habis total, pulihnya lebih lambat dan sprint terkunci sampai 40%. Lompatan sungguhan mengembalikan 15%.
+- Tombol R mengulang, Escape berhenti. Rekor dan bayangannya disimpan di perangkat pengunjung.
+
+### 4.2 Kurir Pos
 - Dari Menara Pos: antar lima paket ke alamat yang tersebar sebelum waktu habis. Urutan bebas, jadi pemain merencanakan rutenya sendiri.
 - Bisa gagal bila waktu habis, dan bisa langsung diulang.
 
-### 4.3 Alur Data [usulan]
+### 4.3 Alur Data
 - Teka-teki di menara Skills: putar potongan jalur supaya data mengalir dari Browser ke Front-End, API, lalu Database. Tiga tingkat, makin rumit.
 - Dimainkan di panel yang bisa dipakai dengan mouse, sentuhan, dan keyboard. Lantai menara menyala saat bagiannya tersambung.
 
-### 4.4 Enam lentera [usulan]
+### 4.4 Enam lentera
 - Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari medali balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
 - Setelah enam, mesin hidup dan pulau merayakannya sekitar lima detik, tanpa dialog yang menghalangi.
 - Rekor dan lentera disimpan di `localStorage`; bila tidak tersedia, cukup di memori.

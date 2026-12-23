@@ -7,6 +7,8 @@ import { gatePose } from "./gate-motion";
 import { groundHeight, onBridge, overWater, rideHeight, shoreDistance } from "./island";
 import { createRide, gradePower, MAIN_GATE, START, stepRide, type Obstacles, type RideState } from "./ride";
 import { pointAt } from "./road";
+import { RAMP, rampHeight, RAMPS } from "./ramps";
+import { AREAS } from "./net";
 
 const DT = 1 / 60;
 const idle: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
@@ -255,4 +257,66 @@ test("entering the bridge near its edge never snaps the bike sideways", () => {
     });
     expect(worst, `side ${side}, back ${back}`).toBeLessThan(0.12);
   }
+});
+
+test("braking into a bend turns tighter than steering alone, and costs speed", () => {
+  const from = place(...flat(), 0, 24), hold = (input: BikeInput) => run(from, input, 0.5);
+  const wide = hold({ ...gas, left: true }), tight = hold({ ...gas, left: true, brake: true });
+  expect(tight.bike.heading).toBeGreaterThan(wide.bike.heading * 1.4);
+  expect(tight.bike.v).toBeLessThan(wide.bike.v - 2);
+  expect(tight.bike.v).toBeGreaterThan(12);
+});
+
+/** Open level ground beside the drafting table's road, as [x, z]. */
+function flat(): [number, number] {
+  const { pos } = pointAt(net.loop, 445);
+  return [pos.x, pos.z];
+}
+
+/** Rides over a ramp from `before` it, at a held speed. */
+function overRamp(v: number, seconds = 4) {
+  const r = RAMPS[0], f = { x: Math.sin(r.turn), z: Math.cos(r.turn) }, seen: RideState[] = [];
+  run(place(r.x - f.x * 12, r.z - f.z * 12, r.turn, v), gas, seconds, (s) => seen.push(s));
+  return seen;
+}
+
+test("a fast rider flies off a ramp and lands again", () => {
+  const seen = overRamp(24), aloft = seen.filter((s) => s.air > 0);
+  expect(aloft.length * DT).toBeGreaterThan(0.5);
+  expect(aloft.length * DT).toBeLessThan(1.6);
+  expect(Math.max(...aloft.map((s) => s.air))).toBeGreaterThan(1);
+  expect(seen.at(-1)).toMatchObject({ air: 0, rise: 0 });
+  // The way up and down is smooth, except for the landing itself.
+  expect(Math.max(...seen.map((s, i) => (i ? Math.abs(s.y - seen[i - 1].y) : 0)))).toBeLessThan(0.3);
+});
+
+test("a slow rider rolls over a ramp without leaving it", () => {
+  const seen = overRamp(3, 6);
+  expect(seen.some((s) => s.y > rideHeight(net, s.bike.x, s.bike.z) + 0.8)).toBe(true);
+  expect(seen.slice(0, 60).every((s) => s.air === 0)).toBe(true);
+});
+
+test("the wheels never leave the road where there is no ramp", () => {
+  let s = onRoad("loop", 300, false, 0, 20);
+  s = run(s, gas, 0);
+  for (let i = 0; i < 60 * 60; i++) {
+    s = step(s, steer(s, "loop", false, { ...gas, boost: true }));
+    if (rampHeight(s.bike.x, s.bike.z) > 0) continue;
+    if (s.air > 0 && RAMPS.every((r) => Math.hypot(r.x - s.bike.x, r.z - s.bike.z) > 60)) throw new Error("flew");
+  }
+});
+
+test("ramps fill one lane and leave the other free, away from bends and area lines", () => {
+  for (const r of RAMPS) {
+    const hit = net.nearest(r.x, r.z);
+    expect(Math.abs(hit.lateral) + RAMP.half).toBeLessThan(5.6);
+    expect(Math.abs(hit.lateral) - RAMP.half).toBeGreaterThan(0.4);
+    expect(AREAS.every((a) => Math.hypot(a.x - r.x, a.z - r.z) > 18)).toBe(true);
+  }
+});
+
+test("the gate can be held open", () => {
+  let s: RideState = place(...flat(), 0);
+  for (let i = 0; i < 60; i++) s = stepRide(net, OPEN, s, idle, DT, true);
+  expect(s.gateOpen).toBe(1);
 });
