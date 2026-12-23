@@ -400,3 +400,44 @@ test("old links to the preview lead to the front page", async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("button", { name: "Start riding" })).toBeVisible();
 });
+
+const walker = (page: Page) => page.evaluate(() => window.__workshop!.walk());
+
+test("F gets off the bike; on foot an area opens its card, and the race starts back on the bike", async ({ page }) => {
+  await start(page);
+  const a = AREA_LINES.find((l) => l.key === "skills")!;
+  await page.evaluate(([x, z, h]) => window.__workshop!.tp(x, z, h), [a.x - a.dx * 5, a.z - a.dz * 5, Math.atan2(a.dx, a.dz)]);
+  await page.keyboard.press("KeyF");
+  await page.waitForFunction(() => window.__workshop!.walk());
+  const parked = (await state(page)).bike;
+  await page.keyboard.down("KeyW");
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.up("KeyW");
+  expect((await state(page)).bike).toMatchObject({ x: parked.x, z: parked.z });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("KeyF");
+  await page.waitForFunction(() => !window.__workshop!.walk());
+
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [START_LINE.x, START_LINE.z]);
+  await page.keyboard.press("KeyF");
+  await page.waitForFunction(() => window.__workshop!.walk());
+  await page.keyboard.press("Enter");
+  await running(page);
+  await page.keyboard.press("KeyF");
+  expect(await walker(page)).toBeNull();
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
+  test("a button gets off and on, and the walk button walks", async ({ page }) => {
+    await start(page);
+    await page.getByRole("button", { name: "Get off" }).tap();
+    await page.waitForFunction(() => window.__workshop!.walk());
+    const from = (await walker(page))!, walk = page.getByRole("button", { name: "Walk" });
+    await walk.dispatchEvent("pointerdown", { pointerId: 5 });
+    await expect.poll(async () => { const w = (await walker(page))!; return Math.hypot(w.x - from.x, w.z - from.z); }, { timeout: 15_000 }).toBeGreaterThan(1);
+    await walk.dispatchEvent("pointerup", { pointerId: 5 });
+    await page.getByRole("button", { name: "Get on" }).tap();
+    await page.waitForFunction(() => !window.__workshop!.walk());
+  });
+});

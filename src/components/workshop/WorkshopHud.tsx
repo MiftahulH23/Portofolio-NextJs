@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { fmt } from "@/lib/format";
 import { kmh } from "@/world/bike";
@@ -17,38 +16,19 @@ import { atLake } from "@/world/workshop/lanterns";
 import { LanternNotice, LanternPanel, useLanternNews } from "./LanternPanel";
 import { RaceStart } from "./RaceStart";
 import { RacePanel, RaceResult, readRace, StartCount, useRaceNews } from "./RacePanel";
-import { atTower, beginCourier, beginRace, chooseLevel, endCourier, endRace, play, type RideRef } from "./ride-ref";
+import { atTower, beginCourier, beginRace, canMount, chooseLevel, endCourier, endRace, play, type RideRef, visitor } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
+import { MountButton } from "./MountButton";
+import { useReading } from "./use-reading";
 import { useWorkshop } from "./useWorkshop";
 import { WorkshopMinimap } from "./WorkshopMinimap";
 
 function read(ride: RideRef) {
-  const { state: { bike }, race, best, played, settings } = ride;
-  const { x, z, v } = bike, start = atStart(x, z), machine = hears(x, z);
+  const { race, best, played, settings } = ride, { x, z, v } = visitor(ride), start = atStart(x, z), machine = hears(x, z);
   return {
-    speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), courier: readCourier(ride), log: ride.log.get(), flow: ride.flow !== null, solved: ride.flowLog.get(), lanterns: ride.lanterns, fresh: ride.notice > 0 ? ride.lanterns.filter(Boolean).length : null, choice: settings.get(), best: best.load()?.seconds ?? null,
+    afoot: ride.walk !== null, mountable: canMount(ride), speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), courier: readCourier(ride), log: ride.log.get(), flow: ride.flow !== null, solved: ride.flowLog.get(), lanterns: ride.lanterns, fresh: ride.notice > 0 ? ride.lanterns.filter(Boolean).length : null, choice: settings.get(), best: best.load()?.seconds ?? null,
     offer: race || ride.courier || ride.flow ? null : start ? "race" as const : atPost(x, z) ? "courier" as const : atTower(x, z) ? "flow" as const : atLake(x, z) && !ride.fete ? "lanterns" as const : machine && !played.has(machine) ? "bell" as const : null,
   };
-}
-type Reading = ReturnType<typeof read>;
-const same = (a: Reading, b: Reading) => JSON.stringify(a) === JSON.stringify(b);
-
-/** The ride changes every frame; the panel only when a number it shows does. */
-function useReading(ride: RideRef) {
-  const [reading, setReading] = useState(() => read(ride));
-  useEffect(() => {
-    let raf = 0, last = -Infinity;
-    const look = (t: number) => {
-      raf = requestAnimationFrame(look);
-      if (t - last < 120) return;
-      last = t;
-      const next = read(ride);
-      setReading((now) => (same(now, next) ? now : next));
-    };
-    raf = requestAnimationFrame(look);
-    return () => cancelAnimationFrame(raf);
-  }, [ride]);
-  return reading;
 }
 
 const plate = "rounded-xl bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)]";
@@ -58,7 +38,7 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
   const visited = useWorkshop((s) => s.visited.length);
   // With reduced motion the machines stay still, so there is no show to promise.
   const still = usePrefersReducedMotion();
-  const { speed, near, offer, race, best, choice, courier, log, flow, solved, lanterns, fresh } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
+  const { afoot, mountable, speed, near, offer, race, best, choice, courier, log, flow, solved, lanterns, fresh } = useReading(ride, read), name = ui.world.gates[near.key], w = ui.world.workshop;
   const raceNews = useRaceNews(race), courierNews = useCourierNews(courier), lanternNews = useLanternNews(fresh), news = [raceNews ?? courierNews, lanternNews].filter(Boolean).join(" ") || null, hint = offer === "bell" && !still;
   const handlers = { onStop: () => endRace(ride), onRestart: () => beginRace(ride) };
   const post = { onStop: () => endCourier(ride), onRestart: () => beginCourier(ride, true) };
@@ -76,8 +56,8 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
         {lanternNews && !flow && <LanternNotice text={lanternNews} />}
         {hint && (
           <p className={`${plate} max-w-[min(100%,60vw)] px-3.5 py-1.5 text-sm font-semibold`}>
-            <span className="[@media(pointer:coarse)]:hidden">{w.bellKey}</span>
-            <span className="hidden [@media(pointer:coarse)]:inline">{w.bellTouch}</span>
+            <span className="[@media(pointer:coarse)]:hidden">{afoot ? w.waveKey : w.bellKey}</span>
+            <span className="hidden [@media(pointer:coarse)]:inline">{afoot ? w.waveTouch : w.bellTouch}</span>
           </p>
         )}
         {offer === "race" && <RaceStart choice={choice} best={best} onLevel={(level) => chooseLevel(ride, level)} onGhost={(ghost) => ride.settings.set({ ghost })} onStart={handlers.onRestart} />}
@@ -92,10 +72,11 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
       <div className="pointer-events-none fixed bottom-[calc(18px+env(safe-area-inset-bottom))] left-[18px] z-20 [@media(pointer:coarse)]:bottom-auto [@media(pointer:coarse)]:left-auto [@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:top-[calc(14px+env(safe-area-inset-top))]">
         <WorkshopMinimap ride={ride} />
       </div>
-      <p aria-hidden="true" className={`${plate} pointer-events-none fixed bottom-[calc(18px+env(safe-area-inset-bottom))] right-[18px] z-20 px-4 py-2 font-extrabold leading-none [@media(pointer:coarse)]:bottom-auto [@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:top-[calc(120px+env(safe-area-inset-top))] [@media(pointer:coarse)]:px-2.5 [@media(pointer:coarse)]:py-1.5`}>
+      {mountable && <MountButton ride={ride} afoot={afoot} />}
+      {!afoot && <p aria-hidden="true" className={`${plate} pointer-events-none fixed bottom-[calc(18px+env(safe-area-inset-bottom))] right-[18px] z-20 px-4 py-2 font-extrabold leading-none [@media(pointer:coarse)]:bottom-auto [@media(pointer:coarse)]:right-3 [@media(pointer:coarse)]:top-[calc(120px+env(safe-area-inset-top))] [@media(pointer:coarse)]:px-2.5 [@media(pointer:coarse)]:py-1.5`}>
         <span className="text-[40px] tabular-nums tracking-[-0.03em] [@media(pointer:coarse)]:text-xl">{speed}</span>
         <span className="ml-1.5 text-sm font-semibold [@media(pointer:coarse)]:text-xs">{ui.world.hud.speed}</span>
-      </p>
+      </p>}
       <p className="sr-only">{fmt(w.visited, { n: visited, total: AREAS.length })}</p>
       <p role="status" className="sr-only">{news ?? `${w.nearLabel}: ${name}`}</p>
     </>

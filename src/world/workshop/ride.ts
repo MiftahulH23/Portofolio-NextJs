@@ -1,5 +1,5 @@
 import { BIKE, createBike, forward, stepBike, type BikeInput, type BikeState } from "../bike";
-import type { Circle, Rect } from "../geometry";
+import type { Circle, Rect, Vec2 } from "../geometry";
 import { resolveCollisions } from "../collision";
 import { gatePose } from "./gate-motion";
 import { BEACH, onBridge, overWater, rideHeight, ROAD_WIDTH_HALF, shoreDistance } from "./island";
@@ -69,7 +69,7 @@ export const GATE_POSTS: readonly Circle[] = [-7.2, 7.2].map((across) => byGate(
 /** The door leaves where they hang right now. */
 function leaves(open: number): Circle[] {
   const { door } = gatePose(open, false), out: Circle[] = [];
-  for (const side of [-1, 1]) for (let r = LEAF_STEP; r <= LEAF; r += LEAF_STEP) out.push(byGate(side * (HINGE - r * Math.cos(door)), r * Math.sin(door), 0.1));
+  for (const side of [-1, 1]) for (let r = LEAF_STEP; r <= LEAF + 0.01; r += LEAF_STEP) out.push(byGate(side * (HINGE - r * Math.cos(door)), r * Math.sin(door), 0.1));
   return out;
 }
 
@@ -126,12 +126,11 @@ function railed(net: RoadNet, x: number, z: number, wasOnDeck: boolean) {
   return { x: hit.pos.x + ((x - hit.pos.x) * to) / off, z: hit.pos.z + ((z - hit.pos.z) * to) / off };
 }
 
-/** Keeps the bike on the island. */
-function holdOnLand(net: RoadNet, from: BikeState, bike: BikeState, dt: number): BikeState {
+/** The nearest spot on the island to where a move would end, on the same side of the bridge's rails. */
+export function dryLand(net: RoadNet, from: Vec2, { x, z }: Vec2): Vec2 {
   const deck = Math.abs(net.nearestOn("bridge", from.x, from.z).lateral) < ROAD_WIDTH_HALF;
-  let { x, z } = bike;
   for (let i = 0; i < 4; i++) ({ x, z } = ashore(net, ...pair(railed(net, x, z, deck))));
-  return pushed(bike, x, z, dt);
+  return { x, z };
 }
 const pair = (p: { x: number; z: number }): [number, number] => [p.x, p.z];
 
@@ -147,6 +146,16 @@ function swing(bike: BikeState, input: BikeInput, dt: number): BikeState {
 }
 
 
+/** Everything solid about the main gate, with its doors this far open. */
+export const gateSolids = (open: number): Circle[] => [...GATE_POSTS, ...leaves(open)];
+
+/** The main gate opens for whoever comes near at this speed, and always while `hold`. */
+export function stepGate(s: Pick<RideState, "gateOpen" | "gateWanted">, at: Vec2, speed: number, hold: boolean, dt: number) {
+  const away = Math.hypot(at.x - MAIN_GATE.x, at.z - MAIN_GATE.z), early = Math.abs(speed) * GATE_FORESIGHT;
+  const gateWanted = hold || away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
+  return { gateWanted, gateOpen: Math.min(1, Math.max(0, s.gateOpen + (gateWanted ? 1 : -1) * GATE_RATE * dt)) };
+}
+
 /** `hold` keeps the main gate open, as during a race. */
 export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input: BikeInput, rawDt: number, hold = false): RideState {
   const dt = Math.min(Math.max(rawDt, 0), BIKE.maxDt);
@@ -157,14 +166,13 @@ export function stepRide(net: RoadNet, obstacles: Obstacles, s: RideState, input
   let bike = stepBike(s.bike, input, dt, power);
   if (!s.air) bike = swing(bike, input, dt);
 
-  const away = Math.hypot(bike.x - MAIN_GATE.x, bike.z - MAIN_GATE.z), early = Math.abs(bike.v) * GATE_FORESIGHT;
-  const gateWanted = hold || away <= GATE_NEAR + early || (away < GATE_FAR + early && s.gateWanted);
-  const gateOpen = Math.min(1, Math.max(0, s.gateOpen + (gateWanted ? 1 : -1) * GATE_RATE * dt));
+  const { gateOpen, gateWanted } = stepGate(s, bike, bike.v, hold, dt);
 
-  const solid = away < GATE_NEAR ? [...GATE_POSTS, ...leaves(gateOpen), ...obstacles.circles] : obstacles.circles;
+  const solid = Math.hypot(bike.x - MAIN_GATE.x, bike.z - MAIN_GATE.z) < GATE_NEAR ? [...gateSolids(gateOpen), ...obstacles.circles] : obstacles.circles;
   const c = resolveCollisions(bike.x, bike.z, obstacles.rects, solid, ANYWHERE);
   if (c.hit) bike = pushed(bike, c.x, c.z, dt);
-  bike = holdOnLand(net, s.bike, bike, dt);
+  const kept = dryLand(net, s.bike, bike);
+  bike = pushed(bike, kept.x, kept.z, dt);
 
   const slope = slopeUnder(bike, under), floor = under(bike.x, bike.z);
   // Coming at a ramp from its side or its back, the wheels climb it quickly rather than at once.

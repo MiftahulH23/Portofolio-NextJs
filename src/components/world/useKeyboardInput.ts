@@ -12,7 +12,10 @@ const ARROW = /^Arrow/;
 /** Where the arrows choose or scroll. */
 const OWN_ARROWS = "input[type='radio'], [data-scrolls]";
 
-export function useKeyboardInput(input: BikeInput, handlers: { onBell(): void; onEscape(): void }, enabled: boolean) {
+/** Where letters are typed. */
+const TYPED = "input:not([type='radio'], [type='checkbox']), textarea, select";
+
+export function useKeyboardInput(input: BikeInput, handlers: { onBell(): void; onEscape(): void; onMount?(): void }, enabled: boolean) {
   useEffect(() => {
     const release = () => {
       (Object.keys(input) as (keyof BikeInput)[]).forEach((k) => (input[k] = false));
@@ -35,6 +38,8 @@ export function useKeyboardInput(input: BikeInput, handlers: { onBell(): void; o
         if (e.target instanceof Element && e.target.closest("button, a, input, textarea, select, [role='button']")) return;
         e.preventDefault();
         if (!e.repeat) handlers.onBell();
+      } else if (e.code === "KeyF" && !(e.target instanceof Element && e.target.closest(TYPED))) {
+        if (!e.repeat) handlers.onMount?.();
       } else if (e.code === "Escape") handlers.onEscape();
     };
     const up = (e: KeyboardEvent) => {

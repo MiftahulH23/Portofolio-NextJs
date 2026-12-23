@@ -18,3 +18,9 @@ describe("TouchControls", () => {
     expect(bikeInput.left).toBe(false);
   });
 });
+
+it("on foot the buttons say what they do there", () => {
+  renderWithLanguage(<TouchControls afoot />);
+  expect(screen.getByRole("button", { name: "Walk" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Wave" })).toBeInTheDocument();
+});

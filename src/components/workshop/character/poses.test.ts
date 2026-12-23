@@ -3,7 +3,7 @@ import { Vector3 } from "three";
 import { expect, test } from "vitest";
 import { gaitOf } from "@/world/workshop/gait";
 import { legPose } from "../Rider";
-import { GRIP_REACH, type Pose, ridePose, SOLE_ON_PEDAL, standPose, walkPose } from "./poses";
+import { blend, wavePose, GRIP_REACH, type Pose, ridePose, SOLE_ON_PEDAL, standPose, walkPose } from "./poses";
 
 const TURN = Array.from({ length: 48 }, (_, i) => i / 48);
 const end = (pose: Pose, part: keyof Pose, length: number) => new Vector3(0, -length, 0).applyQuaternion(pose[part].turn).add(pose[part].at);
@@ -58,4 +58,18 @@ test("feet follow the pedals and hands hold the grips", () => {
       expect(end(pose, `hand_${s}`, GRIP_REACH).distanceTo(grip)).toBeLessThan(0.03);
     }
   }
+});
+
+test("a wave lifts one hand over the head and brings it down again", () => {
+  const rest = standPose(0);
+  expect(wavePose(rest, 0.5).hand_r.at.y).toBeGreaterThan(rest.head.at.y + 0.1);
+  expect(wavePose(rest, 0.5).hand_l.at.y).toBe(rest.hand_l.at.y);
+  for (const t of [0, 1]) expect(wavePose(rest, t).hand_r.at.distanceTo(rest.hand_r.at)).toBeLessThan(1e-6);
+});
+
+test("a blend goes from one pose to the other", () => {
+  const a = standPose(0), b = ridePose(0, 0, false);
+  expect(blend(a, b, 0).foot_l.at.distanceTo(a.foot_l.at)).toBeLessThan(1e-6);
+  expect(blend(a, b, 1).foot_l.at.distanceTo(b.foot_l.at)).toBeLessThan(1e-6);
+  expect(blend(a, b, 0.5).torso.at.y).toBeCloseTo((a.torso.at.y + b.torso.at.y) / 2);
 });

@@ -54,16 +54,16 @@ export function carsOf(net: RoadNet, t: Train): Car[] {
 export const solidsOf = (net: RoadNet, t: Train): Circle[] =>
   carsOf(net, t).flatMap((c) => [-0.7, 0.7].map((d) => ({ x: c.x + Math.sin(c.turn) * d, z: c.z + Math.cos(c.turn) * d, r: 0.72 })));
 
-/** Moves the trains; `away` while a game wants them to stand still. Tells whether one rang. */
-export function stepTrains(net: RoadNet, trains: readonly Train[], bike: Obstacle, dt: number, away: boolean): boolean {
+/** Moves the trains around whoever and whatever is on the road; `away` while a game wants them to stand still. Tells whether one rang. */
+export function stepTrains(net: RoadNet, trains: readonly Train[], bike: Obstacle | readonly Obstacle[], dt: number, away: boolean): boolean {
   if (away) return false;
-  const lap = net.loop.length, on = net.nearestOn("loop", bike.x, bike.z);
+  const lap = net.loop.length, all = [bike].flat().map((o) => net.nearestOn("loop", o.x, o.z));
   let rang = false;
   for (const t of trains) {
     // From -lap/2 to lap/2, positive ahead of the engine.
-    const ahead = ((((on.s - t.s + lap / 2) % lap) + lap) % lap) - lap / 2;
-    const near = ahead > -LENGTH && ahead < 30 && Math.abs(on.lateral) < 8;
-    const blocked = near && ahead > 0 && ahead < SEES && Math.abs(on.lateral - t.side) < CLEARANCE;
+    const aheadOf = (s: number) => ((((s - t.s + lap / 2) % lap) + lap) % lap) - lap / 2;
+    const close = all.filter((on) => aheadOf(on.s) > -LENGTH && aheadOf(on.s) < 30 && Math.abs(on.lateral) < 8), near = close.length > 0;
+    const blocked = close.some((on) => aheadOf(on.s) > 0 && aheadOf(on.s) < SEES && Math.abs(on.lateral - t.side) < CLEARANCE);
     t.held = blocked ? t.held + dt : 0;
     if (!blocked) t.rang = false;
     else if (t.held > RINGS && !t.rang) rang = t.rang = true;
@@ -72,7 +72,7 @@ export function stepTrains(net: RoadNet, trains: readonly Train[], bike: Obstacl
 
     const ramp = rampBetween(t.s - 4, t.s + 26);
     const free = TRACKS.filter((side) => ramp === null || Math.abs(side - ramp) > RAMP_KEEPS);
-    const want = (t.round > 0 && free.filter((side) => Math.abs(side - on.lateral) > CLEARANCE + 0.25).sort((a, b) => Math.abs(a - t.side) - Math.abs(b - t.side))[0]) || free[0];
+    const want = (t.round > 0 && free.filter((side) => close.every((on) => Math.abs(side - on.lateral) > CLEARANCE + 0.25)).sort((a, b) => Math.abs(a - t.side) - Math.abs(b - t.side))[0]) || free[0];
 
     const queue = trains.some((o) => {
       const gap = (((o.s - t.s) % lap) + lap) % lap;

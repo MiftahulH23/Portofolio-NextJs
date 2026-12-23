@@ -7,7 +7,7 @@ import { arrowTurn, toMap } from "@/world/workshop/map-view";
 import { type AreaKey, AREAS } from "@/world/workshop/net";
 import { COURSE, START_LINE } from "@/world/workshop/race/course";
 import { ghostAt } from "@/world/workshop/race/ghost";
-import type { RideRef } from "./ride-ref";
+import { type RideRef, visitor } from "./ride-ref";
 import { AREA_COLORS } from "./shapes";
 import { useWorkshop } from "./useWorkshop";
 
@@ -136,7 +136,7 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       raf = requestAnimationFrame(draw);
       if (t - last < 1000 / 15) return;
       last = t;
-      const { bike } = ride.state, me = toMap(bike.x, bike.z, SIZE);
+      const at = visitor(ride), me = toMap(at.x, at.z, SIZE);
       g.clearRect(0, 0, SIZE, SIZE);
       g.drawImage(map, 0, 0);
       const { race, best } = ride;
@@ -150,9 +150,10 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       const { courier } = ride;
       if (courier && courier.phase !== "over") courier.stops.forEach((s, i) => !courier.done[i] && box(g, s));
       ride.lanterns.forEach((lit, i) => dot(g, { x: MACHINE.x + 26 * Math.sin((i * Math.PI) / 3), z: MACHINE.z + 26 * Math.cos((i * Math.PI) / 3) }, lit ? 9 : 6, lit ? GOLD : "#5d7680"));
+      if (ride.walk) dot(g, ride.state.bike, 9, "#c8423a");
       g.save();
       g.translate(me.mx, me.my);
-      g.rotate(arrowTurn(bike.heading));
+      g.rotate(arrowTurn(at.heading));
       g.beginPath();
       for (const [x, y] of [[0, -21], [14, 15], [0, 7], [-14, 15]]) g.lineTo(x, y);
       g.closePath();

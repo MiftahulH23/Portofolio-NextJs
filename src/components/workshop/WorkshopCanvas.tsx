@@ -52,11 +52,14 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, play, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, mount, play, type RideRef, ring, teleport, visitor } from "./ride-ref";
 import { Stats } from "./Stats";
+import { useReading } from "./use-reading";
+
+const onFoot = (ride: RideRef) => ride.walk !== null;
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"] } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; walk(): RideRef["walk"]; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout; trains(): RideRef["cars"]; robots(): RideRef["robots"] } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
@@ -91,11 +94,11 @@ function sound(was: Heard, { race, state, courier, lanterns, rang }: RideRef) {
 function Ride({ ride, onBell, onReady }: { ride: RideRef; onBell(): void; onReady(): void }) {
   // The on-screen buttons write to this same input.
   const input = bikeInput;
-  const handlers = useMemo(() => ({ onBell, onEscape: () => (worldStore.getState().card ? worldStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
+  const handlers = useMemo(() => ({ onBell, onMount: () => void mount(ride), onEscape: () => (worldStore.getState().card ? worldStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, walk: () => ride.walk, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout, trains: () => ride.cars, robots: () => ride.robots };
     return () => {
       delete window.__workshop;
     };
@@ -108,7 +111,7 @@ function Ride({ ride, onBell, onReady }: { ride: RideRef; onBell(): void; onRead
       const level = LEVEL_KEYS[["Digit1", "Digit2", "Digit3"].indexOf(e.code)];
       if (e.code === "KeyR" && ride.race) beginRace(ride);
       else if (e.code === "KeyR" && ride.courier) beginCourier(ride, true);
-      else if (level && !ride.race && atStart(ride.state.bike.x, ride.state.bike.z)) chooseLevel(ride, level);
+      else if (level && !ride.race && atStart(visitor(ride).x, visitor(ride).z)) chooseLevel(ride, level);
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
@@ -136,9 +139,11 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
   const [gl] = useState(() => rendererFor(onFail));
+  const afoot = useReading(ride, onFoot);
   const bell = useCallback(() => {
     ring(ride);
-    onBell();
+    // On foot it is a wave of the hand.
+    if (!ride.walk) onBell();
   }, [onBell, ride]);
   // Visited areas are kept when leaving the page; an open card is not.
   useEffect(() => () => worldStore.closeCard(), []);
@@ -206,7 +211,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
       <IslandMenu />
       <WorkshopCard />
       <SprintButton />
-      <TouchControls onBell={bell} />
+      <TouchControls onBell={bell} afoot={afoot} />
       {stats !== null && <output className="fixed left-3 top-16 z-30 rounded-md bg-[#2b2320]/85 px-3 py-1.5 font-mono text-xs text-[#fff5e0]">{stats}</output>}
     </>
   );

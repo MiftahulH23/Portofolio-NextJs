@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "three";
 import { footAt, gaitOf } from "@/world/workshop/gait";
+import { smoothstep } from "@/world/workshop/island";
 import { joint, legPose } from "../Rider";
 
 const SIDES = [["l", 1], ["r", -1]] as const;
@@ -75,4 +76,19 @@ export function ridePose(crank: number, v: number, gas: boolean, steer = 0): Pos
     return { ...leg(s, hip, foot, 0.12 + 0.14 * side * Math.cos(crank)), [`upperarm_${s}`]: { at: shoulder, turn: toward(shoulder, elbow) }, [`forearm_${s}`]: { at: elbow, turn: toward(elbow, wrist) }, [`hand_${s}`]: { at: wrist, turn: hand } };
   });
   return Object.assign(body, ...parts);
+}
+
+/** Each part on its way from one pose to another. */
+export function blend(a: Pose, b: Pose, t: number): Pose {
+  return Object.fromEntries((Object.keys(a) as Part[]).map((k) => [k, { at: a[k].at.clone().lerp(b[k].at, t), turn: a[k].turn.clone().slerp(b[k].turn, t) }])) as Pose;
+}
+
+/** The right hand raised and waved from side to side; `t` from 0 to 1 is the whole greeting. */
+export function wavePose(pose: Pose, t: number): Pose {
+  const up = smoothstep(0, 0.22, t) * (1 - smoothstep(0.8, 1, t)), shoulder = pose.upperarm_r.at;
+  const upper = about(Z, -1.75), lower = about(Z, -2.85 + 0.38 * Math.sin(t * Math.PI * 6));
+  const elbow = DOWN.clone().multiplyScalar(ARM).applyQuaternion(upper).add(shoulder), wrist = DOWN.clone().multiplyScalar(ARM).applyQuaternion(lower).add(elbow);
+  // The forearm turns about itself, so that the palm faces ahead.
+  const palm = lower.clone().multiply(about(Y, -Math.PI / 2));
+  return blend(pose, { ...pose, upperarm_r: { at: shoulder, turn: upper }, forearm_r: { at: elbow, turn: palm }, hand_r: { at: wrist, turn: palm.clone() } }, up);
 }

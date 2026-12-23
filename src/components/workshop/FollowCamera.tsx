@@ -4,13 +4,16 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type PerspectiveCamera, Vector3 } from "three";
 import { forward } from "@/world/bike";
-import { rideHeight, WATER_LEVEL } from "@/world/workshop/island";
+import { rideHeight, smoothstep, WATER_LEVEL } from "@/world/workshop/island";
 import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle } from "@/world/workshop/orbit";
 import { cardLift } from "./card-lift";
-import type { RideRef } from "./ride-ref";
+import { type RideRef, visitor } from "./ride-ref";
 
 const CLEARANCE = 1.2;
 /** While the puzzle is open on a wide screen the view goes up and widens, so the whole tower is in it. */
+/** On foot the camera comes down to the shoulders; it takes half a second to get there. */
+const RIDE_VIEW = { distance: 6.4, up: 3, look: 1.2, ahead: 5 }, FOOT_VIEW = { distance: 3.4, up: 1.95, look: 1.4, ahead: 2.4 }, MOVES = 0.5;
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const TOWER_VIEW = { up: 3, wider: 8 };
 
 function easeFov(cam: PerspectiveCamera, fov: number, dt: number) {
@@ -65,18 +68,20 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
   const orbit = useRef(createOrbit());
   useEffect(() => listenForDrag(canvas, orbit.current), [canvas]);
   const want = useRef(new Vector3()), look = useRef(new Vector3()), lookNow = useRef(new Vector3());
-  const first = useRef(true), lift = useRef(0), rush = useRef(0);
+  const first = useRef(true), lift = useRef(0), rush = useRef(0), foot = useRef(0);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
-    const { bike: b, y, pitch } = ride.state;
-    const f = forward(b.heading), v = Math.max(0, b.v), distance = 6.4 + v * 0.07, rise = -Math.sin(pitch);
+    const b = visitor(ride), { y } = b, pitch = ride.walk ? 0 : ride.state.pitch;
+    foot.current = Math.min(1, Math.max(0, foot.current + ((ride.walk ? 1 : -1) * dt) / MOVES));
+    const down = smoothstep(0, 1, foot.current), view = (k: keyof typeof RIDE_VIEW) => mix(RIDE_VIEW[k], FOOT_VIEW[k], down);
+    const f = forward(b.heading), v = Math.max(0, b.v), distance = view("distance") + v * 0.07, rise = -Math.sin(pitch);
     settle(orbit.current, dt, b.v);
     const tower = ride.flow !== null && size.width >= size.height ? TOWER_VIEW : { up: 0, wider: 0 };
-    const { side, back, ahead } = cameraSpot(orbit.current, distance, 5 + v * 0.2);
+    const { side, back, ahead } = cameraSpot(orbit.current, distance, view("ahead") + v * 0.2);
     const dx = f.z * side - f.x * back, dz = -f.z * back - f.x * side;
     const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.tall);
-    want.current.set(b.x + dx * room, y + 3 + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
-    look.current.set(b.x + f.x * ahead, y + 1.2 + tower.up + rise * ahead, b.z + f.z * ahead);
+    want.current.set(b.x + dx * room, y + view("up") + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
+    look.current.set(b.x + f.x * ahead, y + view("look") + tower.up + rise * ahead, b.z + f.z * ahead);
     if (first.current || camera.position.distanceTo(want.current) > 40) {
       camera.position.copy(want.current);
       lookNow.current.copy(look.current);

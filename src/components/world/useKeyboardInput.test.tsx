@@ -84,3 +84,14 @@ describe("useKeyboardInput", () => {
     }
   });
 });
+
+describe("F", () => {
+  it("gets off or on once per press, and not with the browser's shortcuts", () => {
+    const onMount = vi.fn();
+    renderHook(() => useKeyboardInput(fresh(), { onBell: vi.fn(), onEscape: vi.fn(), onMount }, true));
+    fireEvent.keyDown(window, { code: "KeyF" });
+    fireEvent.keyDown(window, { code: "KeyF", repeat: true });
+    fireEvent.keyDown(window, { code: "KeyF", ctrlKey: true });
+    expect(onMount).toHaveBeenCalledOnce();
+  });
+});

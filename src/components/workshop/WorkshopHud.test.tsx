@@ -7,7 +7,7 @@ import { AREAS } from "@/world/workshop/net";
 import { AREA_LINES } from "@/world/workshop/areas";
 import { COURSE, START_LINE, START_POSE } from "@/world/workshop/race/course";
 import { COUNTDOWN } from "@/world/workshop/race/race";
-import { advance, createRideRef, play, ring, teleport } from "./ride-ref";
+import { advance, beginRace, createRideRef, mount, play, ring, teleport } from "./ride-ref";
 import { WorkshopHud } from "./WorkshopHud";
 
 const env = vi.hoisted(() => ({ reduce: false }));
@@ -231,4 +231,34 @@ test("the rivals leave when the race is stopped", async () => {
   const ride = race();
   await userEvent.click(screen.getByRole("button", { name: "Stop" }));
   expect(ride.rivals).toEqual([]);
+});
+
+test("a button gets the rider off and on again, and the speed goes meanwhile", async () => {
+  const ride = show();
+  expect(screen.getByText("km/h")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Get off" }));
+  tick();
+  expect(ride.walk).not.toBeNull();
+  expect(screen.queryByText("km/h")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Get on" }));
+  tick();
+  expect(ride.walk).toBeNull();
+  expect(screen.getByText("km/h")).toBeInTheDocument();
+});
+
+test("during a race there is no getting off", () => {
+  const ride = show();
+  act(() => beginRace(ride));
+  tick();
+  expect(screen.queryByRole("button", { name: "Get off" })).toBeNull();
+});
+
+test("on foot the nearest area is the walker's, and Space is for waving", () => {
+  const ride = show();
+  teleport(ride, AREAS[4].x + 20, AREAS[4].z, 0);
+  mount(ride);
+  ride.walk = { ...ride.walk!, x: AREAS[4].x + 9, z: AREAS[4].z };
+  tick();
+  expect(screen.getByText("Education · 9 m")).toBeInTheDocument();
+  expect(screen.getByText("Press Space to wave and see what happens")).toBeInTheDocument();
 });

@@ -7,7 +7,7 @@ import { BackSide, Color, type DirectionalLight, Matrix4, type Mesh, ShaderMater
 import type { Tier } from "@/world/store";
 import { groundOf } from "@/world/workshop/layout";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
-import type { RideRef } from "../ride-ref";
+import { type RideRef, visitor } from "../ride-ref";
 import { noiseTexture } from "./look";
 
 /** Low, to the south, so shadows fall long. */
@@ -71,8 +71,8 @@ export function Evening({ ride, tier }: { ride: RideRef; tier: Tier }) {
     shadow.map = null;
   }, [tier]);
   useFrame(() => {
-    const { bike, y } = ride.state;
-    if (sun.current) followSun(sun.current, bike.x + Math.sin(bike.heading) * 14, y, bike.z + Math.cos(bike.heading) * 14);
+    const { x, y, z, heading } = visitor(ride);
+    if (sun.current) followSun(sun.current, x + Math.sin(heading) * 14, y, z + Math.cos(heading) * 14);
   });
   return (
     <>

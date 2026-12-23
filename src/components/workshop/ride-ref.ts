@@ -1,7 +1,8 @@
 import { worldStore } from "@/world/store";
 import type { Object3D } from "three";
 import { en } from "@/content/en";
-import { BIKE, type BikeInput } from "@/world/bike";
+import { BIKE, type BikeInput, type BikeState } from "@/world/bike";
+import type { Circle } from "@/world/geometry";
 import { asleep, createAreaTracker, hears, type Life, stepLife, stepShow } from "@/world/workshop/areas";
 import { rideHeight } from "@/world/workshop/island";
 import { createLayout, type Layout } from "@/world/workshop/layout";
@@ -18,13 +19,25 @@ import { atLake, FETE_SECONDS, lanternsLit, NOTICE_SECONDS } from "@/world/works
 import { createRivals, jostle, type LevelKey, progressOf, type Rival, stepRivals } from "@/world/workshop/race/rivals";
 import { createSettings, type Settings } from "@/world/workshop/race/settings";
 import { allowed, type Race, startRace, stepRace } from "@/world/workshop/race/race";
-import { createRide, MAIN_GATE, type RideState, stepRide } from "@/world/workshop/ride";
+import { createRide, gateSolids, MAIN_GATE, type Obstacles, type RideState, stepGate, stepRide } from "@/world/workshop/ride";
+import { bikeSpotNear, spotBeside, stepWalk, type Walker } from "@/world/workshop/walk";
 import { createRobots, hail, type Robot, robotAt, robotSolid, stepRobots } from "@/world/workshop/traffic/robots";
 import { type Car, carsOf, createTrains, park, solidsOf, stepTrains, type Train } from "@/world/workshop/traffic/trains";
 
 /** Mutable on purpose: advanced once per frame, and only read by the renderers. */
 export interface RideRef {
-  net: RoadNet; layout: Layout; state: RideState; life: Life; show: Life;
+  net: RoadNet; layout: Layout; state: RideState;
+  /** The visitor on foot, or null in the saddle; the bike then stands where `state` has it. */
+  walk: Walker | null;
+  /** Braking to get off. */
+  wantsOff: boolean;
+  /** Keys held since before getting off or on, which count again once let go. */
+  stale: Set<keyof BikeInput>;
+  /** What was held down in the last frame. */
+  held: readonly (keyof BikeInput)[];
+  /** What is left of a wave of the hand, 1 to 0. */
+  wave: number;
+  life: Life; show: Life;
   /** Machines whose bell has been rung. */
   played: Set<AreaKey>;
   race: Race | null;
@@ -59,9 +72,14 @@ const lanternsOf = ({ settings, log, flowLog }: Pick<RideRef, "settings" | "log"
 export function createRideRef(): RideRef {
   const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf), trains = createTrains(net);
   return {
-    net, state, layout, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, walk: null, wantsOff: false, stale: new Set(), held: [], wave: 0, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), trains, robots: createRobots(net, layout), cars: trains.map((t) => carsOf(net, t)), rang: false, notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
+}
+
+/** Where the visitor is, riding or on foot. */
+export function visitor({ walk, state: { bike, y } }: RideRef): { x: number; y: number; z: number; heading: number; v: number } {
+  return walk ?? { x: bike.x, y, z: bike.z, heading: bike.heading, v: bike.v };
 }
 
 const racing = ({ race }: RideRef) => race !== null && race.phase !== "over";
@@ -100,29 +118,104 @@ function tend(ride: RideRef, dt: number) {
   if (ride.feteDue && !busy(ride)) celebrate(ride);
 }
 
+const WAVE_SECONDS = 1.2;
 /** The bike notices trains and robots only this near; the gate opens for a train at this distance. */
 const TOUCHES = 12, GATE_FOR_TRAIN = 13, HEARD = 45;
 const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 /** What stops the bike: everything that stands on the island, and whatever drives by. */
-function obstaclesNow({ net, layout, state: { bike }, trains, robots, cars }: RideRef) {
-  const moving = [...trains.flatMap((t, i) => (apart(cars[i][1], bike) < TOUCHES ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), bike) < TOUCHES ? [robotSolid(r)] : []))];
+function obstaclesNow(ride: RideRef) {
+  const { net, layout, trains, robots, cars } = ride, at = visitor(ride);
+  const moving = [...trains.flatMap((t, i) => (apart(cars[i][1], at) < TOUCHES ? solidsOf(net, t) : [])), ...robots.flatMap((r) => (apart(robotAt(r), at) < TOUCHES ? [robotSolid(r)] : []))];
   return moving.length ? { ...layout.obstacles, circles: [...layout.obstacles.circles, ...moving] } : layout.obstacles;
 }
 /** Trains and robots go about; during a game the trains stand on their sidings. */
 function traffic(ride: RideRef, dt: number, away: boolean) {
-  const { bike } = ride.state;
-  ride.rang = stepTrains(ride.net, ride.trains, bike, dt, away) && ride.cars.some(([engine]) => apart(engine, bike) < HEARD);
+  const at = visitor(ride);
+  ride.rang = stepTrains(ride.net, ride.trains, ride.walk ? [at, ride.state.bike] : at, dt, away) && ride.cars.some(([engine]) => apart(engine, at) < HEARD);
   ride.cars = ride.trains.map((t) => carsOf(ride.net, t));
-  stepRobots(ride.robots, bike, dt);
+  stepRobots(ride.robots, at, dt);
 }
 
 const HANDS_OFF: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
 
-export function advance(ride: RideRef, input: BikeInput, dt: number) {
+const KEYS = Object.keys(HANDS_OFF) as (keyof BikeInput)[];
+/** What is held down, without the keys still held from before getting off or on. */
+function fresh(ride: RideRef, input: BikeInput): BikeInput {
+  const { stale } = ride;
+  ride.held = KEYS.filter((k) => input[k]);
+  for (const k of stale) if (!input[k]) stale.delete(k);
+  if (!stale.size) return input;
+  return Object.fromEntries(KEYS.map((k) => [k, input[k] && !stale.has(k)])) as unknown as BikeInput;
+}
+
+const PARKED = { from: [-0.6, 0, 0.6], r: 0.25, lean: -0.13, slow: 1 };
+/** What a parked bike takes up. */
+const parked = ({ x, z, heading }: BikeState): Circle[] => PARKED.from.map((d) => ({ x: x + Math.sin(heading) * d, z: z + Math.cos(heading) * d, r: PARKED.r }));
+/** Everything in a walker's way but the bike. */
+function aroundWalker(ride: RideRef): Obstacles {
+  const { rects, circles } = obstaclesNow(ride);
+  return { rects, circles: [...circles, ...gateSolids(ride.state.gateOpen)] };
+}
+
+function getOff(ride: RideRef) {
+  const { bike, y } = ride.state, spot = spotBeside(ride.net, aroundWalker(ride), bike);
+  ride.wantsOff = false;
+  if (!spot) return false;
+  ride.walk = { ...spot, y, heading: bike.heading, v: 0, phase: 0 };
+  ride.state = { ...ride.state, bike: { ...bike, v: 0, steer: 0 } };
+  ride.stale = new Set(ride.held);
+  return true;
+}
+const REACH = 3;
+/** Back in the saddle; a bike further off than a few steps comes to the walker. */
+function getOn(ride: RideRef, w: Walker) {
+  if (apart(w, ride.state.bike) > REACH) {
+    const spot = bikeSpotNear(ride.net, aroundWalker(ride), w);
+    if (!spot) return false;
+    teleport(ride, spot.x, spot.z, spot.heading);
+  }
+  ride.walk = null;
+  ride.stale = new Set(ride.held);
+  return true;
+}
+
+export const canMount = (ride: RideRef) => !busy(ride);
+/** Gets off the bike, braking first at speed, or back on it. Tells which, or null when it can't be done here. */
+export function mount(ride: RideRef): "off" | "on" | "braking" | null {
+  if (busy(ride)) return null;
+  if (ride.walk) return getOn(ride, ride.walk) ? "on" : null;
+  if (ride.state.air || Math.abs(ride.state.bike.v) > PARKED.slow) {
+    ride.wantsOff = true;
+    ride.stale = new Set(ride.held);
+    return "braking";
+  }
+  return getOff(ride) ? "off" : null;
+}
+/** Steps on foot, while the bike leans on its stand. */
+function stroll(ride: RideRef, w: Walker, input: BikeInput, dt: number, hold: boolean) {
+  const { bike } = ride.state, { rects, circles } = aroundWalker(ride);
+  ride.walk = stepWalk(ride.net, { rects, circles: [...circles, ...parked(bike)] }, w, input, dt);
+  ride.state = { ...ride.state, ...stepGate(ride.state, ride.walk, ride.walk.v, hold, dt), bike: { ...bike, v: 0, lean: bike.lean + (PARKED.lean - bike.lean) * Math.min(1, dt * 8) } };
+}
+/** Brakes for getting off, unless the rider pedals on. */
+function slowing(ride: RideRef, input: BikeInput): BikeInput {
+  if (input.gas) ride.wantsOff = false;
+  if (!ride.wantsOff) return input;
+  const { v } = ride.state.bike;
+  return { ...HANDS_OFF, brake: v > 0, gas: v < -PARKED.slow, left: input.left, right: input.right };
+}
+
+export function advance(ride: RideRef, held: BikeInput, dt: number) {
+  const input = slowing(ride, fresh(ride, held));
   const raced = racing(ride), keys = ride.flow ? HANDS_OFF : tired(ride.courier, allowed(ride.race, input)), on = busy(ride);
-  ride.state = stepRide(ride.net, obstaclesNow(ride), ride.state, keys, dt, on || ride.cars.some((cars) => cars.some((c) => apart(c, MAIN_GATE) < GATE_FOR_TRAIN)));
+  const hold = on || ride.cars.some((cars) => cars.some((c) => apart(c, MAIN_GATE) < GATE_FOR_TRAIN));
+  if (ride.walk) stroll(ride, ride.walk, input, Math.min(dt, BIKE.maxDt), hold);
+  else {
+    ride.state = stepRide(ride.net, obstaclesNow(ride), ride.state, keys, dt, hold);
+    if (ride.wantsOff && !ride.state.air && Math.abs(ride.state.bike.v) <= PARKED.slow) getOff(ride);
+  }
   if (ride.rivals.length) race(ride, dt);
-  const { bike: { x, z, heading, v }, y, air } = ride.state, step = Math.min(dt, BIKE.maxDt);
+  const { x, y, z, heading, v } = visitor(ride), { air } = ride.state, step = Math.min(dt, BIKE.maxDt);
   ride.sprinting = keys.boost && keys.gas && v > 2;
   const ahead = ride.rivals.filter((r) => r.finished !== null).length;
   ride.race = stepRace(ride.race, { x, y, z, heading, air, sprinting: ride.sprinting, ahead }, dt, ride.best);
@@ -130,6 +223,7 @@ export function advance(ride: RideRef, input: BikeInput, dt: number) {
   if (!ride.race) ride.rivals = [];
   ride.courier = stepCourier(ride.courier, { x, z, v, air, sprinting: ride.sprinting }, dt, ride.log);
   traffic(ride, step, racing(ride) || delivering(ride.courier));
+  ride.wave = Math.max(0, ride.wave - step / WAVE_SECONDS);
   ride.life = stepLife(ride.life, x, z, step);
   ride.show = stepShow(ride.show, step);
   tend(ride, step);
@@ -196,7 +290,7 @@ export function storeysLit({ flow, flowLog }: RideRef) {
 
 /** Starts the show of the machine nearby. */
 function wake(ride: RideRef) {
-  const { x, z } = ride.state.bike, key = hears(x, z);
+  const { x, z } = visitor(ride), key = hears(x, z);
   if (!key) return false;
   ride.played.add(key);
   // A show under way is left to finish.
@@ -204,16 +298,17 @@ function wake(ride: RideRef) {
   return true;
 }
 
-/** The bell: robots greet it and the machine nearby puts on its show. It never starts a game. */
+/** The bell, or on foot a wave: robots greet it and the machine nearby puts on its show. It never starts a game. */
 export function ring(ride: RideRef): "show" | null {
-  hail(ride.robots, ride.state.bike);
+  if (ride.walk) ride.wave = 1;
+  hail(ride.robots, visitor(ride));
   return !busy(ride) && wake(ride) ? "show" : null;
 }
 
 /** Starts what is on offer here: the race, a delivery, the puzzle, or the celebration once more. Tells which. */
 export function play(ride: RideRef): "race" | "courier" | "flow" | "fete" | null {
   if (busy(ride)) return null;
-  const { x, z } = ride.state.bike;
+  const { x, z } = visitor(ride);
   if (atStart(x, z)) {
     beginRace(ride);
     return "race";
@@ -232,7 +327,11 @@ export function play(ride: RideRef): "race" | "courier" | "flow" | "fete" | null
   return "fete";
 }
 
+/** Puts the visitor somewhere, on the bike. */
 export function teleport(ride: RideRef, x: number, z: number, heading: number) {
+  ride.walk = null;
+  ride.wantsOff = false;
+  ride.wave = 0;
   ride.state = { ...ride.state, y: rideHeight(ride.net, x, z), air: 0, rise: 0, bike: { ...ride.state.bike, x, z, heading, v: 0, steer: 0, lean: 0 } };
 }
 
