@@ -103,8 +103,8 @@ test("riding on the grass along the road, the camera keeps its distance", () => 
 
 test("an area with a machine has no building site left, but is still furnished", () => {
   const bare = createLayout(net), g = reserved[0], on = (l: typeof layout) => l.things.filter((t) => Math.hypot(t.x - g.x, t.z - g.z) < g.r);
-  expect(on(bare).some((t) => t.kind === "crane")).toBe(true);
-  expect(on(layout).some((t) => ["crane", "scaffold", "barrier"].includes(t.kind))).toBe(false);
+  expect(on(bare).some((t) => t.kind === "scaffold")).toBe(true);
+  expect(on(layout).some((t) => ["scaffold", "barrier"].includes(t.kind))).toBe(false);
   expect(on(layout).length).toBeGreaterThanOrEqual(14);
   expect(solids.filter((s) => s.owner === "machine")).toHaveLength(Object.keys(machineSolids(en)).length);
 });
@@ -121,6 +121,6 @@ test("machines stand on level ground, facing the road", () => {
 test("nothing bulky stands between the road and a machine", () => {
   for (const g of reserved) for (const t of things) {
     const dx = t.x - g.x, dz = t.z - g.z, d = Math.hypot(dx, dz);
-    if (d < g.r && ["crates", "pipes", "logs", "cart"].includes(t.kind)) expect((Math.sin(g.turn) * dx + Math.cos(g.turn) * dz) / d, t.kind).toBeLessThan(0.65);
+    if (d < g.r && ["crates", "logs", "cart"].includes(t.kind)) expect((Math.sin(g.turn) * dx + Math.cos(g.turn) * dz) / d, t.kind).toBeLessThan(0.65);
   }
 });

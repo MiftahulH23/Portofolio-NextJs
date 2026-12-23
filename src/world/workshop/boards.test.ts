@@ -39,7 +39,7 @@ test("a board that finds no room says so", () => {
 });
 
 test("no tree or building hides a board from riders on the road, from either side", () => {
-  const wide: Record<string, number> = { round: 1.7, pine: 1.6, house: 3.5, factory: 6, waterTower: 3, windmill: 2.5 };
+  const wide: Record<string, number> = { round: 1.7, pine: 1.6, house: 3.5, waterTower: 3, windmill: 2.5 };
   for (const b of boards) {
     const { s } = net.nearestOn("loop", b.x, b.z);
     for (const d of [-30, -20, -12, 12, 20, 30]) {

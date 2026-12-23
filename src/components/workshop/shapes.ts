@@ -17,40 +17,6 @@ function gearOutline(teeth: number, radius: number): [number, number][] {
   });
 }
 
-function factory(b: Batch) {
-  b.box(BRICK, [21.6, 4.4, 12.6], [0, -1.3, 0]).box(CREAM, [21, 5.6, 12], [0, 3.6, 0]);
-  for (const x of [-10.5, -3.5, 3.5, 10.5]) b.box(GREEN, [0.5, 5.7, 12.3], [x, 3.65, 0]);
-  b.box(GREEN, [21.4, 0.4, 12.4], [0, 6.4, 0]);
-  // Saw-tooth roof with a glazed upright on each tooth
-  for (const x of [-10.5, -3.5, 3.5]) {
-    b.extrude(RED, [[0, 0], [7, 0], [0, 3.2]], 12.8, [x, 6.6, -6.4]);
-    b.box(GLASS, [0.12, 2.2, 11.4], [x - 0.04, 8, 0]);
-    for (let z = -5.7; z <= 5.7; z += 1.9) b.box(GREEN, [0.2, 2.5, 0.16], [x - 0.06, 8, z]);
-    b.box(GREEN, [0.26, 0.22, 12.8], [x - 0.04, 9.75, 0]);
-  }
-  // Double doors under a striped awning
-  b.box(GREEN, [5.8, 4.7, 0.3], [0, 2.9, 6]).box(WOOD, [5.2, 4.3, 0.34], [0, 2.75, 6.05]).box(DARK_WOOD, [0.1, 4.3, 0.4], [0, 2.75, 6.05]);
-  for (const x of [-1.3, 1.3]) {
-    b.box(RED, [2.4, 0.26, 0.42], [x, 1.2, 6.06]).box(RED, [2.4, 0.26, 0.42], [x, 4.3, 6.06]);
-    b.box(RED, [3.9, 0.24, 0.4], [x, 2.75, 6.06], [0, 0, x > 0 ? 0.92 : -0.92]);
-    b.cylinder(BRASS, [0.09, 0.09, 0.9], [Math.sign(x) * 0.32, 2.6, 6.42]);
-  }
-  for (let i = 0; i < 9; i++) b.box(i % 2 ? CREAM : RED, [0.78, 0.1, 1.9], [(i - 4) * 0.78, 5.35, 6.9], [0.42, 0, 0]);
-  b.extrude(MUSTARD, gearOutline(14, 1.15), 0.24, [0, 7.35, 6.35]).cylinder(GREEN, [0.42, 0.42, 0.34], [0, 7.35, 6.5], [Math.PI / 2, 0, 0]);
-  for (const x of [-7, 7]) {
-    b.box(GREEN, [4, 2.9, 0.3], [x, 3.5, 6]).box(GLASS, [3.6, 2.5, 0.36], [x, 3.5, 6]);
-    for (const dx of [-0.9, 0, 0.9]) b.box(CREAM, [0.1, 2.5, 0.42], [x + dx, 3.5, 6]);
-    b.box(CREAM, [3.6, 0.1, 0.42], [x, 3.5, 6]).box(WOOD, [4.4, 0.2, 0.7], [x, 1.95, 6.2]);
-  }
-  // Chimney and the pipe that feeds it
-  b.cylinder(BRICK, [0.95, 1.35, 15], [7.5, 7.5, -4], undefined, 20);
-  for (const y of [9.5, 13.8]) b.cylinder(CREAM, [1.16 - (y - 9.5) * 0.03, 1.2 - (y - 9.5) * 0.03, 0.5], [7.5, y, -4], undefined, 20);
-  b.cylinder(BRASS, [1.2, 1.05, 0.5], [7.5, 15.1, -4], undefined, 20);
-  b.cylinder(BRASS, [0.2, 0.2, 5], [9.6, 3.4, 6.5]).cylinder(BRASS, [0.2, 0.2, 3.2], [8, 5.9, 6.5], [0, 0, Math.PI / 2]);
-  for (const y of [1.6, 3.6, 5.4]) b.cylinder(STEEL, [0.32, 0.32, 0.16], [9.6, y, 6.5]);
-}
-
-
 function waterTower(b: Batch) {
   for (const x of [-2.1, 2.1]) for (const z of [-2.1, 2.1]) b.box(GREEN, [0.32, 8.4, 0.32], [x, 4.2, z]).box(STONE, [0.9, 1.6, 0.9], [x, -0.5, z]);
   for (const y of [2.6, 5.4]) for (const s of [-2.1, 2.1]) b.box(GREEN, [4.4, 0.2, 0.2], [0, y, s]).box(GREEN, [0.2, 0.2, 4.4], [s, y, 0]);
@@ -122,23 +88,6 @@ export function sails(b: Batch) {
   }
 }
 
-/** A tower crane for the building sites. */
-function crane(b: Batch, _: number, fine: boolean) {
-  const H = 15, S = 0.75;
-  b.box(STONE, [3, 1.6, 3], [0, -0.3, 0]);
-  for (const x of [-S, S]) for (const z of [-S, S]) b.box(MUSTARD, [0.18, H, 0.18], [x, H / 2, z]);
-  for (let y = 1.5; y < H; y += 1.5) for (const s of [-S, S]) {
-    b.box(MUSTARD, [S * 2, 0.1, 0.1], [0, y, s]).box(MUSTARD, [0.1, 0.1, S * 2], [s, y, 0]);
-    if (fine) b.box(MUSTARD, [0.08, 2.1, 0.08], [0, y - 0.75, s], [0, 0, 0.78]).box(MUSTARD, [0.08, 2.1, 0.08], [s, y - 0.75, 0], [0.78, 0, 0]);
-  }
-  b.box(RED, [2, 1.7, 2], [0, H + 0.85, 0]).box(GLASS, [1.6, 0.9, 2.1], [0, H + 1, 0.05]).box(MUSTARD, [0.3, 3.4, 0.3], [0, H + 3.2, 0]);
-  for (const s of [-0.5, 0.5]) b.box(MUSTARD, [0.14, 0.14, 17], [s, H + 1.9, 4]);
-  b.box(MUSTARD, [0.14, 0.14, 12.5], [0, H + 2.7, 6]);
-  for (let z = -4; z <= 12; z += 1.3) b.box(MUSTARD, [1, 0.08, 0.08], [0, H + 1.9, z]);
-  b.box(STONE, [1.7, 1.5, 1.6], [0, H + 1.5, -4]).cylinder(STEEL, [0.04, 0.04, 6.5], [0, H - 1.4, 9.5], undefined, 5);
-  b.box(BRASS, [0.4, 0.6, 0.4], [0, H - 4.8, 9.5]).box(WOOD, [1.7, 0.9, 1.2], [0, H - 5.9, 9.5]);
-}
-
 function scaffold(b: Batch) {
   for (const x of [-2.4, 0, 2.4]) for (const z of [-0.9, 0.9]) b.cylinder(STEEL, [0.07, 0.07, 6.6], [x, 2.9, z], undefined, 6);
   for (const y of [2, 4.1]) {
@@ -173,13 +122,6 @@ function crates(b: Batch, _: number, fine: boolean) {
   crate(b, 0.9, -0.1, -0.2, 1.2, -0.2, fine);
   crate(b, -0.5, 1.4, 0, 1, 0.5, fine);
   b.cylinder(BLUE, [0.42, 0.42, 1.1], [0.7, 0.5, 1.1], undefined, 12).cylinder(BRASS, [0.45, 0.45, 0.1], [0.7, 0.75, 1.1], undefined, 12);
-}
-
-function pipes(b: Batch) {
-  for (const [x, y] of [[-0.9, 0.42], [0, 0.42], [0.9, 0.42], [-0.45, 1.2], [0.45, 1.2], [0, 1.98]]) {
-    b.cylinder(BLUE, [0.43, 0.43, 5], [x, y, 0], [FLAT, 0, 0], 12).cylinder(0x1f3f58, [0.33, 0.33, 5.04], [x, y, 0], [FLAT, 0, 0], 10);
-  }
-  for (const z of [-1.7, 1.7]) for (const x of [-1.45, 1.45]) b.box(DARK_WOOD, [0.18, 1.6, 0.18], [x, 0.5, z]);
 }
 
 function logs(b: Batch) {
@@ -243,5 +185,5 @@ const flowers: Draw = (b, tint) => {
 export type Plant = "round" | "pine" | "bush" | "tuft";
 export const isPlant = (kind: ThingKind): kind is Plant => kind === "round" || kind === "pine" || kind === "bush" || kind === "tuft";
 export const DRAW: Record<Exclude<ThingKind, Plant>, Draw> = {
-  factory, house, windmill, waterTower, crane, scaffold, pier, crates, pipes, logs, cart, bench, barrier, lamp, sign, rock, flowers,
+  house, windmill, waterTower, scaffold, pier, crates, logs, cart, bench, barrier, lamp, sign, rock, flowers,
 };

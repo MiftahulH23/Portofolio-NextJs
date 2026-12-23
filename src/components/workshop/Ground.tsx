@@ -21,7 +21,7 @@ function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
   const g = new PlaneGeometry(AREA, AREA, Math.round(AREA / cell), Math.round(AREA / cell)).rotateX(-Math.PI / 2);
   const pos = g.getAttribute("position") as BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
-  const yards = [...reserved.map((r) => ({ ...r, r: r.r - 1 })), ...things.filter((t) => t.kind === "house" || t.kind === "factory").map((t) => ({ x: t.x, z: t.z, r: t.kind === "house" ? 6.5 : 15 }))];
+  const yards = [...reserved.map((r) => ({ ...r, r: r.r - 1 })), ...things.filter((t) => t.kind === "house").map((t) => ({ x: t.x, z: t.z, r: 6.5 }))];
   const c = new Color(), [dry, lush, deep, verge, sand, rock, dirt] = [0x78803a, 0x5d7434, 0x48632c, 0x86734c, 0xb39c72, 0x7d7266, 0x8c7450].map((v) => new Color(v));
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);

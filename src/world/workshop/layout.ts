@@ -1,29 +1,31 @@
 import type { Circle } from "../geometry";
 import { between, mulberry32, pick, type Rand } from "../random";
 import { type Board, BOARD, placeBoards } from "./boards";
-import { type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
+import { groundHeight, type MachineGround, machineGrounds, onBridge, shoreDistance } from "./island";
 import { MILL, type Mill, millSpot } from "./mill";
 import { type AreaKey, AREAS, beside, type RoadId, type RoadNet } from "./net";
 import { COURSE } from "./race/course";
 import { pointAt } from "./road";
 import { GATE_POSTS, MAIN_GATE, type Obstacles } from "./ride";
+import { areaPavements, buildingsOf, centrePavements, from, PAVEMENT, pavementGap, type Village, YARD } from "./village";
 
 export type ThingKind =
-  | "factory" | "house" | "windmill" | "waterTower" | "crane" | "scaffold" | "pier"
-  | "crates" | "pipes" | "logs" | "cart" | "bench" | "barrier" | "lamp" | "sign"
+  | "house" | "windmill" | "waterTower" | "scaffold" | "pier"
+  | "crates" | "logs" | "cart" | "bench" | "barrier" | "lamp" | "sign"
   | "round" | "pine" | "rock" | "bush" | "flowers" | "tuft";
 /** `tint` picks a colour or variant; for a sign it is the area's index. */
-export interface Thing { kind: ThingKind; x: number; z: number; turn: number; scale: number; tint: number }
+export interface Thing { kind: ThingKind; x: number; z: number; turn: number; scale: number; tint: number; /** A house of wood, on posts. */ stilts?: true }
 export interface Fence { road: RoadId; from: number; to: number; side: 1 | -1 }
 export interface Layout {
   things: Thing[];
   boards: Board[];
   mill: Mill;
+  village: Village;
   fences: Fence[];
   /** Kept free for the machines of areas 2 to 6. */
   reserved: readonly MachineGround[];
   /** What stops the bike, grouped by the thing it belongs to. */
-  solids: { owner: "site" | "machine" | "board" | "mill" | "arch" | "fence" | ThingKind; circles: Circle[] }[];
+  solids: { owner: "site" | "machine" | "board" | "mill" | "arch" | "fence" | "village" | ThingKind; circles: Circle[] }[];
   obstacles: Obstacles;
   /** The part of the obstacles that can hide the rider from the camera. */
   tall: Circle[];
@@ -32,20 +34,20 @@ export interface Layout {
 /** The machine's ground in this area. */
 export const groundOf = ({ reserved }: Pick<Layout, "reserved">, area: AreaKey) => reserved[AREAS.findIndex((a) => a.key === area) - 1];
 
-const TALL: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "waterTower", "crane", "scaffold", "sign", "round", "pine"]);
+const TALL: ReadonlySet<ThingKind> = new Set(["house", "windmill", "waterTower", "scaffold", "sign", "round", "pine"]);
 
 /** Buildings and other landmarks that fill the view. */
-export const BIG: ReadonlySet<ThingKind> = new Set(["factory", "house", "windmill", "waterTower", "crane"]);
+export const BIG: ReadonlySet<ThingKind> = new Set(["house", "windmill", "waterTower"]);
 export const FENCE_OFFSET = 9, FENCE_POST = 3;
 
 /** How far from its middle a tall thing hides what is behind it, at scale 1. */
-const HIDES: Partial<Record<ThingKind, number>> = { round: 2.2, pine: 1.9, house: 5, factory: 13, waterTower: 3.8, windmill: 3.4 };
+const HIDES: Partial<Record<ThingKind, number>> = { round: 2.2, pine: 1.9, house: 5, waterTower: 3.8, windmill: 3.4 };
 
 /** Solid circles as [to the left, forward, radius] at scale 1. Kinds without an entry can be ridden through. */
 const row = (half: number, r: number, n: number): [number, number, number][] => Array.from({ length: n }, (_, i) => [-half + (2 * half * i) / (n - 1), 0, r]);
 const SOLID: Partial<Record<ThingKind, [number, number, number][]>> = {
-  factory: row(6.4, 6.9, 5), house: row(1, 3.6, 2), windmill: [[0, 0, 2.6]], waterTower: [[0, 0, 3.2]], crane: [[0, 0, 1.7]], scaffold: row(2, 1.5, 4),
-  crates: [[0, 0, 1.9]], pipes: row(0, 1, 2).map((_, i) => [0, i ? 1.6 : -1.6, 1.7]), logs: [[0, -1.2, 1.5], [0, 1.2, 1.5]], cart: [[0, 0, 1.7]], bench: row(0.8, 0.5, 3), barrier: row(1.3, 0.25, 5),
+  house: row(1, 3.6, 2), windmill: [[0, 0, 2.6]], waterTower: [[0, 0, 3.2]], scaffold: row(2, 1.5, 4),
+  crates: [[0, 0, 1.9]], logs: [[0, -1.2, 1.5], [0, 1.2, 1.5]], cart: [[0, 0, 1.7]], bench: row(0.8, 0.5, 3), barrier: row(1.3, 0.25, 5),
   lamp: [[0, 0, 0.35]], sign: row(1.6, 0.35, 6), round: [[0, 0, 0.45]], pine: [[0, 0, 0.45]], rock: [[0, 0, 1]],
 };
 /** Half as thick as the foot of an arch's post. */
@@ -105,10 +107,20 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
   taken.push(...house);
   tall.push(...house);
 
+  const buildings = buildingsOf(net), mosque = buildings.find((b) => b.kind === "mosque")!;
+  for (const { circles } of buildings) {
+    solids.push({ owner: "village", circles });
+    taken.push(...circles);
+    tall.push(...circles);
+  }
+  const pavements = centrePavements(net, taken, buildings);
+
   const fits = (t: { x: number; z: number }, circles: Circle[], onSite: boolean) => {
     const soft = circles.length === 0;
     if (!onSite && reserved.some((g) => Math.hypot(t.x - g.x, t.z - g.z) < g.r + (soft ? 0 : 0.5))) return false;
     if (Math.hypot(t.x - MAIN_GATE.x, t.z - MAIN_GATE.z) < 12) return false;
+    // The mosque's yard and the pavements stay clear.
+    if ((soft ? [{ ...t, r: 0.3 }] : circles).some((c) => Math.hypot(c.x - mosque.x, c.z - mosque.z) < YARD + c.r + 0.1 || pavementGap(pavements, c.x, c.z) < PAVEMENT / 2 + c.r + 0.15)) return false;
     if (soft) {
       return Math.abs(net.nearest(t.x, t.z).lateral) > 7.4 && shoreDistance(t.x, t.z) > 4 && taken.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > c.r + 0.8);
     }
@@ -173,8 +185,9 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     }
   }
 
+  pavements.push(...areaPavements(net, taken, pavements));
+
   const lap = net.loop.length;
-  for (const at of [0.045, 0.6]) along("factory", lap * at, 20, 27);
   along("waterTower", lap * 0.2, 14, 26);
   for (const at of [0.41, 0.79]) along("windmill", lap * at, 13, 24);
   for (let i = 0; i < 17; i++) along("house", (lap * (i + 0.5)) / 17, 13.5, 20, between(r, 0.95, 1.2));
@@ -185,7 +198,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     if (machines[AREAS[i + 1].key]) {
       // The yard round a finished machine: its stores and somewhere to sit and watch.
       for (let k = 0; k < 16; k++) {
-        const kind = (["bench", "crates", "lamp", "pipes", "cart", "bench", "logs", "crates"] as const)[k % 8], a = i + k * 0.79;
+        const kind = (["bench", "crates", "lamp", "logs", "cart", "bench", "logs", "crates"] as const)[k % 8], a = i + k * 0.79;
         const spot = at(a, g.r * between(r, 0.62, 0.9), kind === "bench" ? -Math.PI / 2 - a : r() * 6);
         // The way in, and the view of the machine from the road, stay open.
         if (kind === "bench" || kind === "lamp" || Math.cos(a) * Math.sin(g.turn) + Math.sin(a) * Math.cos(g.turn) < 0.62) put(make(kind, spot), true);
@@ -193,9 +206,8 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
       for (let k = 0; k < 40; k++) put(make((["flowers", "bush", "tuft", "flowers"] as const)[k % 4], at(r() * 6.28, g.r * between(r, 0.5, 0.98), r() * 6), between(r, 0.7, 1.2)), true);
       return;
     }
-    put(make("crane", at(i * 1.7, g.r * 0.3), 1), true);
     for (let k = 0; k < 14; k++) {
-      const kind = (["scaffold", "crates", "pipes", "logs"] as const)[k % 4];
+      const kind = (["scaffold", "crates", "logs"] as const)[k % 3];
       put(make(kind, at(i + k * 2.4, g.r * between(r, 0.45, 0.75), r() * 6), kind === "scaffold" ? 1.15 : 1), true);
     }
     for (let k = 0; k < 9; k++) {
@@ -208,7 +220,7 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     const side = i % 2 ? 9 : -9;
     if (!put(make("lamp", beside(net, "loop", s, side)))) put(make("lamp", beside(net, "loop", s + 3, -side)));
   }
-  for (let i = 0; i < 46; i++) along(pick(r, ["crates", "logs", "cart", "bench", "bench", "pipes", "rock"] as const), (lap * (i + 0.5)) / 46, 10.5, 14);
+  for (let i = 0; i < 46; i++) along(pick(r, ["crates", "logs", "cart", "bench", "bench", "rock"] as const), (lap * (i + 0.5)) / 46, 10.5, 14);
 
   shores(net, r, mill).forEach((p) => things.push(make("pier", p)));
 
@@ -218,14 +230,29 @@ export function createLayout(net: RoadNet, machines: Partial<Record<AreaKey, Cir
     for (let placed = 0, tries = 0; placed < count && tries < count * 12; tries++) if (put(make(kind(), where(), between(r, ...size)))) placed++;
   };
   const tree = (): ThingKind => (r() < 0.38 ? "pine" : "round");
-  scatter(tree, 130, () => nearRoad(10, 30), [0.85, 1.5]);
-  scatter(tree, 120, anywhere, [0.9, 1.7]);
+  scatter(tree, 112, () => nearRoad(10, 30), [0.85, 1.5]);
+  scatter(tree, 90, anywhere, [0.9, 1.7]);
   scatter(() => "rock", 34, () => nearRoad(10, 40), [0.5, 1.3]);
   scatter(() => "bush", 170, () => nearRoad(8, 26), [0.7, 1.4]);
   scatter(() => "flowers", 120, () => nearRoad(8, 20), [0.8, 1.4]);
   scatter(() => "tuft", 420, () => nearRoad(7.5, 24), [0.7, 1.5]);
 
-  return { things, boards, mill, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+  raise(net, things);
+
+  return { things, boards, mill, village: { buildings, pavements }, fences: keepFences, reserved, solids, obstacles: { rects: [], circles: solids.flatMap((s) => s.circles) }, tall };
+}
+
+const STILTS = 11;
+/** Turns about half of the houses into houses on posts, first those nearest to the centre, where the land is level enough. */
+function raise(net: RoadNet, things: Thing[]) {
+  const { x, z } = net.bridge.samples[0].pos, level = (t: Thing) => {
+    const y = [[0, 0], [-3, -2.6], [3, -2.6], [-3, 2.6], [3, 2.6], [0, 4.2]].map(([left, ahead]) => {
+      const p = from(t, left * t.scale, ahead * t.scale);
+      return groundHeight(net, p.x, p.z);
+    });
+    return Math.max(...y) - Math.min(...y) < 0.9;
+  };
+  things.filter((t) => t.kind === "house" && level(t)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, STILTS).forEach((t) => (t.stilts = true));
 }
 
 /** Three spots on the lake and two on the sea, facing the water. */

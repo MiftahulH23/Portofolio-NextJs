@@ -80,12 +80,26 @@ function findGround(net: RoadNet, ax: number, az: number): MachineGround {
   throw new Error(`no room for a machine near ${ax}, ${az}`);
 }
 
+/** Levelled for the mosque and the food stall, at the western end of the bridge. */
+export const MOSQUE_GROUND = { x: 91, z: 24, r: 17, level: 11.5 }, STALL_GROUND = { x: 135, z: 10, r: 9, level: 4.6 };
+const plots = new WeakMap<RoadNet, { x: number; z: number; r: number; level: number; y: number }[]>();
+function plotsOf(net: RoadNet) {
+  let list = plots.get(net);
+  if (!list) plots.set(net, (list = [MOSQUE_GROUND, STALL_GROUND].map((g) => ({ ...g, y: net.nearestOn("loop", g.x, g.z).pos.y + 0.25 }))));
+  return list;
+}
+
 /** The land itself, and the bed of the lake and the sea. */
 export function groundHeight(net: RoadNet, x: number, z: number): number {
   const wild = wildHeight(net, x, z);
   for (const g of machineGrounds(net)) {
     const d = Math.hypot(x - g.x, z - g.z);
     if (d < g.r) return g.y + (wild - g.y) * smoothstep(LEVEL, g.r, d);
+  }
+  for (const g of plotsOf(net)) {
+    const d = Math.hypot(x - g.x, z - g.z);
+    // The road keeps its own height.
+    if (d < g.r) return wild + (g.y - wild) * (1 - smoothstep(g.level, g.r, d)) * smoothstep(ROAD_WIDTH_HALF + 0.3, ROAD_WIDTH_HALF + 4, Math.abs(net.nearest(x, z).lateral));
   }
   return wild;
 }

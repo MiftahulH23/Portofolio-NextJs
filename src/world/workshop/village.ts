@@ -1,0 +1,89 @@
+import type { Circle } from "../geometry";
+import { groundHeight, MOSQUE_GROUND, STALL_GROUND } from "./island";
+import { AREAS, beside, type RoadNet } from "./net";
+
+export interface Building { kind: "mosque" | "stall" | "teaCart"; x: number; z: number; turn: number; circles: Circle[] }
+export interface Pavement { points: { x: number; y: number; z: number }[] }
+export interface Village { buildings: Building[]; pavements: Pavement[] }
+
+/** Width of a pavement, and how far its middle is from the middle of the road: past the lamps and the robots. */
+export const PAVEMENT = 1.8, FROM_ROAD = 10.6;
+/** The mosque's yard reaches this far from the middle of the building. */
+export const YARD = 10.5;
+
+/** What stops the visitor, as [to the left, forward, radius] from the middle. */
+const SOLID: Record<Building["kind"], [number, number, number][]> = {
+  mosque: [[-2.6, -2.4, 2.5], [2.6, -2.4, 2.5], [-2.6, 2, 2.5], [2.6, 2, 2.5], [0, -0.2, 2.6]],
+  stall: [[-1.4, -0.6, 1.4], [1.4, -0.6, 1.4], [0, -0.6, 1.4], [-1.2, 2.3, 0.6], [0, 2.3, 0.6], [1.2, 2.3, 0.6]],
+  teaCart: [[-0.45, 0, 0.55], [0.45, 0, 0.55]],
+};
+/** A spot measured from a building: `left` of it and `ahead` of its front. */
+export const from = ({ x, z, turn }: { x: number; z: number; turn: number }, left: number, ahead: number) => ({ x: x + Math.cos(turn) * left + Math.sin(turn) * ahead, z: z - Math.sin(turn) * left + Math.cos(turn) * ahead });
+
+function building(net: RoadNet, kind: Building["kind"], at: { x: number; z: number }, turn?: number): Building {
+  const { pos } = net.nearestOn("loop", at.x, at.z), place = { x: at.x, z: at.z, turn: turn ?? Math.atan2(pos.x - at.x, pos.z - at.z) };
+  return { kind, ...place, circles: SOLID[kind].map(([left, ahead, r]) => ({ ...from(place, left, ahead), r })) };
+}
+
+/** Where the loop passes the western end of the bridge. */
+export const junctionOf = (net: RoadNet) => net.nearestOn("loop", net.bridge.samples[0].pos.x, net.bridge.samples[0].pos.z).s;
+
+export function buildingsOf(net: RoadNet): Building[] {
+  return [building(net, "mosque", MOSQUE_GROUND), building(net, "stall", STALL_GROUND), building(net, "teaCart", beside(net, "loop", junctionOf(net) - 9, 13.2))];
+}
+
+const SHORTEST = 12;
+/** The stretches beside the loop, a point every metre, where a pavement has room. */
+function stretches(net: RoadNet, solid: readonly Circle[], from: number, to: number, side: number): Pavement[] {
+  const out: Pavement[] = [];
+  let run: Pavement["points"] = [];
+  const end = () => {
+    if (run.length > SHORTEST) out.push({ points: run });
+    run = [];
+  };
+  for (let s = from; s <= to; s++) {
+    const { x, z } = beside(net, "loop", s, side);
+    if (Math.abs(net.nearest(x, z).lateral) < FROM_ROAD - 1 || solid.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + PAVEMENT / 2 + 0.15)) end();
+    else run.push({ x, y: groundHeight(net, x, z), z });
+  }
+  end();
+  return out;
+}
+
+/** Along both sides of the road through the centre, and from there to the mosque's steps. */
+export function centrePavements(net: RoadNet, solid: readonly Circle[], buildings: readonly Building[]): Pavement[] {
+  const s = junctionOf(net), along = [FROM_ROAD, -FROM_ROAD].flatMap((side) => stretches(net, solid, s - 38, s + 40, side));
+  const mosque = buildings.find((b) => b.kind === "mosque")!, door = from(mosque, 0, 6.4);
+  const near = along.flatMap((p) => p.points).reduce((a, b) => (Math.hypot(b.x - door.x, b.z - door.z) < Math.hypot(a.x - door.x, a.z - door.z) ? b : a));
+  const n = Math.ceil(Math.hypot(near.x - door.x, near.z - door.z));
+  const path = Array.from({ length: n + 1 }, (_, i) => {
+    const x = door.x + ((near.x - door.x) * i) / n, z = door.z + ((near.z - door.z) * i) / n;
+    return { x, y: groundHeight(net, x, z), z };
+  });
+  return [...along, { points: path }];
+}
+
+/** The longest free stretch near each area. */
+export function areaPavements(net: RoadNet, solid: readonly Circle[], before: readonly Pavement[]): Pavement[] {
+  const out: Pavement[] = [];
+  for (const a of AREAS) {
+    const { s } = net.nearestOn("loop", a.x, a.z);
+    const best = [FROM_ROAD, -FROM_ROAD].flatMap((side) => stretches(net, solid, s - 26, s + 26, side)).filter((p) => p.points.every((q) => pavementGap(before, q.x, q.z) > PAVEMENT)).sort((p, q) => q.points.length - p.points.length)[0];
+    if (best) out.push(best);
+  }
+  return out;
+}
+
+/** How far a spot is from the middle of the nearest pavement. */
+export function pavementGap(pavements: readonly Pavement[], x: number, z: number): number {
+  let best = Infinity;
+  for (const { points } of pavements) {
+    const a = points[0], reach = points.length * 1.2;
+    if (Math.hypot(a.x - x, a.z - z) - reach > best) continue;
+    for (let i = 1; i < points.length; i++) {
+      const p = points[i - 1], q = points[i], dx = q.x - p.x, dz = q.z - p.z, t = Math.min(1, Math.max(0, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz)));
+      best = Math.min(best, Math.hypot(p.x + dx * t - x, p.z + dz * t - z));
+    }
+  }
+  return best;
+}

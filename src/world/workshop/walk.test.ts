@@ -56,7 +56,8 @@ test("wandering about never ends in the water, in anything solid or through the 
       expect(dry(w), `${w.x}, ${w.z}`).toBeTruthy();
     }
   }
-});
+  // Ten minutes of walking: more than the usual 5 s while the other suites run beside it.
+}, 20000);
 
 test("the shut gate holds a runner", () => {
   const f = { x: Math.sin(MAIN_GATE.yaw), z: Math.cos(MAIN_GATE.yaw) };

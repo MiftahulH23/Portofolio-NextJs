@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans, in this session, task by task. Steps use checkbox (`- [ ]`) syntax.
 
-**Status:** waiting for approval
+**Status:** approved by Miftahul 2026-12-23
 **Goal:** The western bridge junction becomes a village centre with a mosque, a food stall, stilt houses, pavements and the first residents; the industrial decoration is gone.
 **Architecture:** `village.ts` decides, in pure TypeScript, where the fixed buildings and pavements are; `createLayout` keeps those places free and scatters the rest around them. `villagers.ts` moves the residents along pavement paths. Buildings are 3D Builds models drawn as instances; residents share one light body built in code, posed by the walking and standing poses of stage 1 and drawn as one instanced mesh per body part.
 **Tech stack:** 3D Builds → STL → `npm run models` → GLB; React Three Fiber; Vitest; Playwright.
@@ -29,8 +29,21 @@
 ## Task 1: making room
 **Files:** `layout.ts`, `shapes.ts`, `Scenery.tsx`, their tests
 - [ ] Measure triangles, draw calls and fps on the RTX 3050 at eight spots, both versions, including the spot by the skills tower that once read 47 fps on foot; keep the numbers in the plan
-- [ ] Tests, failing first: no `factory`, `crane` or `pipes` in the layout; 21 houses, all addresses reachable; the densest spot has fewer trees
-- [ ] Remove them with their shapes; commit
+- [x] Tests, failing first: no `factory`, `crane` or `pipes` in the layout; 21 houses, all addresses reachable; the densest spot has fewer trees
+- [x] Remove them with their shapes; commit
+
+Measured on the RTX 3050, riding, before → after (thousand triangles; draw calls). Single readings of fps vary with what else the laptop does, so they are not compared here.
+
+| Spot | High | Light |
+|---|---|---|
+| gate | 278 → 268; 126 → 126 | 112 → 101; 58 → 57 |
+| centre | 262 → 243; 120 → 121 | 90 → 79; 53 → 50 |
+| junction | 293 → 278; 136 → 136 | 108 → 97; 64 → 62 |
+| bridge | 226 → 212; 109 → 111 | 73 → 67; 44 → 45 |
+| skills | 247 → 227; 128 → 127 | 88 → 104; 53 → 72 |
+| assembly | 252 → 237; 125 → 126 | 83 → 77; 54 → 54 |
+| projects | 273 → 267; 125 → 123 | 98 → 93; 65 → 63 |
+| post | 234 → 227; 114 → 114 | 80 → 82; 56 → 57 |
 
 ## Task 2: the map of the centre, as pure logic
 **Files:** new `src/world/workshop/village.ts` and test; `layout.ts`
@@ -40,8 +53,8 @@ interface Building { kind: "mosque" | "stall" | "teaCart"; x: number; z: number;
 interface Pavement { points: { x: number; y: number; z: number }[]; width: number }
 createVillage(net): { buildings: Building[]; pavements: Pavement[] }
 ```
-- [ ] Tests, failing first: the mosque stands on the lake side and is seen from the bridge; everything is off the road, the shore, the arches, the lamps, the robots' beats and the trains' sidings; every start of a game is out of the mosque's yard; pavements are walkable from end to end and never cross the road
-- [ ] Implement; lamps and houses give way to the centre; commit
+- [x] Tests, failing first: the mosque stands on the lake side and is seen from the bridge; everything is off the road, the shore, the arches, the lamps, the robots' beats and the trains' sidings; every start of a game is out of the mosque's yard; pavements are walkable from end to end and never cross the road
+- [x] Implement; lamps and houses give way to the centre; commit
 
 ## Task 3: the buildings
 **Files:** `design/3d-builds/{mosque,food-stall,tea-cart,stilt-house}/`, `public/models/`, `scripts/models/assets.test.ts`, new `src/components/workshop/village/`
