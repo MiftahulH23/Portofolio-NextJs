@@ -36,8 +36,25 @@ function tick(g: CanvasRenderingContext2D, x: number, y: number) {
   g.stroke();
 }
 
+const GOLD = "#ffc23d", INK = "#2b2320";
+/** A gold play button under the number: there is a game here. */
+function playSign(g: CanvasRenderingContext2D, x: number, y: number) {
+  g.beginPath();
+  g.arc(x, y, 14, 0, Math.PI * 2);
+  g.fillStyle = GOLD;
+  g.fill();
+  g.strokeStyle = INK;
+  g.lineWidth = 3;
+  g.stroke();
+  g.beginPath();
+  for (const [dx, dy] of [[-4.5, -7.5], [8, 0], [-4.5, 7.5]]) g.lineTo(x + dx, y + dy);
+  g.closePath();
+  g.fillStyle = INK;
+  g.fill();
+}
+
 /** Everything that only changes when an area is visited. */
-function paper({ net }: RideRef, visited: readonly AreaKey[]) {
+function paper({ net, games }: RideRef, visited: readonly AreaKey[]) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = SIZE;
   const g = cv.getContext("2d")!;
@@ -70,7 +87,17 @@ function paper({ net }: RideRef, visited: readonly AreaKey[]) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const a of AREAS) {
-    const { mx, my } = toMap(a.x, a.z, SIZE);
+    const { mx, my } = toMap(a.x, a.z, SIZE), playable = Boolean(games[a.key]);
+    if (playable) {
+      g.beginPath();
+      g.arc(mx, my, 24, 0, Math.PI * 2);
+      g.fillStyle = INK;
+      g.fill();
+      g.beginPath();
+      g.arc(mx, my, 22, 0, Math.PI * 2);
+      g.fillStyle = GOLD;
+      g.fill();
+    }
     g.beginPath();
     g.arc(mx, my, 17, 0, Math.PI * 2);
     g.fillStyle = hex(AREA_COLORS[a.index]);
@@ -81,7 +108,8 @@ function paper({ net }: RideRef, visited: readonly AreaKey[]) {
     g.fillStyle = "#fff5e0";
     g.font = "bold 23px system-ui, sans-serif";
     g.fillText(String(a.index + 1), mx, my + 1);
-    if (visited.includes(a.key)) tick(g, mx + 15, my - 15);
+    if (playable) playSign(g, mx, my + 29);
+    if (visited.includes(a.key)) tick(g, mx + 17, my - 17);
   }
   return cv;
 }
