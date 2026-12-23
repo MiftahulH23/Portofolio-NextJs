@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans, in this session, task by task. Steps use checkbox (`- [ ]`) syntax.
 
-**Status:** waiting for approval
+**Status:** done, approved by Miftahul 2026-12-23
 **Goal:** The visitor plays a character that looks like Miftahul, rides as before, and can get off, walk, run and get back on.
 **Architecture:** The bike stays in `ride.state`. A new `ride.walk` holds the walker, or `null` while riding; `visitor(ride)` tells where the visitor is, and everything that asked the bike for that asks it instead. Walking is pure TypeScript in `src/world/workshop/walk.ts`; the body is one model of separate parts, posed by one of three functions: standing, walking or running, riding.
 **Tech stack:** 3D Builds → STL → `npm run models` → GLB; React Three Fiber; Vitest; Playwright.
