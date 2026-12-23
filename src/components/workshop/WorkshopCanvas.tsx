@@ -27,6 +27,8 @@ import { DraftingTable } from "./machines/DraftingTable";
 import { LanternTower } from "./machines/LanternTower";
 import { PostTower } from "./machines/PostTower";
 import { ProjectMachines } from "./machines/ProjectMachines";
+import { TimingCues } from "./cues/TimingCues";
+import { Letters, TrailCues } from "./cues/TrailCues";
 import { Lamps } from "./Lamps";
 import { MainGate } from "./MainGate";
 import { Scenery } from "./Scenery";
@@ -122,6 +124,9 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <PostTower ride={ride} />
         <WaterMill ride={ride} />
         <Lamps ride={ride} tier={tier} />
+        <TimingCues ride={ride} />
+        <TrailCues ride={ride} />
+        <Letters ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
         {stats !== null && <Stats tier={tier} onReport={setStats} />}

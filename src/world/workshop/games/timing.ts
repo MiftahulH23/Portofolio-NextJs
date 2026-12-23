@@ -12,7 +12,8 @@ const LIGHT_SPEED = 2.2, LIGHT_NEAR = 0.45;
 export const BOX_SPEED = 3, BOX_NEAR = 0.7;
 const BOXES = 2;
 export const WASTE_KINDS = 3, BIN_SECONDS = 0.95, FALL_SECONDS = 0.9;
-const WASTE = [1, 0, 2, 1, 2, 0];
+/** What falls out of the sorter, one after the other. */
+export const WASTE = [1, 0, 2, 1, 2, 0];
 
 /** Counts a press as good or bad, unless it comes too soon after the last. */
 function judge<S extends Progress & { wait: number }>(state: S, dt: number, pressed: boolean, good: boolean, afterHit = AFTER_HIT): S {

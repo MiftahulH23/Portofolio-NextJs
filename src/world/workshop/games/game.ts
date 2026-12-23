@@ -18,6 +18,8 @@ export interface Tick { x: number; z: number; v: number; pressed: boolean; dt: n
 export interface Game<K extends GameKey = GameKey> {
   key: K;
   total: number;
+  /** What there is to ride past, in order, in the games that have it. */
+  stops?: readonly { x: number; z: number; r: number }[];
   /** Riding further than `reach` from here ends the game. */
   home: { x: number; z: number };
   reach: number;

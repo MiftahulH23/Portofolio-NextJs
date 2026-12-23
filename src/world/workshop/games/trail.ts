@@ -1,6 +1,6 @@
 import type { Layout } from "../layout";
 import { AREAS, type AreaKey } from "../net";
-import type { Game } from "./game";
+import { type Game, type Referee, stateOf } from "./game";
 import { REACH } from "./timing";
 export { REACH };
 
@@ -24,7 +24,7 @@ function passes(a: Spot, b: Spot, stop: Stop) {
 /** Ride past every stop, one after the other. */
 export function trailGame<K extends "drawing" | "race">(key: K, stops: readonly Stop[], home: Spot, reach: number): Game<K> {
   return {
-    key, total: stops.length, home, reach,
+    key, total: stops.length, stops, home, reach,
     start: ({ x, z }) => ({ done: 0, missed: 0, x, z }),
     step: (s, { x, z }) => ({ ...s, x, z, done: s.done + (s.done < stops.length && passes(s, { x, z }, stops[s.done]) ? 1 : 0) }),
   } as Game<K>;
@@ -65,4 +65,15 @@ export function letterGame(layout: Layout): Game<"letters"> {
       return found < 0 ? now : { ...now, carrying: found, taken: [...s.taken, found] };
     },
   };
+}
+
+/** Where the rider has to go next, in the games that are about riding. */
+export function aimOf(layout: Layout, ref: Referee, from: Spot): Spot | null {
+  const game = ref.play?.game, letters = stateOf(ref, "letters");
+  if (letters) {
+    if (letters.carrying !== null) return groundOf(layout, "contact");
+    const full = layout.letterBoxes.filter((_, i) => !letters.taken.includes(i)), away = (b: Spot) => Math.hypot(b.x - from.x, b.z - from.z);
+    return full.reduce<Spot | null>((best, b) => (best && away(best) <= away(b) ? best : b), null);
+  }
+  return game?.stops?.[ref.play!.state.done] ?? null;
 }

@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type PerspectiveCamera, Vector3 } from "three";
+import { useLanguage } from "@/context/LanguageContext";
 import { forward } from "@/world/bike";
-import type { GameKey } from "@/world/workshop/games/game";
+import { playView } from "@/world/workshop/games/view";
 import { rideHeight, WATER_LEVEL } from "@/world/workshop/island";
+import { assemblyLine, lanternTower } from "@/world/workshop/machines";
 import { cameraSpot, createOrbit, drag, type Orbit, roomBehind, settle } from "@/world/workshop/orbit";
 import { cardLift } from "./card-lift";
 import type { RideRef } from "./ride-ref";
 
 const CLEARANCE = 1.2;
-/** Games played with the bell alone, which need the machine in view. */
-const FACED: ReadonlySet<GameKey> = new Set<GameKey>(["lanterns", "assembly", "sorting"]);
 
 function easeFov(cam: PerspectiveCamera, fov: number, dt: number) {
   if (Math.abs(cam.fov - fov) <= 0.05) return;
@@ -66,7 +66,9 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
   const orbit = useRef(createOrbit());
   useEffect(() => listenForDrag(canvas, orbit.current), [canvas]);
   const want = useRef(new Vector3()), look = useRef(new Vector3()), aside = useRef(new Vector3()), lookNow = useRef(new Vector3());
-  const show = useRef(0), first = useRef(true), lift = useRef(0);
+  const { content } = useLanguage();
+  const playable = useMemo(() => ({ rings: lanternTower(content.skills).rings, line: assemblyLine(content.experience), projects: content.projects }), [content]);
+  const close = useRef<ReturnType<typeof playView>>(null), show = useRef(0), first = useRef(true), lift = useRef(0);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const { bike: b, y, pitch } = ride.state;
@@ -77,15 +79,15 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.tall);
     want.current.set(b.x + dx * room, y + 3 + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
     look.current.set(b.x + f.x * ahead, y + 1.2 + rise * ahead, b.z + f.z * ahead);
-    // While a machine is played from a standstill, the view swings round to have it behind the rider, unless the visitor turns it.
-    const play = ride.referee.play?.game, { held, yaw, tilt } = orbit.current;
-    const wanted = play && FACED.has(play.key) && Math.abs(b.v) < 2 && !held && Math.abs(yaw) + Math.abs(tilt) < 0.05;
+    // While a machine is played from a standstill, the view moves up to it, unless the visitor turns it.
+    const { held, yaw, tilt } = orbit.current, view = playView(ride.layout, playable, ride.referee, size.width < size.height);
+    const wanted = view && Math.abs(b.v) < 2 && !held && Math.abs(yaw) + Math.abs(tilt) < 0.05;
+    if (view) close.current = view;
     show.current += ((wanted ? 1 : 0) - show.current) * Math.min(1, dt * 3);
-    if (play && show.current > 0.01) {
-      const mx = play.home.x - b.x, mz = play.home.z - b.z, d = Math.hypot(mx, mz) || 1, k = show.current;
-      const spot = { x: b.x - (mx / d) * distance, z: b.z - (mz / d) * distance }, free = roomBehind(b, spot, ride.layout.tall);
-      want.current.lerp(aside.current.set(b.x + (spot.x - b.x) * free, y + 3, b.z + (spot.z - b.z) * free), k);
-      look.current.lerp(aside.current.set(b.x + mx * 0.6, y + 3.4, b.z + mz * 0.6), k);
+    if (close.current && show.current > 0.01) {
+      const { eye, look: at } = close.current;
+      want.current.lerp(aside.current.set(eye.x, eye.y, eye.z), show.current);
+      look.current.lerp(aside.current.set(at.x, at.y, at.z), show.current);
     }
     if (first.current || camera.position.distanceTo(want.current) > 40) {
       camera.position.copy(want.current);

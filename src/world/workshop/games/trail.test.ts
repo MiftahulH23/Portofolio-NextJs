@@ -6,8 +6,9 @@ import { shoreDistance } from "../island";
 import { createLayout } from "../layout";
 import { machineSolids } from "../machines";
 import { AREAS, createNet } from "../net";
-import type { Game, TrailState } from "./game";
-import { drawingStops, letterGame, PICK_UP, trailGame } from "./trail";
+import { begin, createReferee, type Game, type TrailState } from "./game";
+import { lanternGame } from "./timing";
+import { aimOf, drawingStops, letterGame, PICK_UP, trailGame } from "./trail";
 
 const net = createNet(), layout = createLayout(net, machineSolids(en)), DT = 1 / 60;
 const at = (x: number, z: number) => ({ x, z, v: 5, dt: DT, pressed: false });
@@ -51,6 +52,7 @@ test("the eight dots lie on open, dry ground round the drafting table, far enoug
 test("three letter boxes stand by the road near the post tower, within reach of a rider on it", () => {
   const boxes = layout.letterBoxes, g = layout.reserved[AREAS.findIndex((a) => a.key === "contact") - 1];
   expect(boxes).toHaveLength(3);
+  boxes.forEach((b, i) => boxes.slice(i + 1).forEach((o) => expect(Math.hypot(b.x - o.x, b.z - o.z)).toBeGreaterThan(22)));
   for (const b of boxes) {
     const away = Math.hypot(b.x - g.x, b.z - g.z);
     expect(away).toBeGreaterThan(20);
@@ -74,4 +76,17 @@ test("letters are fetched one at a time and brought to the tower", () => {
   go(c);
   expect(go(home)).toMatchObject({ done: 3, taken: [1, 0, 2] });
   expect(g.total).toBe(3);
+});
+
+test("the arrow points at the next dot, the nearest full letter box, or the tower", () => {
+  const from = { x: 0, z: 0 }, dots = begin(createReferee(), game, from);
+  expect(aimOf(layout, dots, from)).toMatchObject({ x: 0, z: 10 });
+  const g = letterGame(layout), [a, b] = layout.letterBoxes, round = begin(createReferee(), g, g.home);
+  expect(aimOf(layout, round, a)).toMatchObject({ x: a.x, z: a.z });
+  expect(aimOf(layout, round, b)).toMatchObject({ x: b.x, z: b.z });
+  const with_ = (over: object) => ({ ...round, play: { ...round.play!, state: { ...round.play!.state, ...over } as never } });
+  expect(aimOf(layout, with_({ taken: [0], carrying: 0 }), a)).toMatchObject({ x: g.home.x, z: g.home.z });
+  expect(aimOf(layout, with_({ taken: [0] }), a)).not.toMatchObject({ x: a.x, z: a.z });
+  expect(aimOf(layout, begin(createReferee(), lanternGame(from, en.skills)), from)).toBeNull();
+  expect(aimOf(layout, createReferee(), from)).toBeNull();
 });

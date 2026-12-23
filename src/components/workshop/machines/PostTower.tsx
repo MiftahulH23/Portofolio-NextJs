@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { BufferGeometry, CatmullRomCurve3, DoubleSide, Float32BufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { stateOf } from "@/world/workshop/games/game";
 import { letterAt, TUBE } from "@/world/workshop/post";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
@@ -101,10 +102,10 @@ function Detailed({ ride }: { ride: RideRef }) {
   const time = useRef(3);
   useEffect(() => m.run(time.current, 0), [m]);
   useFrame((_, dt) => {
-    const life = ride.life.contact, left = still ? 0 : ride.show.contact;
+    const life = ride.life.contact, sent = stateOf(ride.referee, "letters") ? ride.referee.play!.hit : 0, left = still ? 0 : ride.show.contact;
     m.flock.play(left);
     if (still || !life) return;
-    time.current += Math.min(dt, 0.1) * life * (left ? 3 : 1);
+    time.current += Math.min(dt, 0.1) * life * (left ? 3 : 1 + 5 * sent);
     m.run(time.current, left ? 1 - left * left * (3 - 2 * left) : 0);
   });
   return (

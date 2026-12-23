@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { InstancedMesh, Matrix4, MeshStandardMaterial, Vector3 } from "three";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { stateOf } from "@/world/workshop/games/game";
 import { assemblyLine, boxAt, type Line, STATION } from "@/world/workshop/machines";
 import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
@@ -18,7 +19,8 @@ import { Petals } from "./Petals";
 import { signSheet } from "./signs";
 
 /** Heights the model is drawn to: the top of the rollers, and the press at the top of its stroke. */
-const BELT = 1.15, PRESS = 2.7, AXLE = 1.05, ROLLERS = 2, SPEED = 0.9;
+export const BELT = 1.15;
+const PRESS = 2.7, AXLE = 1.05, ROLLERS = 2, SPEED = 0.9;
 const GREEN = 0x2f7d5b, CREAM = 0xefe3c8, BRASS = 0xdca63a, PATINA = 0x5f9f8c;
 const TIERS = [0xc4482f, 0xe0a92e, 0x2f6fa3, 0x2f7d5b, 0xf1e6cf, 0x8a4b7d];
 
@@ -63,7 +65,8 @@ function boxes(line: Line) {
     for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
     return press.map((v) => Math.max(0, v) ** 0.7);
   };
-  return { meshes, put, high: (tiers: number) => BELT + 0.1 + tiers * high, all: [...layers, material, ...meshes] };
+  const show = (on: boolean) => meshes.forEach((mesh) => (mesh.visible = on));
+  return { meshes, put, show, high: (tiers: number) => BELT + 0.1 + tiers * high, all: [...layers, material, ...meshes] };
 }
 
 function Detailed({ ride, line }: { ride: RideRef; line: Line }) {
@@ -82,8 +85,10 @@ function Detailed({ ride, line }: { ride: RideRef; line: Line }) {
       for (let i = 0; i < metres * ROLLERS; i++) rollers.put(i, at(((i + 0.5) * stretch) / ROLLERS - length / 2, AXLE).multiply(spin));
       load.put(metre / length).forEach((down, i) => arms.put(i, at(stations[i].x, -down * (PRESS - load.high(i + 1))).scale(new Vector3(scale, 1, scale))));
     };
+    /** During a game: the player's own box is on the belt, and the press that fitted something comes down. */
+    const strike = (station: number, down: number) => stations.forEach((s, i) => arms.put(i, at(s.x, i === station ? -down * (PRESS - load.high(stations.length) + 0.1) : 0).scale(new Vector3(scale, 1, scale))));
     const parts = [houses, arms, belt, rollers];
-    return { meshes: parts.flatMap((c) => c.meshes), all: [...parts.flatMap((c) => c.all), ...load.all], load, run };
+    return { meshes: parts.flatMap((c) => c.meshes), all: [...parts.flatMap((c) => c.all), ...load.all], load, run, strike };
   }, [model, line]);
   useDisposeOnChange(m.all);
   const text = useMemo(() => {
@@ -112,7 +117,9 @@ function Detailed({ ride, line }: { ride: RideRef; line: Line }) {
   const gone = useRef(line.length * 0.13);
   useEffect(() => m.run(gone.current), [m]);
   useFrame((_, dt) => {
-    const life = ride.life.experience;
+    const life = ride.life.experience, game = stateOf(ride.referee, "assembly");
+    m.load.show(!game);
+    if (game) return m.strike((game.done - 1) % line.stations.length, ride.referee.play!.hit);
     if (still || !life) return;
     gone.current = (gone.current + Math.min(dt, 0.1) * life * SPEED * (ride.show.experience ? 3.5 : 1)) % line.length;
     m.run(gone.current);

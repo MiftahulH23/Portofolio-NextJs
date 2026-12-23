@@ -6,6 +6,7 @@ import { BufferGeometry, CanvasTexture, Euler, Float32BufferAttribute, Instanced
 import type { PortfolioContent } from "@/content/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { stateOf } from "@/world/workshop/games/game";
 import { finished, penAt, PIECES, ROWS, SHEET } from "@/world/workshop/blueprint";
 import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
@@ -152,8 +153,22 @@ function Detailed({ ride, education }: { ride: RideRef; education: Education }) 
   useFrame(() => {
     m.caps.play(still ? 0 : ride.show.education);
   });
+  const playing = useRef(false);
   useFrame((_, dt) => {
-    const life = ride.life.education;
+    const life = ride.life.education, play = ride.referee.play, game = stateOf(ride.referee, "drawing");
+    if (game && play) {
+      // Each dot adds its share of the drawing.
+      const wanted = (DRAWING * game.done) / play.game.total;
+      time.current = still || !playing.current ? wanted : Math.min(wanted, time.current + dt * 4);
+      playing.current = true;
+      return draw(time.current);
+    }
+    if (playing.current) {
+      // Won or given up, the finished sheet hangs there for a while.
+      playing.current = false;
+      time.current = DRAWING;
+      draw(time.current);
+    }
     if (still || !life) return;
     time.current = (time.current + Math.min(dt, 0.1) * life * (ride.show.education ? 4 : 1)) % (DRAWING + HOLD);
     draw(time.current);

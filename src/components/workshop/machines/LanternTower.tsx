@@ -7,6 +7,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { useLanguage } from "@/context/LanguageContext";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { hex } from "@/world/palette";
+import { stateOf } from "@/world/workshop/games/game";
+import { TOWER_FOOT } from "@/world/workshop/games/view";
 import { type LanternRing, lanternTower, TOWER } from "@/world/workshop/machines";
 import { canvasFonts, useFontsReady } from "../../world/fonts";
 import { fit } from "../../world/painters/draw";
@@ -19,7 +21,7 @@ import type { RideRef } from "../ride-ref";
 import { AREA_COLORS } from "../shapes";
 import { useModel } from "../useModel";
 
-const FOOT = 3.3, SPEED = 0.16, BRACKETS = 4;
+const FOOT = TOWER_FOOT, SPEED = 0.16, BRACKETS = 4;
 const CELL = { w: 512, h: 168 }, COLUMNS = 4;
 
 const LANTERNS = 60, SIZE = new Vector3();
@@ -134,6 +136,15 @@ function Detailed({ ride, rings, height }: { ride: RideRef; rings: Rings; height
     const life = ride.life.skills;
     const cheer = ride.show.skills ? swell(1 - ride.show.skills) : 0;
     m.glow.emissiveIntensity = 0.15 + 1.5 * life + 3 * cheer;
+    if (stateOf(ride.referee, "lanterns")) {
+      // The names of the groups turn to the front and wait there for the light.
+      const home = Math.round(angle.current / (Math.PI * 2)) * Math.PI * 2;
+      if (angle.current !== home) {
+        angle.current = still || Math.abs(home - angle.current) < 0.001 ? home : angle.current + (home - angle.current) * Math.min(1, dt * 5);
+        turn();
+      }
+      return;
+    }
     if (still || !life) return;
     angle.current += Math.min(dt, 0.1) * life * SPEED * (1 + 9 * cheer);
     turn();
