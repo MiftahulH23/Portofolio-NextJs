@@ -187,6 +187,58 @@ test("a delivery starts at the post tower, waits for the rider, and ends with th
   await expect(panel.getByRole("button", { name: "Stop" })).toBeHidden();
 });
 
+/** Clicks the pieces of the open board in turn, trying each way they can lie, until the data arrives. */
+async function solveFlow(page: Page) {
+  const cell = page.getByRole("group", { name: "Board" }).getByRole("button");
+  const names = await cell.evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")!));
+  const cols = Math.max(...names.map((n) => Number(/column (\d+)/.exec(n)![1]))), sides = ["top", "right", "bottom", "left"];
+  const linksOf = (n: string) => n.split(": ")[1].split(", ").filter((p) => /^(top|right|bottom|left)/.test(p)).map((p) => p.split("–").map((s) => sides.indexOf(s)));
+  const station = (n: string) => ["Browser", "Front-End", "API", "Database"].findIndex((s) => n.includes(`: ${s}`));
+  // Searches for a way through on paper first: how each piece must be turned.
+  const go = (i: number, into: number, next: number, turns: Map<number, number>, passed: Set<string>): Map<number, number> | null => {
+    const at = station(names[i]), free = at < 0 && !turns.has(i);
+    if (at >= 0 && at !== next) return null;
+    for (const t of free ? [0, 1, 2, 3] : [turns.get(i) ?? 0]) {
+      const links = linksOf(names[i]).map((l) => l.map((s) => (s + t) % 4)), k = links.findIndex((l) => l.includes(into));
+      if (k < 0 || passed.has(`${i}:${k}`)) continue;
+      const now = new Map(turns).set(i, t);
+      if (at === 3) return now;
+      const out = links[k].find((s) => s !== into)!, x = (i % cols) + [0, 1, 0, -1][out], y = Math.floor(i / cols) + [-1, 0, 1, 0][out];
+      if (x < 0 || y < 0 || x >= cols || y * cols + x >= names.length) continue;
+      const found = go(y * cols + x, (out + 2) % 4, at === next ? next + 1 : next, now, new Set(passed).add(`${i}:${k}`));
+      if (found) return found;
+    }
+    return null;
+  };
+  const start = names.findIndex((n) => station(n) === 0), [[out]] = linksOf(names[start]);
+  const found = go(start + [-cols, 1, cols, -1][out], (out + 2) % 4, 1, new Map(), new Set())!;
+  for (const [i, t] of found) for (let k = 0; k < t; k++) await cell.nth(i).click();
+}
+
+test("the puzzle at the tower opens with the bell, is solved by turning pieces, and stays solved", async ({ page }) => {
+  await start(page);
+  const tower = AREAS.find((a) => a.key === "skills")!;
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [tower.x + 6, tower.z]);
+  await expect(page.getByRole("button", { name: "Open the puzzle" })).toBeVisible();
+  await page.keyboard.press("Space");
+  const dialog = page.getByRole("dialog", { name: "Data Flow" });
+  await expect(dialog).toBeVisible();
+  const { x, z } = (await state(page)).bike;
+  // The arrows walk over the board, not the bike over the island.
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(400);
+  await page.keyboard.up("ArrowUp");
+  expect((await state(page)).bike).toMatchObject({ x, z });
+  await solveFlow(page);
+  await expect(dialog.getByText("The data arrives!")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await start(page);
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [tower.x + 6, tower.z]);
+  await expect(page.getByText("1 of 3 solved")).toBeVisible();
+});
+
 test("without any machine model the areas and cards still work", async ({ page }) => {
   const errors: string[] = [];
   // That a model is missing is reported; nothing else may break.

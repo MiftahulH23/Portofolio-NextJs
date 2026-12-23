@@ -147,6 +147,12 @@ Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
 - Teka-teki di menara Skills: putar potongan jalur supaya data mengalir dari Browser ke Front-End, API, lalu Database. Tiga tingkat, makin rumit.
 - Dimainkan di panel yang bisa dipakai dengan mouse, sentuhan, dan keyboard. Lantai menara menyala saat bagiannya tersambung.
 
+Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
+- Papan diundi: 5×4, 6×5, lalu 6×6 yang jalurnya juga bersilangan. Semua tingkat langsung terbuka dan selalu bisa diselesaikan.
+- Data yang sampai di bagian yang salah urutan berhenti di sana. Tidak ada batas waktu atau langkah.
+- Bel di dekat menara membuka teka-teki; sepeda menghadap menara dan diam selama panel terbuka. Menyelesaikan satu tingkat memulai pertunjukan menara.
+- Lentera dari Alur Data menyala setelah ketiga tingkat selesai.
+
 ### 4.4 Enam lentera
 - Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari juara 1 di tiap level balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
 - Setelah enam, mesin hidup dan pulau merayakannya sekitar lima detik, tanpa dialog yang menghalangi.

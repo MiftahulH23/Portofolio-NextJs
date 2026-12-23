@@ -78,7 +78,7 @@ const race = () => {
 
 test("near a machine the bell is suggested, until it has been rung there", () => {
   const ride = show(), hint = () => screen.queryByText("Press Space to ring the bell and see what happens");
-  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  teleport(ride, AREAS[2].x + 10, AREAS[2].z, 0);
   tick();
   expect(hint()).toBeInTheDocument();
   expect(ring(ride)).toBe("show");
@@ -89,7 +89,7 @@ test("near a machine the bell is suggested, until it has been rung there", () =>
 test("with reduced motion no show is promised, as the machines stay still", () => {
   env.reduce = true;
   const ride = show();
-  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  teleport(ride, AREAS[2].x + 10, AREAS[2].z, 0);
   tick();
   expect(screen.queryByText(/^Press Space/)).toBeNull();
 });

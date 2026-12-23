@@ -5,12 +5,14 @@ import { asleep, createAreaTracker, hears, type Life, stepLife, stepShow, worksh
 import { rideHeight } from "@/world/workshop/island";
 import { createLayout, type Layout } from "@/world/workshop/layout";
 import { machineSolids } from "@/world/workshop/machines";
-import type { AreaKey, RoadNet } from "@/world/workshop/net";
+import { AREAS, type AreaKey, type RoadNet } from "@/world/workshop/net";
 import { type Best, createBest } from "@/world/workshop/race/best";
 import { atStart, START_POSE } from "@/world/workshop/race/course";
 import { type Address, addressesOf, atPost, POST_POSE, roundOf } from "@/world/workshop/courier/addresses";
 import { type Courier, delivering, startCourier, stepCourier, tired } from "@/world/workshop/courier/courier";
 import { createLog, type Log } from "@/world/workshop/courier/log";
+import { type FlowLevel, STATIONS } from "@/world/workshop/flow/flow";
+import { createFlowLog, type FlowLog } from "@/world/workshop/flow/log";
 import { createRivals, jostle, type LevelKey, progressOf, type Rival, stepRivals } from "@/world/workshop/race/rivals";
 import { createSettings, type Settings } from "@/world/workshop/race/settings";
 import { allowed, type Race, startRace, stepRace } from "@/world/workshop/race/race";
@@ -28,6 +30,8 @@ export interface RideRef {
   /** How far along the course, in points of the way round. */
   along: number;
   courier: Courier | null; log: Log; addresses: Address[];
+  /** Open while the puzzle at the tower is; `reached` is how many of its stations have data. */
+  flow: { reached: number } | null; flowLog: FlowLog;
   /** Sprinting right now. */
   sprinting: boolean;
   tracker: ReturnType<typeof createAreaTracker>;
@@ -38,14 +42,14 @@ const shelf = () => window.localStorage;
 export function createRideRef(): RideRef {
   const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en));
   return {
-    net, state, layout, courier: null, log: createLog(shelf), addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, courier: null, log: createLog(shelf), flow: null, flowLog: createFlowLog(shelf), addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
 }
 
 const racing = ({ race }: RideRef) => race !== null && race.phase !== "over";
-/** In the middle of a race or a delivery. */
-const busy = (ride: RideRef) => racing(ride) || delivering(ride.courier);
+/** In the middle of a race, a delivery or the puzzle. */
+const busy = (ride: RideRef) => racing(ride) || delivering(ride.courier) || ride.flow !== null;
 
 /** Moves the rivals, and lets everybody bump into each other. */
 function race(ride: RideRef, dt: number) {
@@ -60,8 +64,10 @@ export function chooseLevel(ride: RideRef, level: LevelKey) {
   ride.best = createBest(shelf, level);
 }
 
+const HANDS_OFF: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
+
 export function advance(ride: RideRef, input: BikeInput, dt: number) {
-  const raced = racing(ride), keys = tired(ride.courier, allowed(ride.race, input)), on = busy(ride);
+  const raced = racing(ride), keys = ride.flow ? HANDS_OFF : tired(ride.courier, allowed(ride.race, input)), on = busy(ride);
   ride.state = stepRide(ride.net, ride.layout.obstacles, ride.state, keys, dt, on);
   if (ride.rivals.length) race(ride, dt);
   const { bike: { x, z, heading, v }, y, air } = ride.state, step = Math.min(dt, BIKE.maxDt);
@@ -105,13 +111,44 @@ export function beginCourier(ride: RideRef, again = false) {
 /** Gives a delivery up, or puts its result away. */
 export const endCourier = (ride: RideRef) => void (ride.courier = null);
 
-/** The bell: calls the race at the start line, hands out parcels at the post tower, or starts the show of the machine nearby. Tells what it did. */
-export function ring(ride: RideRef): "race" | "courier" | "show" | null {
+const TOWER_HEARS = 20;
+/** Near enough to the skills tower to be shown its puzzle. */
+export const atTower = (x: number, z: number) => Math.hypot(x - AREAS[1].x, z - AREAS[1].z) < TOWER_HEARS;
+/** Opens the puzzle, with the bike turned to the tower that lights up with it. */
+export function beginFlow(ride: RideRef) {
+  const { x, z } = AREAS[1], tower = ride.layout.reserved[0];
+  endRace(ride);
+  endCourier(ride);
+  teleport(ride, x, z, Math.atan2(tower.x - x, tower.z - z));
+  ride.flow = { reached: 1 };
+  workshopStore.closeCard();
+}
+export const endFlow = (ride: RideRef) => void (ride.flow = null);
+/** The data gets this far now; all the way is kept, and the tower celebrates. */
+export function flowed(ride: RideRef, level: FlowLevel, reached: number) {
+  ride.flow = { reached };
+  if (reached < STATIONS) return;
+  ride.flowLog.solved(level);
+  ride.show = { ...ride.show, skills: 1 };
+}
+const LEVELS = 3;
+/** How many of the tower's four storeys are lit: by the data while the puzzle is open, else by the levels solved. */
+export function storeysLit({ flow, flowLog }: RideRef) {
+  const solved = flowLog.get().length;
+  return flow ? flow.reached : solved === LEVELS ? STATIONS : solved;
+}
+
+/** The bell: calls the race at the start line, hands out parcels at the post tower, opens the puzzle at the skills tower, or starts the show of the machine nearby. Tells what it did. */
+export function ring(ride: RideRef): "race" | "courier" | "flow" | "show" | null {
   if (busy(ride)) return null;
   const { x, z } = ride.state.bike;
   if (atStart(x, z)) {
     beginRace(ride);
     return "race";
+  }
+  if (atTower(x, z)) {
+    beginFlow(ride);
+    return "flow";
   }
   const key = hears(x, z), post = atPost(x, z);
   if (post) beginCourier(ride);

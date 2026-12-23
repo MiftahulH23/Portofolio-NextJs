@@ -46,11 +46,11 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endRace, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endFlow, endRace, type RideRef, ring, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; rivals(): RideRef["rivals"]; layout(): Layout } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; rivals(): RideRef["rivals"]; layout(): Layout } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
@@ -83,11 +83,11 @@ function sound(was: Heard, { race, state, courier }: RideRef) {
 function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () => void }) {
   // The on-screen buttons write to this same input.
   const input = getRuntime(tier).input;
-  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : (endRace(ride), endCourier(ride))) }), [onBell, ride]);
+  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : (endRace(ride), endCourier(ride), endFlow(ride))) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, rivals: () => ride.rivals, layout: () => ride.layout };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, rivals: () => ride.rivals, layout: () => ride.layout };
     return () => {
       delete window.__workshop;
     };

@@ -10,6 +10,8 @@ import { cardLift } from "./card-lift";
 import type { RideRef } from "./ride-ref";
 
 const CLEARANCE = 1.2;
+/** While the puzzle is open on a wide screen the view goes up and widens, so the whole tower is in it. */
+const TOWER_VIEW = { up: 3, wider: 8 };
 
 function easeFov(cam: PerspectiveCamera, fov: number, dt: number) {
   if (Math.abs(cam.fov - fov) <= 0.05) return;
@@ -69,11 +71,12 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     const { bike: b, y, pitch } = ride.state;
     const f = forward(b.heading), v = Math.max(0, b.v), distance = 6.4 + v * 0.07, rise = -Math.sin(pitch);
     settle(orbit.current, dt, b.v);
+    const tower = ride.flow !== null && size.width >= size.height ? TOWER_VIEW : { up: 0, wider: 0 };
     const { side, back, ahead } = cameraSpot(orbit.current, distance, 5 + v * 0.2);
     const dx = f.z * side - f.x * back, dz = -f.z * back - f.x * side;
     const room = roomBehind(b, { x: b.x + dx, z: b.z + dz }, ride.layout.tall);
     want.current.set(b.x + dx * room, y + 3 + v * 0.025 - rise * back * room + orbit.current.tilt * distance, b.z + dz * room);
-    look.current.set(b.x + f.x * ahead, y + 1.2 + rise * ahead, b.z + f.z * ahead);
+    look.current.set(b.x + f.x * ahead, y + 1.2 + tower.up + rise * ahead, b.z + f.z * ahead);
     if (first.current || camera.position.distanceTo(want.current) > 40) {
       camera.position.copy(want.current);
       lookNow.current.copy(look.current);
@@ -87,7 +90,7 @@ export function FollowCamera({ ride }: { ride: RideRef }) {
     if (lift.current > 0.001) camera.setViewOffset(size.width, size.height, 0, lift.current * size.height, size.width, size.height);
     else if (camera.view?.enabled) camera.clearViewOffset();
     rush.current += ((ride.sprinting ? 1 : 0) - rush.current) * Math.min(1, dt * 3);
-    easeFov(camera, (size.width < size.height ? 74 : 62) + v * 0.38 + rush.current * 6, dt);
+    easeFov(camera, (size.width < size.height ? 74 : 62) + v * 0.38 + rush.current * 6 + tower.wider, dt);
   });
   return null;
 }

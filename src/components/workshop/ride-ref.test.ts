@@ -4,9 +4,9 @@ import { createRideRef, ring, teleport } from "./ride-ref";
 
 test("the bell wakes the machine nearby, and only that one", () => {
   const ride = createRideRef();
-  teleport(ride, AREAS[1].x + 10, AREAS[1].z, 0);
+  teleport(ride, AREAS[2].x + 10, AREAS[2].z, 0);
   ring(ride);
-  expect(ride.show).toMatchObject({ skills: 1, experience: 0, projects: 0, education: 0, contact: 0 });
+  expect(ride.show).toMatchObject({ skills: 0, experience: 1, projects: 0, education: 0, contact: 0 });
 });
 
 test("far from every machine the bell only rings", () => {
