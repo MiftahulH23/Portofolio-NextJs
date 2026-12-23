@@ -9,6 +9,7 @@ import { groundHeight, overWater, ROAD_WIDTH_HALF, shoreDistance, smoothstep, WA
 import type { Layout } from "@/world/workshop/layout";
 import type { RoadNet } from "@/world/workshop/net";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
+import { DUSK } from "./dusk/look";
 import { surface, workshopMaterial } from "./materials";
 import { ribbon } from "./ribbon";
 import { AREA, tiles } from "./tiles";
@@ -22,7 +23,7 @@ function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
   const pos = g.getAttribute("position") as BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
   const yards = [...reserved.map((r) => ({ ...r, r: r.r - 1 })), ...things.filter((t) => t.kind === "house" || t.kind === "factory").map((t) => ({ x: t.x, z: t.z, r: t.kind === "house" ? 6.5 : 15 }))];
-  const c = new Color(), dry = new Color(0xa9b053), lush = new Color(0x6fa04a), deep = new Color(0x558a45), verge = new Color(0xb9a868), sand = new Color(0xecd9a8), rock = new Color(0x9d8f78), dirt = new Color(0xc2a673);
+  const c = new Color(), [dry, lush, deep, verge, sand, rock, dirt] = (DUSK ? [0x78803a, 0x5d7434, 0x48632c, 0x86734c, 0xb39c72, 0x7d7266, 0x8c7450] : [0xa9b053, 0x6fa04a, 0x558a45, 0xb9a868, 0xecd9a8, 0x9d8f78, 0xc2a673]).map((v) => new Color(v));
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const y = groundHeight(net, x, z), hit = net.nearest(x, z), away = Math.abs(hit.lateral), shore = shoreDistance(x, z);
@@ -32,7 +33,7 @@ function terrain(net: RoadNet, { things, reserved }: Layout, cell: number) {
     const patch = 0.5 + 0.5 * Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11);
     const yard = yards.reduce((most, r) => Math.max(most, 1 - smoothstep(r.r - 2, r.r + 2, Math.hypot(x - r.x, z - r.z))), 0);
     c.copy(lush).lerp(dry, patch * 0.55).lerp(deep, smoothstep(0.55, 1, Math.sin(x * 0.05 - z * 0.07) * 0.5 + 0.5) * 0.6);
-    c.lerp(dirt, yard * 0.8).lerp(rock, smoothstep(0.42, 0.75, steep) * 0.85).lerp(verge, deck ? 0 : 1 - smoothstep(6, 9.5, away)).lerp(sand, 1 - smoothstep(4, 9, shore));
+    c.lerp(dirt, yard * (DUSK ? 0.3 : 0.8)).lerp(rock, smoothstep(0.42, 0.75, steep) * 0.85).lerp(verge, deck ? 0 : 1 - smoothstep(6, 9.5, away)).lerp(sand, 1 - smoothstep(4, 9, shore));
     c.toArray(colors, i * 3);
   }
   g.setAttribute("color", new Float32BufferAttribute(colors, 3));
@@ -64,7 +65,7 @@ function pavingTexture() {
       g.fill();
     }
   }
-  g.fillStyle = "rgba(208,146,30,.85)";
+  g.fillStyle = DUSK ? "rgba(214,196,160,.28)" : "rgba(208,146,30,.85)";
   for (const x of [0.045, 0.94]) g.fillRect(size * x, 0, size * 0.015, size);
   g.fillRect(size * 0.4925, size * 0.1, size * 0.015, size * 0.42);
   const t = new CanvasTexture(cv);
@@ -99,6 +100,7 @@ export function Ground({ ride, tier }: { ride: RideRef; tier: Tier }) {
   const paint = useMemo(() => ({ grass: surface(tier, 0.95, { vertexColors: true }), stone: surface(tier, 0.82, { map: m.map }) }), [tier, m]);
   useDisposeOnChange(useMemo(() => [m.paving, m.map, ...m.kerbs], [m]));
   useDisposeOnChange(useMemo(() => Object.values(paint), [paint]));
+  if (DUSK) paint.stone.color.set(0xa89c92);
   return (
     <>
       {land.map((g, i) => <mesh key={i} renderOrder={2} geometry={g} material={paint.grass} receiveShadow />)}

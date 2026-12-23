@@ -8,11 +8,13 @@ import type { Tier } from "@/world/store";
 import { smoothstep } from "@/world/workshop/island";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
 import { Batch } from "./Batch";
+import { DuskLight, DUSK_SUN } from "./dusk/DuskSky";
+import { DUSK } from "./dusk/look";
 import type { RideRef } from "./ride-ref";
 
 const HORIZON = 0xf6e6c9, HAZE = 0xe9dfc9, ZENITH = 0x79b7d6;
 /** Low, from the left of the first straight and slightly behind. */
-const SUN = new Vector3(46, 52, -26);
+const SUN = DUSK ? DUSK_SUN : new Vector3(46, 52, -26);
 const SHADOW = { half: 38, size: 2048 };
 
 const toLight = new Matrix4().lookAt(SUN, new Vector3(), new Vector3(0, 1, 0)).invert(), fromLight = toLight.clone().invert();
@@ -60,6 +62,7 @@ export function Daylight({ ride, tier }: { ride: RideRef; tier: Tier }) {
     sky.current?.position.set(camera.position.x, 0, camera.position.z);
     if (sun.current) followSun(sun.current, bike.x + Math.sin(bike.heading) * 14, y, bike.z + Math.cos(bike.heading) * 14);
   });
+  if (DUSK) return <DuskLight ride={ride} tier={tier} shadow={SHADOW} sun={sun} />;
   return (
     <>
       <fog attach="fog" args={[HAZE, 110, 460]} />

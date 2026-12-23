@@ -1,5 +1,6 @@
 import { BoxGeometry, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, Float32BufferAttribute, IcosahedronGeometry, Matrix4, Quaternion, Shape, Vector2, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { age } from "./dusk/look";
 
 type V3 = [number, number, number];
 interface Placement { at?: V3; turn?: V3; scale?: V3 | number }
@@ -28,7 +29,7 @@ export class Batch {
     g.deleteAttribute("uv");
     g.clearGroups();
     g.applyMatrix4(new Matrix4().multiplyMatrices(this.base, matrix(p)));
-    const c = new Color(color), count = g.getAttribute("position").count;
+    const c = age(new Color(color), color), count = g.getAttribute("position").count;
     const colors = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) c.toArray(colors, i * 3);
     g.setAttribute("color", new Float32BufferAttribute(colors, 3));

@@ -1,5 +1,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute, type Group, InstancedMesh, type Material, Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { DUSK, weather } from "./dusk/look";
 
 export function nodeOf(model: Group, name: string): Object3D {
   const found = model.getObjectByName(name);
@@ -35,7 +36,7 @@ function merged(node: Object3D, meshes: readonly Mesh[]) {
   for (const o of meshes) kinds[METAL.has((o.material as Material).name) ? 1 : 0].push(painted(o, new Matrix4().multiplyMatrices(back, o.matrixWorld)));
   return kinds.flatMap((parts, metal) => {
     if (!parts.length) return [];
-    const geometry = mergeGeometries(parts), material = new MeshStandardMaterial({ vertexColors: true, metalness: metal ? 0.4 : 0.08, roughness: metal ? 0.35 : 0.45 });
+    const geometry = mergeGeometries(parts), material = weather(new MeshStandardMaterial({ vertexColors: true, metalness: metal ? (DUSK ? 0.75 : 0.4) : 0.08, roughness: metal ? 0.35 : DUSK ? 0.65 : 0.45 }), 0.8);
     parts.forEach((p) => p.dispose());
     return [{ geometry, material }];
   });

@@ -1,5 +1,6 @@
 import { Color, MeshLambertMaterial, MeshStandardMaterial, type Texture } from "three";
 import type { Tier } from "@/world/store";
+import { age, DUSK, weather } from "./dusk/look";
 
 export type MaterialName = "paint_red" | "paint_cream" | "paint_green" | "paint_mustard" | "paint_blue" | "clear" | "tea" | "brass" | "patina" | "glass" | "lamp" | "steel" | "wood" | "rubber";
 
@@ -26,7 +27,14 @@ const cache = new Map<string, MeshStandardMaterial>();
 export function workshopMaterial(name: string): MeshStandardMaterial {
   const key = Object.hasOwn(PALETTE, name) ? (name as MaterialName) : "paint_cream";
   let material = cache.get(key);
-  if (!material) cache.set(key, (material = new MeshStandardMaterial({ name: key, ...PALETTE[key] })));
+  if (!material) {
+    cache.set(key, (material = weather(new MeshStandardMaterial({ name: key, ...PALETTE[key] }), 0.8)));
+    if (DUSK) {
+      if (key === "glass") material.color.setRGB(2.4, 1.05, 0.32);
+      else if (key === "lamp") material.color.setRGB(9, 4.4, 1.4);
+      else age(material.color, PALETTE[key].color);
+    }
+  }
   return material;
 }
 
@@ -35,5 +43,5 @@ const SKYLIGHT = new Color(1.34, 1.4, 1.62);
 
 /** For the large painted surfaces. Slower devices get a cheaper kind without reflections; the caller disposes it. */
 export function surface(tier: Tier, roughness: number, look: { vertexColors?: boolean; map?: Texture }) {
-  return tier === "high" ? new MeshStandardMaterial({ ...look, roughness }) : new MeshLambertMaterial({ ...look, color: SKYLIGHT });
+  return weather(tier === "high" ? new MeshStandardMaterial({ ...look, roughness }) : new MeshLambertMaterial({ ...look, color: SKYLIGHT }));
 }

@@ -6,6 +6,7 @@ import { BufferGeometry, DataTexture, Float32BufferAttribute, LinearFilter, Line
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { shoreline, WATER_LEVEL } from "@/world/workshop/island";
 import { useDisposeOnChange } from "../world/useDisposeOnChange";
+import { DUSK } from "./dusk/look";
 
 const SIZE = 128, REPEAT = 90;
 /** Whole waves per tile, so the ripples repeat without a seam: [across, along, height]. */
@@ -60,7 +61,7 @@ export function Water() {
   const still = usePrefersReducedMotion();
   const m = useMemo(() => {
     const ripples = rippleNormals();
-    return { ripples, foam: foam(), water: new MeshStandardMaterial({ color: 0x4fa3b5, roughness: 0.22, metalness: 0.05, normalMap: ripples }) };
+    return { ripples, foam: foam(), water: new MeshStandardMaterial({ color: DUSK ? 0x24414a : 0x4fa3b5, roughness: DUSK ? 0.16 : 0.22, metalness: DUSK ? 0.25 : 0.05, normalMap: ripples }) };
   }, []);
   useDisposeOnChange(useMemo(() => Object.values(m), [m]));
   useFrame((_, dt) => {
@@ -73,7 +74,7 @@ export function Water() {
         <circleGeometry args={[640, 48]} />
       </mesh>
       <mesh renderOrder={6} geometry={m.foam}>
-        <meshBasicMaterial color={0xfffaec} transparent opacity={0.55} depthWrite={false} side={2} />
+        <meshBasicMaterial color={0xfffaec} transparent opacity={DUSK ? 0.18 : 0.55} depthWrite={false} side={2} />
       </mesh>
     </>
   );

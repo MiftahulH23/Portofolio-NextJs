@@ -1,5 +1,6 @@
 import { CapsuleGeometry, Group, InstancedMesh, LatheGeometry, Mesh, MeshStandardMaterial, type Object3D, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "three";
 import { Batch } from "./Batch";
+import { DUSK } from "./dusk/look";
 import { PALETTE } from "./materials";
 
 const LEG = 0.56, ARM = 0.35;
@@ -12,7 +13,9 @@ const SHOULDER = { x: 0.21, y: 0.52, z: 0.17 };
 const GRIP = { x: 0.275, y: 1.315, z: 0.42 }, STEERING_Z = 0.5;
 
 const UP = new Vector3(0, 1, 0), AHEAD = new Vector3(0, 0, 1), ELBOW = new Vector3(0, -1, -0.35);
-const SHIRT = PALETTE.paint_cream.color, OVERALLS = 0x2f6690, SKIN = 0xb97e58, LEATHER = 0x7a4a2c, HELMET = PALETTE.paint_mustard.color, HAIR = 0x2b1d17;
+const [SHIRT, OVERALLS, SKIN, LEATHER, HELMET, HAIR] = DUSK ? [0x71805f, 0x4a4f5c, 0xd9a079, 0x8a5a38, 0x3c3f45, 0x2b1d17] : [PALETTE.paint_cream.color, 0x2f6690, 0xb97e58, 0x7a4a2c, PALETTE.paint_mustard.color, 0x2b1d17];
+/** The trial's rider has a grown-up's smaller head and slimmer limbs. */
+const HEAD = DUSK ? 0.76 : 1, SLIM = DUSK ? 0.84 : 1;
 
 /** The joint between two equal halves of length `half` that join `a` to `b`, bent toward `hint`. */
 function joint(a: Vector3, b: Vector3, half: number, hint: Vector3) {
@@ -34,7 +37,7 @@ function limb(from: number, to: number, length: number) {
   const points: Vector2[] = [];
   for (let i = 0; i <= 4; i++) points.push(new Vector2(from * Math.sin((i / 4) * (Math.PI / 2)), -from * Math.cos((i / 4) * (Math.PI / 2))));
   for (let i = 0; i <= 4; i++) points.push(new Vector2(to * Math.cos((i / 4) * (Math.PI / 2)), length + to * Math.sin((i / 4) * (Math.PI / 2))));
-  return new LatheGeometry(points, 10);
+  return new LatheGeometry(points.map((p) => new Vector2(p.x * SLIM, p.y)), 10);
 }
 
 function torso() {
@@ -54,7 +57,7 @@ function torso() {
   b.add(new CapsuleGeometry(0.13, 0.17, 4, 12), LEATHER, { scale: [1.15, 1, 0.75] }).add(new CapsuleGeometry(0.075, 0.09, 3, 10), 0x8f5a37, { at: [0, -0.07, -0.085], turn: [0, 0, Math.PI / 2] });
   b.add(new CapsuleGeometry(0.042, 0.34, 4, 12), OVERALLS, { at: [0, 0.225, -0.02], turn: [0, 0, Math.PI / 2] }).add(new SphereGeometry(0.018, 8, 6), PALETTE.brass.color, { at: [0, -0.03, -0.165] });
   // Neck, scarf and head
-  b.from({ at: [0, 0.68, 0.23] });
+  b.from({ at: [0, DUSK ? 0.7 : 0.68, 0.23], scale: HEAD });
   b.add(new CapsuleGeometry(0.06, 0.1, 4, 12), SKIN, { at: [0, -0.02, -0.02] }).add(new TorusGeometry(0.078, 0.036, 6, 14), PALETTE.paint_red.color, { at: [0, -0.045, -0.02], turn: [Math.PI / 2 + 0.2, 0, 0] });
   b.add(new SphereGeometry(0.15, 16, 12), SKIN, { at: [0, 0.16, 0.01], scale: [0.94, 1.08, 1] }).add(new SphereGeometry(0.028, 8, 6), SKIN, { at: [0, 0.135, 0.162] });
   for (const x of [-1, 1]) b.add(new SphereGeometry(0.033, 8, 6), SKIN, { at: [x * 0.14, 0.14, 0], scale: [0.6, 1, 0.8] }).add(new SphereGeometry(0.017, 8, 6), HAIR, { at: [x * 0.054, 0.175, 0.146] });

@@ -1,5 +1,7 @@
 import type { ThingKind } from "@/world/workshop/layout";
+import { SphereGeometry } from "three";
 import type { Batch } from "./Batch";
+import { DUSK } from "./dusk/look";
 import { PALETTE } from "./materials";
 
 export const RED = PALETTE.paint_red.color, CREAM = PALETTE.paint_cream.color, GREEN = PALETTE.paint_green.color, MUSTARD = PALETTE.paint_mustard.color;
@@ -227,7 +229,18 @@ const pine: Draw = (b, tint) => {
   const c = LEAVES[(tint % 2) * 2];
   b.cylinder(DARK_WOOD, [0.2, 0.32, 2.4], [0, 0.8, 0], undefined, 6).cone(c, 1.7, 3.2, [0, 3.2, 0], 10).cone(c, 1.3, 2.7, [0, 4.8, 0], 10).cone(c, 0.85, 2, [0, 6.2, 0], 10);
 };
+/** A weathered boulder with no hard facets. */
+function boulder(seed: number) {
+  const g = new SphereGeometry(1, 14, 10), p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.16 * Math.sin(x * 3.1 + seed) * Math.cos(z * 2.7 - seed) + 0.09 * Math.sin(y * 6 + x * 5 + seed);
+    p.setXYZ(i, x * k, y * k, z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
 const rock: Draw = (b, tint) => {
+  if (DUSK) return void b.add(boulder(tint), 0xb5a98f, { at: [0, 0.05, 0], scale: [1.05, 0.62, 0.85] }).add(boulder(tint + 2), 0x9a917f, { at: [0.95, -0.05, 0.5], scale: [0.45, 0.32, 0.5] });
   b.ball([0xa39a88, 0x8f897b, 0xb5a98f][tint % 3], 1, [0, 0.2, 0], [1, 0.75, 0.9], 0).ball(0x9a917f, 0.5, [0.8, 0.05, 0.5], [1, 0.8, 1], 0);
 };
 const bush: Draw = (b, tint) => {
@@ -236,6 +249,13 @@ const bush: Draw = (b, tint) => {
   if (tint % 3 === 0) for (let i = 0; i < 5; i++) b.ball(PETALS[tint % 5], 0.13, [Math.cos(i * 1.3) * 0.62, 0.65 + (i % 2) * 0.2, Math.sin(i * 1.3) * 0.62], [1, 1, 1], 0);
 };
 const flowers: Draw = (b, tint) => {
+  if (DUSK) {
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.4, d = 0.24 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.26 + (i % 4) * 0.07;
+      b.cone(0x5f9150, 0.025, h, [x, h / 2, z], 3).ball([0xf3e8dc, 0xe9c46a, 0xd98a8a][tint % 3], 0.05, [x, h, z], [1, 0.6, 1], 0);
+    }
+    return;
+  }
   for (let i = 0; i < 7; i++) {
     const a = i * 2.4, d = 0.32 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.38 + (i % 3) * 0.1;
     b.cone(0x5f9150, 0.1, h, [x, h / 2, z], 3).ball(PETALS[(tint + (i % 2)) % 5], 0.13, [x, h, z], [1, 0.7, 1], 0);

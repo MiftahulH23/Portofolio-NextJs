@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
+import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ACESFilmicToneMapping } from "three";
 import { TouchControls } from "@/components/hud/TouchControls";
@@ -19,6 +21,8 @@ import { Boards } from "./Boards";
 import { Bridge } from "./Bridge";
 import { ContextWatch } from "./ContextWatch";
 import { Daylight } from "./Daylight";
+import { Grove, LampGlow } from "./dusk/Grove";
+import { DUSK } from "./dusk/look";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
 import { AssemblyLine } from "./machines/AssemblyLine";
@@ -123,12 +127,21 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <DraftingTable ride={ride} />
         <PostTower ride={ride} />
         <WaterMill ride={ride} />
+        {DUSK && <Grove ride={ride} tier={tier} />}
+        {DUSK && <LampGlow ride={ride} />}
         <Lamps ride={ride} tier={tier} />
         <TimingCues ride={ride} />
         <TrailCues ride={ride} />
         <Letters ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
+        {DUSK && tier === "high" && (
+          <EffectComposer multisampling={4}>
+            <Bloom mipmapBlur intensity={0.55} luminanceThreshold={1} luminanceSmoothing={0.3} />
+            <Vignette offset={0.28} darkness={0.5} />
+            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+          </EffectComposer>
+        )}
         {stats !== null && <Stats tier={tier} onReport={setStats} />}
       </Canvas>
       <WorkshopHud ride={ride} />
