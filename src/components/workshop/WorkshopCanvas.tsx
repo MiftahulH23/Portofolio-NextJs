@@ -14,6 +14,7 @@ import { workshopStore } from "@/world/workshop/areas";
 import type { Layout } from "@/world/workshop/layout";
 import { atStart } from "@/world/workshop/race/course";
 import { LEVEL_KEYS } from "@/world/workshop/race/settings";
+import { LANTERNS } from "@/world/workshop/lanterns";
 import type { Courier } from "@/world/workshop/courier/courier";
 import type { Race } from "@/world/workshop/race/race";
 import type { RideState } from "@/world/workshop/ride";
@@ -32,6 +33,7 @@ import { AssemblyLine } from "./machines/AssemblyLine";
 import { WaterMill } from "./machines/WaterMill";
 import { DraftingTable } from "./machines/DraftingTable";
 import { LanternTower } from "./machines/LanternTower";
+import { Pavilion } from "./machines/Pavilion";
 import { PostTower } from "./machines/PostTower";
 import { ProjectMachines } from "./machines/ProjectMachines";
 import { Arches } from "./race/Arches";
@@ -50,13 +52,13 @@ import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourie
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; rivals(): RideRef["rivals"]; layout(): Layout } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; flow(): RideRef["flow"]; fete(): number; rivals(): RideRef["rivals"]; layout(): Layout } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
 const keepSmooth = (): [number, number] => [55, 1000];
 
-interface Heard { race: Race | null; courier: Courier | null; air: number }
+interface Heard { lit: number; race: Race | null; courier: Courier | null; air: number }
 const LAST = 5;
 /** A delivery by ear: each parcel, the last seconds, and the end. */
 function post(before: Courier, now: Courier) {
@@ -68,10 +70,11 @@ function post(before: Courier, now: Courier) {
 }
 
 /** The race by ear: the countdown, each arch, landing after a jump, and the end. */
-function sound(was: Heard, { race, state, courier }: RideRef) {
+function sound(was: Heard, { race, state, courier, lanterns }: RideRef) {
   const audio = getAudio(), before = was.race;
   if (was.air > 0 && state.air === 0) audio.bump();
   if (was.courier && courier) post(was.courier, courier);
+  if (lanterns.filter(Boolean).length > was.lit) audio.chime();
   if (race?.phase === "countdown" && (before?.phase !== "countdown" || Math.ceil(before.left) !== Math.ceil(race.left))) return audio.count();
   if (before?.phase === "countdown" && race?.phase === "running") return audio.go();
   if (before?.phase !== "running") return;
@@ -87,7 +90,7 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, rivals: () => ride.rivals, layout: () => ride.layout };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, flow: () => ride.flow, fete: () => ride.fete, rivals: () => ride.rivals, layout: () => ride.layout };
     return () => {
       delete window.__workshop;
     };
@@ -104,11 +107,11 @@ function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () =>
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
   }, [ride]);
-  const was = useRef<Heard>({ race: null, courier: null, air: 0 });
+  const was = useRef<Heard>({ lit: LANTERNS.length, race: null, courier: null, air: 0 });
   useFrame((_, dt) => {
     advance(ride, input, dt);
     sound(was.current, ride);
-    was.current = { race: ride.race, courier: ride.courier, air: ride.state.air };
+    was.current = { lit: ride.lanterns.filter(Boolean).length, race: ride.race, courier: ride.courier, air: ride.state.air };
   }, -1);
   return null;
 }
@@ -161,6 +164,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <DraftingTable ride={ride} />
         <PostTower ride={ride} />
         <WaterMill ride={ride} />
+        <Pavilion ride={ride} />
         <Grove ride={ride} tier={tier} />
         <LampGlow ride={ride} />
         <Lamps ride={ride} tier={tier} />

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hex } from "@/world/palette";
-import { overWater, shoreline } from "@/world/workshop/island";
+import { MACHINE, overWater, shoreline } from "@/world/workshop/island";
 import { arrowTurn, toMap } from "@/world/workshop/map-view";
 import { type AreaKey, AREAS } from "@/world/workshop/net";
 import { COURSE, START_LINE } from "@/world/workshop/race/course";
@@ -149,6 +149,7 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
       }
       const { courier } = ride;
       if (courier && courier.phase !== "over") courier.stops.forEach((s, i) => !courier.done[i] && box(g, s));
+      ride.lanterns.forEach((lit, i) => dot(g, { x: MACHINE.x + 26 * Math.sin((i * Math.PI) / 3), z: MACHINE.z + 26 * Math.cos((i * Math.PI) / 3) }, lit ? 9 : 6, lit ? GOLD : "#5d7680"));
       g.save();
       g.translate(me.mx, me.my);
       g.rotate(arrowTurn(bike.heading));

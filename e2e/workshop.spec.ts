@@ -237,6 +237,30 @@ test("the puzzle at the tower opens with the bell, is solved by turning pieces, 
   await expect(page.getByText("1 of 3 solved")).toBeVisible();
 });
 
+test("the lanterns on the lake follow from the games, and the bell on the bridge celebrates all six", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("bengkel:balap-pilihan", JSON.stringify({ level: "easy", ghost: true, places: { easy: 1, medium: 1, hard: 1 } }));
+    localStorage.setItem("bengkel:kurir", JSON.stringify({ best: 20, spare: true }));
+    if (!localStorage.getItem("bengkel:alur-2")) localStorage.setItem("bengkel:alur-2", "[1,2]");
+  });
+  const visit = async () => {
+    await start(page);
+    await page.evaluate(() => window.__workshop!.tp(-12, -41, 0.2));
+  };
+  await visit();
+  const list = page.getByRole("region", { name: "Six Lanterns" });
+  await expect(list).toContainText("5/6");
+  await page.keyboard.press("Space");
+  expect(await page.evaluate(() => window.__workshop!.fete())).toBe(0);
+  await page.evaluate(() => localStorage.setItem("bengkel:alur-2", "[1,2,3]"));
+  await visit();
+  await expect(list).toContainText("6/6");
+  await page.keyboard.press("Space");
+  await expect.poll(() => page.evaluate(() => window.__workshop!.fete())).toBeGreaterThan(0);
+  await expect(list).toBeHidden();
+  await expect(list).toBeVisible({ timeout: 15_000 });
+});
+
 test("without any machine model the areas and cards still work", async ({ page }) => {
   const errors: string[] = [];
   // That a model is missing is reported; nothing else may break.

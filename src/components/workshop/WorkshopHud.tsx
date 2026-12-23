@@ -13,6 +13,8 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { atPost } from "@/world/workshop/courier/addresses";
 import { CourierPanel, CourierResult, CourierStart, readCourier, useCourierNews } from "./CourierPanel";
 import { FlowPanel, FlowStart } from "./FlowPanel";
+import { atLake } from "@/world/workshop/lanterns";
+import { LanternNotice, LanternPanel, useLanternNews } from "./LanternPanel";
 import { RaceStart } from "./RaceStart";
 import { RacePanel, RaceResult, readRace, StartCount, useRaceNews } from "./RacePanel";
 import { atTower, beginCourier, beginRace, chooseLevel, endCourier, endRace, ring, type RideRef } from "./ride-ref";
@@ -24,8 +26,8 @@ function read(ride: RideRef) {
   const { state: { bike }, race, best, played, settings } = ride;
   const { x, z, v } = bike, start = atStart(x, z), machine = hears(x, z);
   return {
-    speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), courier: readCourier(ride), log: ride.log.get(), flow: ride.flow !== null, solved: ride.flowLog.get(), choice: settings.get(), best: best.load()?.seconds ?? null,
-    offer: race || ride.courier || ride.flow ? null : start ? "race" as const : atPost(x, z) ? "courier" as const : atTower(x, z) ? "flow" as const : machine && !played.has(machine) ? "bell" as const : null,
+    speed: kmh(v), near: nearestArea(x, z), race: readRace(ride), courier: readCourier(ride), log: ride.log.get(), flow: ride.flow !== null, solved: ride.flowLog.get(), lanterns: ride.lanterns, fresh: ride.notice > 0 ? ride.lanterns.filter(Boolean).length : null, choice: settings.get(), best: best.load()?.seconds ?? null,
+    offer: race || ride.courier || ride.flow ? null : start ? "race" as const : atPost(x, z) ? "courier" as const : atTower(x, z) ? "flow" as const : atLake(x, z) && !ride.fete ? "lanterns" as const : machine && !played.has(machine) ? "bell" as const : null,
   };
 }
 type Reading = ReturnType<typeof read>;
@@ -56,21 +58,22 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
   const visited = useWorkshop((s) => s.visited.length);
   // With reduced motion the machines stay still, so there is no show to promise.
   const still = usePrefersReducedMotion();
-  const { speed, near, offer, race, best, choice, courier, log, flow, solved } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
-  const raceNews = useRaceNews(race), courierNews = useCourierNews(courier), news = raceNews ?? courierNews, hint = offer === "bell" && !still;
+  const { speed, near, offer, race, best, choice, courier, log, flow, solved, lanterns, fresh } = useReading(ride), name = ui.world.gates[near.key], w = ui.world.workshop;
+  const raceNews = useRaceNews(race), courierNews = useCourierNews(courier), lanternNews = useLanternNews(fresh), news = [raceNews ?? courierNews, lanternNews].filter(Boolean).join(" ") || null, hint = offer === "bell" && !still;
   const handlers = { onStop: () => endRace(ride), onRestart: () => beginRace(ride) };
   const post = { onStop: () => endCourier(ride), onRestart: () => beginCourier(ride, true) };
   const under = (race && race.phase !== "over") || (courier && courier.phase !== "over");
   return (
     <>
       {/* During a race or a delivery the panel keeps to the side, off the road and the arches. */}
-      <div className={`pointer-events-none fixed inset-x-0 top-[calc(14px+env(safe-area-inset-top))] z-20 flex flex-col gap-2 px-4 [@media(pointer:coarse)]:items-start ${offer === "race" || offer === "courier" || offer === "flow" || under ? "items-start" : "items-center"}`}>
+      <div className={`pointer-events-none fixed inset-x-0 top-[calc(14px+env(safe-area-inset-top))] z-20 flex flex-col gap-2 px-4 [@media(pointer:coarse)]:items-start ${offer === "race" || offer === "courier" || offer === "flow" || offer === "lanterns" || under ? "items-start" : "items-center"}`}>
         {!under && !flow && (
           <p className={`${plate} flex items-center gap-2.5 py-1.5 pl-1.5 pr-3.5 text-[15px] font-bold tabular-nums`}>
             <span aria-hidden="true" style={{ background: hex(AREA_COLORS[near.index]) }} className="grid size-7 place-items-center rounded-full text-sm text-[#fff5e0]">{near.index + 1}</span>
             <span>{fmt(w.near, { name, m: near.distance })}</span>
           </p>
         )}
+        {lanternNews && !flow && <LanternNotice text={lanternNews} />}
         {hint && (
           <p className={`${plate} max-w-[min(100%,60vw)] px-3.5 py-1.5 text-sm font-semibold`}>
             <span className="[@media(pointer:coarse)]:hidden">{w.bellKey}</span>
@@ -80,6 +83,7 @@ export function WorkshopHud({ ride }: { ride: RideRef }) {
         {offer === "race" && <RaceStart choice={choice} best={best} onLevel={(level) => chooseLevel(ride, level)} onGhost={(ghost) => ride.settings.set({ ghost })} onStart={handlers.onRestart} />}
         {race && (race.phase === "over" ? <RaceResult race={race} best={best} {...handlers} /> : <RacePanel race={race} {...handlers} />)}
         {offer === "courier" && <CourierStart log={log} onStart={() => ring(ride)} />}
+        {offer === "lanterns" && <LanternPanel lit={lanterns} onFete={() => ring(ride)} />}
         {offer === "flow" && <FlowStart solved={solved} onStart={() => ring(ride)} />}
         {courier && (courier.phase === "over" ? <CourierResult run={courier} {...post} onNew={() => beginCourier(ride)} /> : <CourierPanel run={courier} {...post} />)}
       </div>

@@ -13,6 +13,7 @@ import { type Courier, delivering, startCourier, stepCourier, tired } from "@/wo
 import { createLog, type Log } from "@/world/workshop/courier/log";
 import { type FlowLevel, STATIONS } from "@/world/workshop/flow/flow";
 import { createFlowLog, type FlowLog } from "@/world/workshop/flow/log";
+import { atLake, FETE_SECONDS, lanternsLit, NOTICE_SECONDS } from "@/world/workshop/lanterns";
 import { createRivals, jostle, type LevelKey, progressOf, type Rival, stepRivals } from "@/world/workshop/race/rivals";
 import { createSettings, type Settings } from "@/world/workshop/race/settings";
 import { allowed, type Race, startRace, stepRace } from "@/world/workshop/race/race";
@@ -32,6 +33,12 @@ export interface RideRef {
   courier: Courier | null; log: Log; addresses: Address[];
   /** Open while the puzzle at the tower is; `reached` is how many of its stations have data. */
   flow: { reached: number } | null; flowLog: FlowLog;
+  /** Which of the six lanterns on the lake are lit. */
+  lanterns: readonly boolean[];
+  /** Seconds that a newly lit lantern is still spoken of. */
+  notice: number;
+  /** What is left of the celebration, 1 to 0, and whether one is waiting for the puzzle to be closed. */
+  fete: number; feteDue: boolean;
   /** Sprinting right now. */
   sprinting: boolean;
   tracker: ReturnType<typeof createAreaTracker>;
@@ -39,10 +46,12 @@ export interface RideRef {
 
 const shelf = () => window.localStorage;
 
+const lanternsOf = ({ settings, log, flowLog }: Pick<RideRef, "settings" | "log" | "flowLog">) => lanternsLit({ places: settings.get().places, post: log.get(), solved: flowLog.get() });
+
 export function createRideRef(): RideRef {
-  const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en));
+  const { net, state } = createRide(), settings = createSettings(shelf), layout = createLayout(net, machineSolids(en)), log = createLog(shelf), flowLog = createFlowLog(shelf);
   return {
-    net, state, layout, courier: null, log: createLog(shelf), flow: null, flowLog: createFlowLog(shelf), addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
+    net, state, layout, courier: null, log, flow: null, flowLog, lanterns: lanternsOf({ settings, log, flowLog }), notice: 0, fete: 0, feteDue: false, addresses: addressesOf(net, layout), life: asleep(), show: asleep(), played: new Set(),
     race: null, best: createBest(shelf, settings.get().level), settings, rivals: [], along: 0, sprinting: false, tracker: createAreaTracker(),
   };
 }
@@ -64,6 +73,25 @@ export function chooseLevel(ride: RideRef, level: LevelKey) {
   ride.best = createBest(shelf, level);
 }
 
+/** The whole island plays: lanterns rise from the lake, and every machine puts on its show. */
+function celebrate(ride: RideRef) {
+  ride.fete = 1;
+  ride.feteDue = false;
+  ride.show = { profile: 0, skills: 1, experience: 1, projects: 1, education: 1, contact: 1 };
+}
+/** Notices lanterns that have just been lit, and celebrates the sixth. */
+function tend(ride: RideRef, dt: number) {
+  if (!ride.flow) ride.notice = Math.max(0, ride.notice - dt);
+  ride.fete = Math.max(0, ride.fete - dt / FETE_SECONDS);
+  const now = lanternsOf(ride);
+  if (now.some((lit, i) => lit !== ride.lanterns[i])) {
+    ride.lanterns = now;
+    ride.notice = NOTICE_SECONDS;
+    ride.feteDue = now.every(Boolean);
+  }
+  if (ride.feteDue && !busy(ride)) celebrate(ride);
+}
+
 const HANDS_OFF: BikeInput = { gas: false, brake: false, left: false, right: false, boost: false };
 
 export function advance(ride: RideRef, input: BikeInput, dt: number) {
@@ -79,6 +107,7 @@ export function advance(ride: RideRef, input: BikeInput, dt: number) {
   ride.courier = stepCourier(ride.courier, { x, z, v, air, sprinting: ride.sprinting }, dt, ride.log);
   ride.life = stepLife(ride.life, x, z, step);
   ride.show = stepShow(ride.show, step);
+  tend(ride, step);
   const entered = ride.tracker.update(x, z);
   if (!entered) return;
   workshopStore.enterGate(entered);
@@ -139,7 +168,7 @@ export function storeysLit({ flow, flowLog }: RideRef) {
 }
 
 /** The bell: calls the race at the start line, hands out parcels at the post tower, opens the puzzle at the skills tower, or starts the show of the machine nearby. Tells what it did. */
-export function ring(ride: RideRef): "race" | "courier" | "flow" | "show" | null {
+export function ring(ride: RideRef): "race" | "courier" | "flow" | "fete" | "show" | null {
   if (busy(ride)) return null;
   const { x, z } = ride.state.bike;
   if (atStart(x, z)) {
@@ -149,6 +178,10 @@ export function ring(ride: RideRef): "race" | "courier" | "flow" | "show" | null
   if (atTower(x, z)) {
     beginFlow(ride);
     return "flow";
+  }
+  if (atLake(x, z) && ride.lanterns.every(Boolean)) {
+    celebrate(ride);
+    return "fete";
   }
   const key = hears(x, z), post = atPost(x, z);
   if (post) beginCourier(ride);

@@ -155,7 +155,8 @@ Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
 
 ### 4.4 Enam lentera
 - Lentera di Mesin Utama (paviliun di danau) menyala dari pencapaian: tiga dari juara 1 di tiap level balapan, dua dari Kurir Pos (berhasil, dan berhasil dengan sisa waktu banyak), satu dari Alur Data.
-- Setelah enam, mesin hidup dan pulau merayakannya sekitar lima detik, tanpa dialog yang menghalangi.
+- Setelah enam, pulau merayakannya sekitar delapan detik, tanpa dialog yang menghalangi: lentera terbang naik dari danau dan semua mesin memulai pertunjukannya. Bila teka-teki masih terbuka, perayaan menunggu sampai ditutup. Bel di jembatan memutarnya lagi.
+- Di tengah jembatan tampil daftar enam lentera dan cara menyalakannya; peta kecil menunjukkan yang sudah menyala.
 - Rekor dan lentera disimpan di `localStorage`; bila tidak tersedia, cukup di memori.
 
 ## 5. Model dari 3D Builds
