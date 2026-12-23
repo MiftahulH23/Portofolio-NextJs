@@ -6,7 +6,6 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ACESFilmicToneMapping } from "three";
 import { TouchControls } from "@/components/hud/TouchControls";
 import { useLanguage } from "@/context/LanguageContext";
 import { bikeInput } from "@/world/input";
@@ -41,6 +40,7 @@ import { Ramps } from "./race/Ramps";
 import { Pointer, Rival, Rush } from "./race/Rival";
 import { Rivals } from "./race/Rivals";
 import { isPlayKey } from "./play-key";
+import { rendererFor } from "./renderer";
 import { SprintButton } from "./SprintButton";
 import { IslandMenu } from "./IslandMenu";
 import { Lamps } from "./Lamps";
@@ -128,13 +128,14 @@ function Ride({ ride, onBell, onReady }: { ride: RideRef; onBell(): void; onRead
   return null;
 }
 
-export default function WorkshopCanvas({ onBell, onLost, onReady }: { onBell(): void; onLost(): void; onReady(): void }) {
+export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { onBell(): void; onLost(): void; onReady(): void; onFail(): void }) {
   const { ui } = useLanguage();
   const [ride] = useState<RideRef>(createRideRef);
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [tier, setTier] = useState<Tier>(touch ? "low" : "high");
   const [lowDpr, setLowDpr] = useState(2);
   const [stats, setStats] = useState(() => (new URLSearchParams(window.location.search).has("stats") ? "…" : null));
+  const [gl] = useState(() => rendererFor(onFail));
   const bell = useCallback(() => {
     ring(ride);
     onBell();
@@ -149,7 +150,7 @@ export default function WorkshopCanvas({ onBell, onLost, onReady }: { onBell(): 
         style={{ position: "fixed", inset: 0 }}
         shadows
         dpr={tier === "high" ? [1, 2] : Math.min(window.devicePixelRatio, lowDpr)}
-        gl={{ antialias: true, powerPreference: "high-performance", toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.95 }}
+        gl={gl}
         camera={{ fov: 62, near: 0.1, far: 1000, position: [112, 3, -81] }}
       >
         <ContextWatch onLost={onLost} />

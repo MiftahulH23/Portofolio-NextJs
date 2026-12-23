@@ -69,7 +69,7 @@ html:has(.theme-d) {
 }
 
 .theme-d ::selection {
-  background: rgb(163 230 53 / 0.35);
+  background: rgb(243 180 92 / 0.35);
   color: var(--color-ink-50);
 }
 

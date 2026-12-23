@@ -34,5 +34,5 @@ export function crosses(g: Gate, a: Spot, b: Spot): boolean {
 }
 
 const HEARS = 20;
-/** Near enough to the start line for the bell to call a race. */
+/** Near enough to the start line to be offered a race. */
 export const atStart = (x: number, z: number) => Math.hypot(x - START_LINE.x, z - START_LINE.z) < HEARS;

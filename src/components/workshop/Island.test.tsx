@@ -7,9 +7,9 @@ const env = vi.hoisted(() => ({ webgl: true, broken: false, offline: false, relo
 vi.mock("./reload", () => ({ reloadPage: env.reload }));
 vi.mock("@/hooks/useWebGLSupport", () => ({ useWebGLSupport: () => env.webgl }));
 vi.mock("@/components/world/audio", () => ({ getAudio: () => ({ unlock() {}, bell() {} }) }));
-function FakeCanvas({ onReady }: { onReady(): void }) {
+function FakeCanvas({ onReady, onLost, onFail }: { onReady(): void; onLost(): void; onFail(): void }) {
   if (env.broken) throw new Error("no graphics");
-  return <button onClick={onReady}>fake-canvas</button>;
+  return <><button onClick={onReady}>fake-canvas</button><button onClick={onLost}>lose</button><button onClick={onFail}>refuse</button></>;
 }
 vi.mock("./WorkshopCanvas", () => ({
   get default() {
@@ -62,4 +62,22 @@ test("after a failed download, Try again reloads the page", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Start riding" }));
   await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
   expect(env.reload).toHaveBeenCalledOnce();
+});
+
+test("a refused 3D context offers Try again", async () => {
+  renderWithLanguage(<Island />);
+  await userEvent.click(screen.getByRole("button", { name: "Start riding" }));
+  await userEvent.click(await screen.findByText("refuse"));
+  expect(screen.getByText("The island couldn't load.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+});
+
+test("while the lost-graphics message is up, nothing behind it can be reached", async () => {
+  renderWithLanguage(<Island />);
+  await userEvent.click(screen.getByRole("button", { name: "Start riding" }));
+  await userEvent.click(await screen.findByText("fake-canvas"));
+  expect(screen.getByText("fake-canvas").closest("[inert]")).toBeNull();
+  await userEvent.click(screen.getByText("lose"));
+  expect(screen.getByRole("alertdialog", { name: "3D mode stopped" })).toBeVisible();
+  expect(screen.getByText("fake-canvas").closest("[inert]")).not.toBeNull();
 });

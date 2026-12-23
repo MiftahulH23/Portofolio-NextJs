@@ -28,4 +28,4 @@
 - [x] 5. Accessibility: announcements, reduced motion, focus order, contrast in the HUD (test each)
 - [x] 6. Light version within 210k triangles; photos of every area on desktop and phone; fps in both versions; Lighthouse mobile LCP of `/` ≤ 2.5 s
 - [x] 7. Remove Kota Neon's code, picture and tests in one separate commit
-- [ ] 8. Whole suite, one fresh review of the whole branch, fixes, final report with every ruling and open minor
+- [x] 8. Whole suite, one fresh review of the whole branch, fixes, final report with every ruling and open minor

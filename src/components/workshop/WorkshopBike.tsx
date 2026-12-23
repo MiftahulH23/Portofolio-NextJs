@@ -58,7 +58,7 @@ function DetailedBike({ ride }: { ride: RideRef }) {
   );
 }
 
-/** The bike built in code, without its headlight and glow: by day they do nothing but slow the first seconds down. */
+/** The bike built in code, without its headlight and glow, which only slow the first seconds down. */
 function plainBike() {
   const model = createBikeModel();
   model.group.traverse((o) => {

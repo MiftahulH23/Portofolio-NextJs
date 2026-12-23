@@ -63,7 +63,7 @@ test("a corrupt bike model still gives a rideable preview", async ({ page }) => 
   await page.keyboard.down("KeyW");
   await expect.poll(async () => (await state(page)).bike.z, { timeout: 15_000 }).toBeGreaterThan(-69);
   await page.keyboard.up("KeyW");
-  await expect(page.getByText("The preview couldn't load.")).toBeHidden();
+  await expect(page.getByText("The island couldn't load.")).toBeHidden();
 });
 
 test("riding toward the lake stops at the shore", async ({ page }) => {
@@ -301,7 +301,7 @@ test("without any machine model the areas and cards still work", async ({ page }
   await page.keyboard.press("Enter");
   await running(page);
   await rideArches(page, 2);
-  await expect(page.getByText("The preview couldn't load.")).toBeHidden();
+  await expect(page.getByText("The island couldn't load.")).toBeHidden();
   expect(errors).toEqual([]);
 });
 

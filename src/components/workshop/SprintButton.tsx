@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ChevronsUp } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { bikeInput } from "@/world/input";
@@ -7,10 +8,13 @@ import { useWorkshop } from "./useWorkshop";
 
 /** Held to sprint, above the ride button on touch screens; it pedals as well, so one thumb is enough. */
 export function SprintButton() {
-  const { ui } = useLanguage(), card = useWorkshop((s) => s.card);
+  const { ui } = useLanguage(), card = useWorkshop((s) => s.card), held = useRef(false);
+  // The button goes when a card opens, and with it the news that the finger was lifted.
+  useEffect(() => () => {
+    if (held.current) held.current = bikeInput.boost = bikeInput.gas = false;
+  }, [card]);
   const set = (on: boolean) => (e: React.PointerEvent<HTMLButtonElement>) => {
-    const input = bikeInput;
-    input.boost = input.gas = on;
+    held.current = bikeInput.boost = bikeInput.gas = on;
     e.currentTarget.dataset.on = String(on);
     if (on) e.currentTarget.setPointerCapture?.(e.pointerId);
   };

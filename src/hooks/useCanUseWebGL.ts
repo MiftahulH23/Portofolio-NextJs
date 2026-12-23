@@ -6,10 +6,11 @@ const WIDE = "(min-width: 900px)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 let cachedWebGL: boolean | null = null;
 
+/** three draws with WebGL 2 only. */
 export function detectWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    return Boolean(canvas.getContext("webgl2"));
   } catch {
     return false;
   }

@@ -6,6 +6,7 @@ import { fmt } from "@/lib/format";
 import { medalOf } from "@/world/workshop/race/race";
 import type { LevelKey } from "@/world/workshop/race/rivals";
 import { type Choice, LEVEL_KEYS } from "@/world/workshop/race/settings";
+import { letGo } from "./let-go";
 import { clockText, METAL, panel } from "./RacePanel";
 
 interface Props { choice: Choice; best: number | null; onLevel(level: LevelKey): void; onGhost(on: boolean): void; onStart(): void }
@@ -16,8 +17,7 @@ export function RaceStart({ choice, best, onLevel, onGhost, onStart }: Props) {
   return (
     <section
       aria-label={w.title}
-      // After a click the keys belong to the bike again; those who tab around keep their place.
-      onClick={(e) => e.detail > 0 && e.target instanceof HTMLElement && (document.activeElement as HTMLElement | null)?.blur()}
+      onClick={letGo}
       className={`${panel} pointer-events-auto px-3.5 pb-3.5 pt-2.5`}
     >
       <div className="flex items-baseline justify-between gap-3">
@@ -30,7 +30,7 @@ export function RaceStart({ choice, best, onLevel, onGhost, onStart }: Props) {
           const place = choice.places[key], medal = place ? medalOf(place) : null;
           return (
             <label key={key} className="relative flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white/8 px-1.5 text-sm font-bold hover:bg-white/14 has-checked:bg-[#f6ead6] has-checked:text-[#231a16] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#f3b45c]">
-              <input type="radio" name="race-level" checked={choice.level === key} onChange={() => onLevel(key)} className="absolute inset-0 cursor-pointer opacity-0" />
+              <input type="radio" aria-keyshortcuts={String(i + 1)} name="race-level" checked={choice.level === key} onChange={() => onLevel(key)} className="absolute inset-0 cursor-pointer opacity-0" />
               <kbd aria-hidden="true" className="font-mono text-xs font-medium opacity-80 [@media(pointer:coarse)]:hidden">{i + 1}</kbd>
               {w.levels[key]}
               {medal && <MedalIcon role="img" aria-label={w.medals[medal]} className="size-4 shrink-0 rounded-full bg-[#1d191d] p-px" style={{ color: METAL[medal] }} />}

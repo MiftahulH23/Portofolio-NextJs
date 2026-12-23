@@ -16,6 +16,11 @@ describe("detectWebGL", () => {
     expect(detectWebGL()).toBe(false);
   });
 
+  it("is false when there is only the first WebGL, which three cannot use", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) => (kind === "webgl" ? {} : null)) as never);
+    expect(detectWebGL()).toBe(false);
+  });
+
   it("is true when a webgl context exists", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as RenderingContext);
     expect(detectWebGL()).toBe(true);

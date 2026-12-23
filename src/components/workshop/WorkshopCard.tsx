@@ -12,6 +12,7 @@ import { fmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AREAS, type AreaKey } from "@/world/workshop/net";
 import { cardLift, liftFor } from "./card-lift";
+import { letGo } from "./let-go";
 import { useWorkshop } from "./useWorkshop";
 
 export function WorkshopCard() {
@@ -75,7 +76,15 @@ function Card({ area, place }: { area: AreaKey; place: string }) {
           <X aria-hidden="true" className="size-5" />
         </button>
       </header>
-      <div id={bodyId} className={cn("flex flex-col gap-3 overflow-y-auto overscroll-contain pb-5 pl-5 pr-4", !open && "[@media(pointer:coarse)]:hidden")}>
+      <div
+        id={bodyId}
+        // Reached with Tab, the arrows scroll it; after a click they steer the bike.
+        role="region"
+        aria-labelledby={titleId}
+        tabIndex={0}
+        data-scrolls=""
+        onClick={(e) => e.target === e.currentTarget || document.activeElement === e.currentTarget ? letGo(e) : undefined}
+        className={cn("flex flex-col gap-3 overflow-y-auto overscroll-contain pb-5 pl-5 pr-4", !open && "[@media(pointer:coarse)]:hidden")}>
         <GateContent gate={area} />
       </div>
     </motion.aside>

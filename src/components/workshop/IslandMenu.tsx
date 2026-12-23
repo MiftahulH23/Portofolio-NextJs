@@ -1,16 +1,15 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Ellipsis, Languages, Volume2, VolumeX, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { RINGKAS } from "@/lib/site";
 import { worldStore } from "@/world/store";
+import { letGo } from "./let-go";
 
 const useMuted = () => useSyncExternalStore(worldStore.subscribe, () => worldStore.getState().muted, () => false);
 const toggleSound = () => worldStore.toggleMute();
-/** After a click the keys belong to the bike again; those who use the keyboard keep their place. */
-const letGo = (e: MouseEvent) => e.detail > 0 && (document.activeElement as HTMLElement | null)?.blur();
 
 const plate = "bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)]";
 const item = "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold hover:bg-white/12";

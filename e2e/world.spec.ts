@@ -149,3 +149,17 @@ test("everything can be reached with the keyboard, and Enter on a button never s
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => window.__workshop!.race()?.phase)).toBe("countdown");
 });
+
+test("a browser that refuses the 3D context says so and offers another try", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    // The check on the opening screen still succeeds; the scene's own canvas is in the page.
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: Parameters<typeof real>) {
+      return this.isConnected && String(a[0]).startsWith("webgl") ? null : real.apply(this, a);
+    } as typeof real;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start riding" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "The island couldn't load." })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled();
+});

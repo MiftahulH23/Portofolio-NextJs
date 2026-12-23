@@ -149,7 +149,7 @@ export function Arches({ ride, tier }: { ride: RideRef; tier: Tier }) {
       {m.meshes.map((mesh) => <primitive key={mesh.uuid} object={mesh} />)}
       {signs && [START_LINE, FINISH].map((g, i) => (
         // Seen by those who ride toward it.
-        <mesh key={i} geometry={signs.faces[i]} material={signs.material} position={[g.x - g.dx * 0.2, g.y + bow(0) + 0.75, g.z - g.dz * 0.2]} rotation-y={Math.atan2(-g.dx, -g.dz)} castShadow={tier === "high"} />
+        <mesh key={i} geometry={signs.faces[i]} material={signs.material} position={[g.x - g.dx * 0.2, g.y + bow(0) + 0.75, g.z - g.dz * 0.2]} rotation-y={Math.atan2(-g.dx, -g.dz)} />
       ))}
     </>
   );

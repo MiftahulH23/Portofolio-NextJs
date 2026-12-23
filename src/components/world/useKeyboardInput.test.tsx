@@ -56,4 +56,31 @@ describe("useKeyboardInput", () => {
     expect(e.defaultPrevented).toBe(false);
     button.remove();
   });
+
+  it("leaves the browser's own shortcuts alone", () => {
+    const input = fresh();
+    renderHook(() => useKeyboardInput(input, { onBell: vi.fn(), onEscape: vi.fn() }, true));
+    for (const init of [{ code: "ArrowLeft", altKey: true }, { code: "KeyD", ctrlKey: true }, { code: "KeyS", metaKey: true }]) expect(fireEvent.keyDown(window, init)).toBe(true);
+    expect(input).toEqual(fresh());
+    // On a Mac the end of a key held together with Cmd is never reported.
+    fireEvent.keyDown(window, { code: "KeyW" });
+    fireEvent.keyDown(window, { code: "MetaLeft", metaKey: true });
+    expect(input.gas).toBe(false);
+  });
+
+  it("leaves the arrows to a choice or a text to scroll, but not the letters", () => {
+    const input = fresh(), radio = document.createElement("input"), text = document.createElement("div");
+    radio.type = "radio";
+    text.dataset.scrolls = "";
+    renderHook(() => useKeyboardInput(input, { onBell: vi.fn(), onEscape: vi.fn() }, true));
+    for (const el of [radio, text]) {
+      document.body.append(el);
+      expect(fireEvent.keyDown(el, { code: "ArrowDown" })).toBe(true);
+      expect(input.brake).toBe(false);
+      fireEvent.keyDown(el, { code: "KeyW" });
+      expect(input.gas).toBe(true);
+      fireEvent.keyUp(el, { code: "KeyW" });
+      el.remove();
+    }
+  });
 });

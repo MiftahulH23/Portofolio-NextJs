@@ -8,6 +8,7 @@ import type { Medal } from "@/world/workshop/race/race";
 import { placeOf } from "@/world/workshop/race/rivals";
 import type { RideRef } from "./ride-ref";
 import { hex } from "@/world/palette";
+import { letGo } from "./let-go";
 
 /** Seconds that "Go!" stays, and the difference to the record after an arch. */
 const RIDERS = 4;
@@ -80,7 +81,7 @@ export function Meter({ energy, spent, children }: { energy: number; spent: bool
 export function Controls({ onStop, onRestart }: Handlers) {
   const w = useLanguage().ui.world.workshop.race;
   return (
-    <div className="-mx-2 -mb-1.5 mt-1 flex justify-between">
+    <div onClick={letGo} className="-mx-2 -mb-1.5 mt-1 flex justify-between">
       <button type="button" onClick={onRestart} className={action}><RotateCcw aria-hidden="true" className="size-3.5" />{w.restart}<kbd aria-hidden="true" className="rounded border border-white/25 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">R</kbd></button>
       <button type="button" onClick={onStop} className={`${action} text-[#ffb09a]`}><Square aria-hidden="true" className="size-3 fill-current" />{w.stop}</button>
     </div>

@@ -8,6 +8,10 @@ const MAP: Record<string, keyof BikeInput> = {
   KeyD: "right", ArrowRight: "right", ShiftLeft: "boost", ShiftRight: "boost",
 };
 
+const ARROW = /^Arrow/;
+/** Where the arrows choose or scroll. */
+const OWN_ARROWS = "input[type='radio'], [data-scrolls]";
+
 export function useKeyboardInput(input: BikeInput, handlers: { onBell(): void; onEscape(): void }, enabled: boolean) {
   useEffect(() => {
     const release = () => {
@@ -18,6 +22,10 @@ export function useKeyboardInput(input: BikeInput, handlers: { onBell(): void; o
       return;
     }
     const down = (e: KeyboardEvent) => {
+      // The browser's own shortcuts. On a Mac the end of a key held with Cmd is never reported, so let go of all.
+      if (e.metaKey) return release();
+      if (e.ctrlKey || e.altKey) return;
+      if (ARROW.test(e.code) && e.target instanceof Element && e.target.closest(OWN_ARROWS)) return;
       const k = MAP[e.code];
       if (k) {
         input[k] = true;
