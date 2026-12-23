@@ -21,7 +21,7 @@ export type RaceReading =
 /** `name` is null for the player, `time` for those still on their way. */
 interface Standing { name: string | null; color: number | null; time: number | null }
 
-const tenth = (n: number) => Math.round(n * 10) / 10;
+export const tenth = (n: number) => Math.round(n * 10) / 10;
 /** Who is over the finish, in order, and then the others as far as they have got. */
 function standingsOf(rivals: RideRef["rivals"], seconds: number, place: number): Standing[] {
   const sorted = [...rivals].sort((a, b) => (a.finished ?? Infinity) - (b.finished ?? Infinity) || b.along - a.along).map(({ name, color, finished }): Standing => ({ name, color, time: finished === null ? null : tenth(finished) }));
@@ -59,11 +59,35 @@ export function useRaceNews(r: RaceReading | null) {
 }
 
 export const panel = "w-[min(100%,360px)] rounded-xl bg-[#1d191d]/90 text-[#f6ead6] shadow-[0_4px_16px_rgba(0,0,0,.35)] [@media(pointer:coarse)]:w-[min(56vw,300px)]";
-const action = "pointer-events-auto flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold hover:bg-white/10 [@media(pointer:coarse)]:min-h-11";
+export const action = "pointer-events-auto flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold hover:bg-white/10 [@media(pointer:coarse)]:min-h-11";
 
-interface Handlers { onStop(): void; onRestart(): void }
+export interface Handlers { onStop(): void; onRestart(): void }
 
-export function RacePanel({ race, onStop, onRestart }: { race: Exclude<RaceReading, { phase: "over" }> } & Handlers) {
+/** Strength left for sprinting, with something beside it. */
+export function Meter({ energy, spent, children }: { energy: number; spent: boolean; children?: React.ReactNode }) {
+  const w = useLanguage().ui.world.workshop.race;
+  return (
+    <div className="mt-2.5 flex items-center gap-2.5">
+      <div role="meter" aria-label={w.energy} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energy} className="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
+        <div className={`h-full origin-left rounded-full ${spent ? "bg-[#ff7d62]" : "bg-[#f0b45a]"}`} style={{ transform: `scaleX(${energy / 100})` }} />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Start over or give up, under the panel of a race or a delivery. */
+export function Controls({ onStop, onRestart }: Handlers) {
+  const w = useLanguage().ui.world.workshop.race;
+  return (
+    <div className="-mx-2 -mb-1.5 mt-1 flex justify-between">
+      <button type="button" onClick={onRestart} className={action}><RotateCcw aria-hidden="true" className="size-3.5" />{w.restart}<kbd aria-hidden="true" className="rounded border border-white/25 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">R</kbd></button>
+      <button type="button" onClick={onStop} className={`${action} text-[#ffb09a]`}><Square aria-hidden="true" className="size-3 fill-current" />{w.stop}</button>
+    </div>
+  );
+}
+
+export function RacePanel({ race, ...handlers }: { race: Exclude<RaceReading, { phase: "over" }> } & Handlers) {
   const w = useLanguage().ui.world.workshop.race, on = race.phase === "running" ? race : null, done = on?.done ?? 0, energy = on?.energy ?? 100;
   return (
     <section aria-label={w.title} className={`${panel} px-3.5 pb-3 pt-2`}>
@@ -72,25 +96,16 @@ export function RacePanel({ race, onStop, onRestart }: { race: Exclude<RaceReadi
         {on?.fresh && on.gap !== null && <span className={`text-lg font-bold ${on.gap <= 0 ? "text-[#8fe0b0]" : "text-[#ff9f8a]"}`}>{gapText(on.gap)}</span>}
         {on && <span data-testid="place" aria-label={fmt(w.place, { n: on.place, total: RIDERS })} role="img" className="ml-auto text-2xl font-extrabold leading-none [@media(pointer:coarse)]:text-xl">{on.place}<span className="text-base font-bold opacity-65">/{RIDERS}</span></span>}
       </div>
-      <div className="mt-2.5 flex items-center gap-2.5">
-      <div
-        role="meter" aria-label={w.energy} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energy}
-        className="h-2 flex-1 overflow-hidden rounded-full bg-white/15"
-      >
-        <div className={`h-full origin-left rounded-full ${on?.spent ? "bg-[#ff7d62]" : "bg-[#f0b45a]"}`} style={{ transform: `scaleX(${energy / 100})` }} />
-      </div>
-      <span className="text-sm font-bold tabular-nums">{`${done}/${COURSE.length}`}</span>
-      </div>
+      <Meter energy={energy} spent={on?.spent ?? false}>
+        <span className="text-sm font-bold tabular-nums">{`${done}/${COURSE.length}`}</span>
+      </Meter>
       {done === 0 && (
         <p className="mt-2 text-sm font-medium leading-snug">
           <span className="[@media(pointer:coarse)]:hidden">{w.goal}</span>
           <span className="hidden [@media(pointer:coarse)]:inline">{w.goalTouch}</span>
         </p>
       )}
-      <div className="-mx-2 -mb-1.5 mt-1 flex justify-between">
-        <button type="button" onClick={onRestart} className={action}><RotateCcw aria-hidden="true" className="size-3.5" />{w.restart}<kbd aria-hidden="true" className="rounded border border-white/25 px-1.5 font-mono text-xs font-medium [@media(pointer:coarse)]:hidden">R</kbd></button>
-        <button type="button" onClick={onStop} className={`${action} text-[#ffb09a]`}><Square aria-hidden="true" className="size-3 fill-current" />{w.stop}</button>
-      </div>
+      <Controls {...handlers} />
     </section>
   );
 }

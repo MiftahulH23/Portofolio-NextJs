@@ -4,7 +4,8 @@ import type { BikeInput } from "../../bike";
 import { createBest } from "./best";
 import { COURSE, crosses, START_LINE } from "./course";
 import { ghostAt } from "./ghost";
-import { allowed, COUNTDOWN, ENERGY, medalOf, type Race, RESULT_SECONDS, startRace, stepRace, type Tick } from "./race";
+import { ENERGY } from "./energy";
+import { allowed, COUNTDOWN, medalOf, type Race, RESULT_SECONDS, startRace, stepRace, type Tick } from "./race";
 
 const DT = 1 / 60, none = () => createBest(null);
 const all: BikeInput = { gas: true, brake: false, left: true, right: false, boost: true };

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { AREA_LINES } from "../src/world/workshop/areas";
 import { COURSE, START_LINE } from "../src/world/workshop/race/course";
 import { shoreDistance, WATER_LEVEL } from "../src/world/workshop/island";
+import { AREAS } from "../src/world/workshop/net";
 
 const state = (page: Page) => page.evaluate(() => window.__workshop!.state());
 
@@ -157,6 +158,33 @@ test("the last arch ends the race, and the record is there on the next visit", a
   await page.getByRole("button", { name: "Close" }).click();
   await start(page);
   await expect(page.getByText(/^Record 0:\d\d\.\d$/).filter({ visible: true })).toBeVisible();
+});
+
+test("a delivery starts at the post tower, waits for the rider, and ends with the fifth parcel", async ({ page }) => {
+  await start(page);
+  const post = AREAS.find((a) => a.key === "contact")!;
+  await page.evaluate(([x, z]) => window.__workshop!.tp(x, z, 0), [post.x + 8, post.z]);
+  await expect(page.getByRole("button", { name: "Start delivering" })).toBeVisible();
+  await page.keyboard.press("Space");
+  const panel = page.getByRole("region", { name: "Post Run" });
+  await expect(panel).toContainText("0/5");
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => window.__workshop!.courier()!.phase)).toBe("plan");
+  await page.keyboard.down("KeyW");
+  await page.waitForFunction(() => window.__workshop!.courier()?.phase === "running");
+  await page.keyboard.up("KeyW");
+  for (let i = 0; i < 5; i++) {
+    await page.evaluate((n) => {
+      const s = window.__workshop!.courier()!.stops[n];
+      window.__workshop!.tp(s.x, s.z, 0);
+    }, i);
+    await page.waitForFunction((n) => window.__workshop!.courier()!.done[n], i);
+  }
+  await expect(panel).toContainText("All delivered!");
+  await page.keyboard.press("KeyR");
+  await expect(panel).toContainText("0/5");
+  await page.keyboard.press("Escape");
+  await expect(panel.getByRole("button", { name: "Stop" })).toBeHidden();
 });
 
 test("without any machine model the areas and cards still work", async ({ page }) => {

@@ -14,6 +14,7 @@ import { workshopStore } from "@/world/workshop/areas";
 import type { Layout } from "@/world/workshop/layout";
 import { atStart } from "@/world/workshop/race/course";
 import { LEVEL_KEYS } from "@/world/workshop/race/settings";
+import type { Courier } from "@/world/workshop/courier/courier";
 import type { Race } from "@/world/workshop/race/race";
 import type { RideState } from "@/world/workshop/ride";
 import { getAudio } from "../world/audio";
@@ -24,6 +25,7 @@ import { Bridge } from "./Bridge";
 import { ContextWatch } from "./ContextWatch";
 import { Evening } from "./dusk/Evening";
 import { Grove, LampGlow } from "./dusk/Grove";
+import { Parcels } from "./courier/Parcels";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
 import { AssemblyLine } from "./machines/AssemblyLine";
@@ -44,20 +46,32 @@ import { Water } from "./Water";
 import { WorkshopBike } from "./WorkshopBike";
 import { WorkshopCard } from "./WorkshopCard";
 import { WorkshopHud } from "./WorkshopHud";
-import { advance, beginRace, chooseLevel, createRideRef, endRace, type RideRef, ring, teleport } from "./ride-ref";
+import { advance, beginCourier, beginRace, chooseLevel, createRideRef, endCourier, endRace, type RideRef, ring, teleport } from "./ride-ref";
 import { Stats } from "./Stats";
 
 declare global {
-  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; rivals(): RideRef["rivals"]; layout(): Layout } }
+  interface Window { __workshop?: { tp(x: number, z: number, heading: number): void; state(): RideState; race(): Race | null; courier(): Courier | null; rivals(): RideRef["rivals"]; layout(): Layout } }
 }
 
 /** Fixed limits: the default ones follow the measured rate down, and leave a slow laptop on the heavy version. */
 const keepSmooth = (): [number, number] => [55, 1000];
 
+interface Heard { race: Race | null; courier: Courier | null; air: number }
+const LAST = 5;
+/** A delivery by ear: each parcel, the last seconds, and the end. */
+function post(before: Courier, now: Courier) {
+  const audio = getAudio(), handed = (c: Courier) => c.done.filter(Boolean).length;
+  if (before.phase === "over") return;
+  if (now.phase === "over") return now.won ? audio.chime() : audio.bump();
+  if (handed(now) > handed(before)) audio.pass();
+  else if (now.left < LAST && Math.ceil(now.left) !== Math.ceil(before.left)) audio.count();
+}
+
 /** The race by ear: the countdown, each arch, landing after a jump, and the end. */
-function sound(was: { race: Race | null; air: number }, { race, state }: RideRef) {
+function sound(was: Heard, { race, state, courier }: RideRef) {
   const audio = getAudio(), before = was.race;
   if (was.air > 0 && state.air === 0) audio.bump();
+  if (was.courier && courier) post(was.courier, courier);
   if (race?.phase === "countdown" && (before?.phase !== "countdown" || Math.ceil(before.left) !== Math.ceil(race.left))) return audio.count();
   if (before?.phase === "countdown" && race?.phase === "running") return audio.go();
   if (before?.phase !== "running") return;
@@ -69,31 +83,32 @@ function sound(was: { race: Race | null; air: number }, { race, state }: RideRef
 function Ride({ ride, tier, onBell }: { ride: RideRef; tier: Tier; onBell: () => void }) {
   // The on-screen buttons write to this same input.
   const input = getRuntime(tier).input;
-  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : endRace(ride)) }), [onBell, ride]);
+  const handlers = useMemo(() => ({ onBell, onEscape: () => (workshopStore.getState().card ? workshopStore.closeCard() : (endRace(ride), endCourier(ride))) }), [onBell, ride]);
   useKeyboardInput(input, handlers, true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_E2E !== "1") return;
-    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, rivals: () => ride.rivals, layout: () => ride.layout };
+    window.__workshop = { tp: (x, z, heading) => teleport(ride, x, z, heading), state: () => ride.state, race: () => ride.race, courier: () => ride.courier, rivals: () => ride.rivals, layout: () => ride.layout };
     return () => {
       delete window.__workshop;
     };
   }, [ride]);
   useEffect(() => {
-    // R starts a race over, from anywhere on the course; at the start line 1, 2 and 3 choose the level.
+    // R starts a race or a delivery over, from anywhere; at the start line 1, 2 and 3 choose the level.
     const down = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const level = LEVEL_KEYS[["Digit1", "Digit2", "Digit3"].indexOf(e.code)];
       if (e.code === "KeyR" && ride.race) beginRace(ride);
+      else if (e.code === "KeyR" && ride.courier) beginCourier(ride, true);
       else if (level && !ride.race && atStart(ride.state.bike.x, ride.state.bike.z)) chooseLevel(ride, level);
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
   }, [ride]);
-  const was = useRef<{ race: Race | null; air: number }>({ race: null, air: 0 });
+  const was = useRef<Heard>({ race: null, courier: null, air: 0 });
   useFrame((_, dt) => {
     advance(ride, input, dt);
     sound(was.current, ride);
-    was.current = { race: ride.race, air: ride.state.air };
+    was.current = { race: ride.race, courier: ride.courier, air: ride.state.air };
   }, -1);
   return null;
 }
@@ -155,6 +170,7 @@ export default function WorkshopCanvas({ onBell, onLost }: { onBell: () => void;
         <Rival ride={ride} />
         <Pointer ride={ride} />
         <Rush ride={ride} />
+        <Parcels ride={ride} />
         <WorkshopBike ride={ride} tier={tier} />
         <FollowCamera ride={ride} />
         {tier === "high" && (

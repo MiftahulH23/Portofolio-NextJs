@@ -136,6 +136,13 @@ Angka yang dipakai (keputusan perancang, boleh dikoreksi):
 - Dari Menara Pos: antar lima paket ke alamat yang tersebar sebelum waktu habis. Urutan bebas, jadi pemain merencanakan rutenya sendiri.
 - Bisa gagal bila waktu habis, dan bisa langsung diulang.
 
+Rincian yang dipakai (keputusan perancang, boleh dikoreksi):
+- Alamatnya diundi dari 21 rumah di tepi jalan. Undian dipilih supaya selalu mengambil rumah terdekat berarti memutar; rute terbaik perlu dipikirkan.
+- Paket diserahkan dengan melewati lingkaran cahaya di depan rumah. Waktu baru berjalan saat pemain mulai mengayuh.
+- Batas waktu dihitung dari rute terpendek, sehingga tiap undian kira-kira sama sulitnya. Tujuan kedua: masih sisa 15 detik.
+- Tenaga sprint sama dengan balapan. "Ulangi" memakai alamat yang sama, "Alamat baru" mengundi lagi. Sisa waktu terbanyak disimpan di perangkat.
+- Bel di Menara Pos memulai antaran sekaligus pertunjukan suratnya.
+
 ### 4.3 Alur Data
 - Teka-teki di menara Skills: putar potongan jalur supaya data mengalir dari Browser ke Front-End, API, lalu Database. Tiga tingkat, makin rumit.
 - Dimainkan di panel yang bisa dipakai dengan mouse, sentuhan, dan keyboard. Lantai menara menyala saat bagiannya tersambung.
@@ -167,7 +174,7 @@ Robot masuk 3D Builds karena bagiannya kaku; geraknya tetap lewat kode. [usulan]
 
 - Tetap memakai Next.js, React Three Fiber, drei, dan three yang sudah ada.
 - Logika dunia tetap TypeScript murni di `src/world/`, tanpa React dan three, dan dites di Node.
-- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 390 ribu segitiga (termasuk tiga lawan) dan ≤ 180 draw call di tier tinggi; ≤ 210 ribu segitiga di tier rendah (dinaikkan 2026-12-23 untuk gaya senja, setelah diukur).
+- Anggaran [usulan]: total model ≤ 3 MB terkompresi; ≤ 390 ribu segitiga (termasuk tiga lawan) dan ≤ 195 draw call di tier tinggi (diukur 2026-12-23: 182 di titik terpadat, sampai 7 lagi saat mengantar); ≤ 210 ribu segitiga di tier rendah (dinaikkan 2026-12-23 untuk gaya senja, setelah diukur).
 - Bayangan dinamis hanya di tier tinggi. Tier rendah memakai bayangan sederhana di bawah benda.
 - Penurunan tier otomatis, layar gagal WebGL, dan layar context hilang dipertahankan. Model yang gagal dimuat tidak boleh menghentikan dunia: pakai bentuk pengganti sederhana.
 

@@ -61,6 +61,18 @@ function dot(g: CanvasRenderingContext2D, at: Point, r: number, fill: string) {
   g.stroke();
 }
 
+/** A parcel tied with ribbon, for an address. */
+function box(g: CanvasRenderingContext2D, at: Point) {
+  const { mx, my } = toMap(at.x, at.z, SIZE), R = 14;
+  g.fillStyle = INK;
+  g.fillRect(mx - R - 4, my - R - 4, 2 * R + 8, 2 * R + 8);
+  g.fillStyle = GOLD;
+  g.fillRect(mx - R, my - R, 2 * R, 2 * R);
+  g.fillStyle = "#a8402c";
+  g.fillRect(mx - 3, my - R, 6, 2 * R);
+  g.fillRect(mx - R, my - 3, 2 * R, 6);
+}
+
 /** Everything that only changes when an area is visited. */
 function paper({ net }: RideRef, visited: readonly AreaKey[]) {
   const cv = document.createElement("canvas");
@@ -135,6 +147,8 @@ export function WorkshopMinimap({ ride }: { ride: RideRef }) {
         if (ghost) dot(g, ghost, 9, "#9fd8ff");
         dot(g, COURSE[race.next], 14, GOLD);
       }
+      const { courier } = ride;
+      if (courier && courier.phase !== "over") courier.stops.forEach((s, i) => !courier.done[i] && box(g, s));
       g.save();
       g.translate(me.mx, me.my);
       g.rotate(arrowTurn(bike.heading));
