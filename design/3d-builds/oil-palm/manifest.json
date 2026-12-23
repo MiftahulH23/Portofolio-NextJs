@@ -1,0 +1,325 @@
+{
+  "name": "oil-palm",
+  "maxTriangles": 2960,
+  "maxBytes": 92160,
+  "nodes": [
+    {
+      "name": "trunk",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "frond",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bunch",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bunch_fine",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "trunk_core.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 104
+    },
+    {
+      "file": "old_stubs_1.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 72
+    },
+    {
+      "file": "old_stubs_2.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 64
+    },
+    {
+      "file": "old_stubs_3.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 64
+    },
+    {
+      "file": "old_stubs_4.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 64
+    },
+    {
+      "file": "old_stubs_5.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 56
+    },
+    {
+      "file": "old_stubs_6.stl",
+      "node": "trunk",
+      "material": "wood_dark",
+      "maxTriangles": 80
+    },
+    {
+      "file": "pale_stubs_2.stl",
+      "node": "trunk",
+      "material": "wood",
+      "maxTriangles": 64
+    },
+    {
+      "file": "pale_stubs_1.stl",
+      "node": "trunk",
+      "material": "wood",
+      "maxTriangles": 56
+    },
+    {
+      "file": "pale_stubs_3.stl",
+      "node": "trunk",
+      "material": "wood",
+      "maxTriangles": 64
+    },
+    {
+      "file": "pale_stubs_5.stl",
+      "node": "trunk",
+      "material": "wood",
+      "maxTriangles": 64
+    },
+    {
+      "file": "pale_stubs_4.stl",
+      "node": "trunk",
+      "material": "wood",
+      "maxTriangles": 64
+    },
+    {
+      "file": "pale_stubs_6.stl",
+      "node": "trunk",
+      "material": "wood",
+      "maxTriangles": 40
+    },
+    {
+      "file": "stalk.stl",
+      "node": "frond",
+      "material": "paint_mustard",
+      "maxTriangles": 34
+    },
+    {
+      "file": "spines.stl",
+      "node": "frond",
+      "material": "paint_mustard",
+      "maxTriangles": 32
+    },
+    {
+      "file": "leaflets_1.stl",
+      "node": "frond",
+      "material": "paint_green",
+      "maxTriangles": 88
+    },
+    {
+      "file": "leaflets_2.stl",
+      "node": "frond",
+      "material": "paint_green",
+      "maxTriangles": 88
+    },
+    {
+      "file": "leaflets_3.stl",
+      "node": "frond",
+      "material": "paint_green",
+      "maxTriangles": 80
+    },
+    {
+      "file": "bunch_core.stl",
+      "node": "bunch",
+      "material": "wood_dark",
+      "maxTriangles": 26
+    },
+    {
+      "file": "bunch_stalk.stl",
+      "node": "bunch",
+      "material": "wood",
+      "maxTriangles": 12
+    },
+    {
+      "file": "fruit_1.stl",
+      "node": "bunch",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 42
+    },
+    {
+      "file": "fruit_2.stl",
+      "node": "bunch",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 42
+    },
+    {
+      "file": "fruit_3.stl",
+      "node": "bunch",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 42
+    },
+    {
+      "file": "fruit_4.stl",
+      "node": "bunch",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 36
+    },
+    {
+      "file": "fruit_5.stl",
+      "node": "bunch",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 36
+    },
+    {
+      "file": "fruit_6.stl",
+      "node": "bunch",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 36
+    },
+    {
+      "file": "fruit_tips.stl",
+      "node": "bunch",
+      "material": "rubber",
+      "crease": 180,
+      "maxTriangles": 132
+    },
+    {
+      "file": "bracts.stl",
+      "node": "bunch",
+      "material": "wood",
+      "maxTriangles": 24
+    },
+    {
+      "file": "fine_core.stl",
+      "node": "bunch_fine",
+      "material": "wood_dark",
+      "maxTriangles": 32
+    },
+    {
+      "file": "fine_stalk.stl",
+      "node": "bunch_fine",
+      "material": "wood",
+      "maxTriangles": 20
+    },
+    {
+      "file": "fine_body_red_1.stl",
+      "node": "bunch_fine",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 96
+    },
+    {
+      "file": "fine_caps.stl",
+      "node": "bunch_fine",
+      "material": "rubber",
+      "crease": 180,
+      "maxTriangles": 472
+    },
+    {
+      "file": "fine_body_red_2.stl",
+      "node": "bunch_fine",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 78
+    },
+    {
+      "file": "fine_body_orange_3.stl",
+      "node": "bunch_fine",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 48
+    },
+    {
+      "file": "fine_body_red_4.stl",
+      "node": "bunch_fine",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 102
+    },
+    {
+      "file": "fine_body_red_5.stl",
+      "node": "bunch_fine",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 84
+    },
+    {
+      "file": "fine_body_red_6.stl",
+      "node": "bunch_fine",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 84
+    },
+    {
+      "file": "fine_body_orange_2.stl",
+      "node": "bunch_fine",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 42
+    },
+    {
+      "file": "fine_body_orange_6.stl",
+      "node": "bunch_fine",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 30
+    },
+    {
+      "file": "fine_body_red_3.stl",
+      "node": "bunch_fine",
+      "material": "paint_red",
+      "crease": 180,
+      "maxTriangles": 72
+    },
+    {
+      "file": "fine_body_orange_1.stl",
+      "node": "bunch_fine",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 24
+    },
+    {
+      "file": "fine_body_orange_5.stl",
+      "node": "bunch_fine",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 30
+    },
+    {
+      "file": "fine_body_orange_4.stl",
+      "node": "bunch_fine",
+      "material": "paint_mustard",
+      "crease": 180,
+      "maxTriangles": 18
+    },
+    {
+      "file": "fine_bracts.stl",
+      "node": "bunch_fine",
+      "material": "wood_dark",
+      "maxTriangles": 60
+    }
+  ]
+}

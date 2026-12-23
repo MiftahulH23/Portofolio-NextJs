@@ -1,0 +1,19 @@
+partdown 2
+part "Orange fruits" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#e0a526"
+  made by saw then coat
+  frame fruit_at = place(origin: [-186.7987, 1.249, 103.3095], z: [-0.928202, -0.271833, 0.254062], x: [-0.126599, -0.411347, -0.902644])
+  sketch fruit_line on fruit_at { s = polygon([[0, 0], [74.5644, 0], [74.5644, 74.5644], [0, 74.5644]]) }
+  fruit = loft([fruit_line], to: [-233.9235, -62.7612, 97.7859])
+  frame fruit_2_at = place(origin: [-116.3197, 184.122, -47.563], z: [-0.738986, 0.666832, 0.0961], x: [-0.67372, -0.731282, -0.106432])
+  sketch fruit_2_line on fruit_2_at { s = polygon([[0, 0], [82.7211, 0], [82.7211, 82.7211], [0, 82.7211]]) }
+  fruit_2 = loft([fruit_2_line], to: [-184.1983, 184.0251, -5.8323])
+  frame fruit_3_at = place(origin: [203.3423, 58.7799, -43.4009], z: [0.894716, 0.442641, 0.0596], x: [-0.339693, 0.761038, -0.552657])
+  sketch fruit_3_line on fruit_3_at { s = polygon([[0, 0], [72.5646, 0], [72.5646, 72.5646], [0, 72.5646]]) }
+  fruit_3 = loft([fruit_3_line], to: [227.3448, 126.7754, -30.1713])
+  frame fruit_4_at = place(origin: [-131.6727, 87.829, -219.8319], z: [-0.682241, 0.084824, -0.72619], x: [0.609941, -0.481635, -0.629285])
+  sketch fruit_4_line on fruit_4_at { s = polygon([[0, 0], [74.4785, 0], [74.4785, 74.4785], [0, 74.4785]]) }
+  fruit_4 = loft([fruit_4_line], to: [-160.3871, 41.9387, -271.7178])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

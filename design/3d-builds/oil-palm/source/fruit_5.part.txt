@@ -1,0 +1,25 @@
+partdown 2
+part "Ripe fruits" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#b8432f"
+  made by saw then coat
+  frame fruit_at = place(origin: [-84.5095, 108.3833, 191.7705], z: [-0.885613, 0.156641, 0.437211], x: [-0.460343, -0.17155, -0.871008])
+  sketch fruit_line on fruit_at { s = polygon([[0, 0], [151.132, 0], [151.132, 151.132], [0, 151.132]]) }
+  fruit = loft([fruit_line], to: [-212.1719, 37.5274, 174.4409])
+  frame fruit_2_at = place(origin: [153.0677, 111.7011, 50.443], z: [0.407169, 0.870171, 0.277517], x: [-0.739695, 0.492402, -0.458685])
+  sketch fruit_2_line on fruit_2_at { s = polygon([[0, 0], [134.6504, 0], [134.6504, 134.6504], [0, 134.6504]]) }
+  fruit_2 = loft([fruit_2_line], to: [107.3964, 229.5192, 91.7944])
+  frame fruit_3_at = place(origin: [80.4319, -183.2663, -31.3682], z: [0.761495, -0.641721, 0.091209], x: [0.63061, 0.700959, -0.333148])
+  sketch fruit_3_line on fruit_3_at { s = polygon([[0, 0], [138.3161, 0], [138.3161, 138.3161], [0, 138.3161]]) }
+  fruit_3 = loft([fruit_3_line], to: [216.5036, -182.4503, 8.3266])
+  frame fruit_4_at = place(origin: [-198.2677, -23.7679, -91.6351], z: [-0.816272, -0.568027, -0.105097], x: [0.557834, -0.727829, -0.398856])
+  sketch fruit_4_line on fruit_4_at { s = polygon([[0, 0], [142.3399, 0], [142.3399, 142.3399], [0, 142.3399]]) }
+  fruit_4 = loft([fruit_4_line], to: [-233.8055, -162.7004, -78.2501])
+  frame fruit_5_at = place(origin: [19.1099, 203.6438, -73.0827], z: [-0.323995, 0.900534, -0.289941], x: [-0.148645, -0.351123, -0.924455])
+  sketch fruit_5_line on fruit_5_at { s = polygon([[0, 0], [141.951, 0], [141.951, 141.951], [0, 141.951]]) }
+  fruit_5 = loft([fruit_5_line], to: [-92.3349, 256.6417, -164.0682])
+  frame fruit_6_at = place(origin: [123.1252, -80.7244, -238.4732], z: [0.891284, 0.07394, -0.447376], x: [-0.180228, 0.963102, -0.199883])
+  sketch fruit_6_line on fruit_6_at { s = polygon([[0, 0], [151.2724, 0], [151.2724, 151.2724], [0, 151.2724]]) }
+  fruit_6 = loft([fruit_6_line], to: [232.4039, 19.2799, -245.5552])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

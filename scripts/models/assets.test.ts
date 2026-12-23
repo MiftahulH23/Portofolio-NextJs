@@ -120,11 +120,17 @@ const MODELS: Contract[] = [
     min: [0.7, 1.5, 2],
     max: [0.8, 1.7, 2.15],
   },
-  {
-    name: "car",
+  ...(["hatchback", "suv-sport", "suv-family"] as const).map((name): Contract => ({
+    name,
     nodes: { body: [0, 0, 0], paint: [0, 0, 0], glass: [0, 0, 0], wheel: [0, 0, 0] },
-    min: [2, 2.1, 4.2],
-    max: [2.1, 2.3, 4.4],
+    min: [1.75, 1.7, 4.4],
+    max: [2.2, 2.4, 4.9],
+  })),
+  {
+    name: "oil-palm",
+    nodes: { trunk: [0, 0, 0], frond: [0, 0, 0], bunch: [0, 0, 0], bunch_fine: [0, 0, 0] },
+    min: [1.7, 4, 4.4],
+    max: [2, 4.5, 5],
   },
   ...["character", "character-light"].map((name): Contract => ({
     name,
@@ -153,8 +159,8 @@ test.each(MODELS)("$name matches its contract", async ({ name, nodes, min, max }
     expect(box.max[a] - box.min[a]).toBeGreaterThanOrEqual(min[a]);
     expect(box.max[a] - box.min[a]).toBeLessThanOrEqual(max[a]);
   }
-  // The one wheel of the train, the scooter and the car is measured from its middle. A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
-  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1, "drafting-table": 0.35, "post-tower": 0.35, "street-lamp": 0.35, "water-mill": 2.7, "cargo-train": 0.29, scooter: 0.33, car: 0.38 }[name] ?? 0.02);
+  // The one wheel of the train, the scooter and the cars is measured from its middle. A tower's plate hangs below its own origin, and a plinth is sunk into the ground.
+  expect(Math.abs(box.min[1])).toBeLessThan({ "lantern-tower": 1, assembly: 0.35, "project-machines": 1, "drafting-table": 0.35, "post-tower": 0.35, "street-lamp": 0.35, "water-mill": 2.7, "cargo-train": 0.29, scooter: 0.33, hatchback: 0.34, "suv-sport": 0.4, "suv-family": 0.4, "oil-palm": 0.8 }[name] ?? 0.02);
   for (const m of root.listMaterials()) expect(MATERIALS).toContain(m.getName());
 });
 

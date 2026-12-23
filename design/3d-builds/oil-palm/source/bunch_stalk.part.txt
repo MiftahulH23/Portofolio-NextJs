@@ -1,0 +1,9 @@
+partdown 2
+part "Cut stalk" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  sketch stalk_plan on xy(185) { s = polygon([[60, 0], [0, 60], [-60, 0], [0, -60]]) }
+  stalk = extrude(stalk_plan, 135, draft: 4.4924 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

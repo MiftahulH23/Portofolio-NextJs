@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { type BufferGeometry, type Camera, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "three";
+import { type BufferGeometry, type Camera, Euler, type Group, Matrix4, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Tier } from "@/world/store";
 import { CAR, TRAINS } from "@/world/workshop/traffic/trains";
@@ -14,7 +14,7 @@ import { onePiece } from "../instances";
 import { ModelBoundary } from "../ModelBoundary";
 import type { RideRef } from "../ride-ref";
 import { BRASS, CREAM, DARK_WOOD, GREEN, WOOD } from "../shapes";
-import { bunch } from "../village/stand-ins";
+import { PALM_URL, piece } from "../dusk/oil-palm";
 import { useModel } from "../useModel";
 import { distanceInView, filler, standAt } from "./many";
 
@@ -37,10 +37,12 @@ function sacks() {
   return b.build();
 }
 /** Bunches of oil palm fruit, heaped. */
-function fruit() {
-  const b = new Batch(6);
-  for (const [i, [x, y, z]] of ([[-0.3, 0, -0.68], [0.28, 0, -0.62], [-0.27, 0, -0.1], [0.31, 0, -0.04], [-0.3, 0, 0.46], [0.27, 0, 0.52], [0, 0.32, -0.36], [-0.05, 0.34, 0.2], [0.03, 0.28, 0.72]] as const).entries()) bunch(b.from({ at: [x, FLOOR + 0.24 + y, z], turn: [i, i * 2.3, i * 0.7], scale: 0.92 }), i);
-  return b.build();
+function fruit(model: Group) {
+  const one = piece(model, "bunch"), heap: BufferGeometry[] = [];
+  for (const [i, [x, y, z]] of ([[-0.3, 0, -0.68], [0.28, 0, -0.62], [-0.27, 0, -0.1], [0.31, 0, -0.04], [-0.3, 0, 0.46], [0.27, 0, 0.52], [0, 0.32, -0.36], [-0.05, 0.34, 0.2], [0.03, 0.28, 0.72]] as const).entries()) heap.push(one.clone().applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(i, i * 2.3, i * 0.7)).scale(new Vector3(0.92, 0.92, 0.92)).setPosition(x, FLOOR + 0.26 + y, z)));
+  const g = mergeGeometries(heap);
+  for (const o of [one, ...heap]) o.dispose();
+  return g;
 }
 const loaded = (wagon: BufferGeometry, load: BufferGeometry) => {
   const g = mergeGeometries([wagon, load]);
@@ -88,9 +90,9 @@ function Plain({ ride, near, tier }: { ride: RideRef; near: number; tier: Tier }
 }
 
 function Fine({ ride, near }: { ride: RideRef; near: number }) {
-  const model = useModel("/models/cargo-train.glb");
+  const model = useModel("/models/cargo-train.glb"), palms = useModel(PALM_URL);
   const m = useMemo(() => {
-    const look = paint(), wagon = onePiece(model, "wagon"), shapes = [onePiece(model, "engine"), loaded(wagon, sacks()), loaded(wagon, fruit()), onePiece(model, "wheel")], [engine, rice, palm, wheels] = shapes.map((g, i) => filler(g, look, i === 3 ? CARS * 4 : TRAINS));
+    const look = paint(), wagon = onePiece(model, "wagon"), shapes = [onePiece(model, "engine"), loaded(wagon, sacks()), loaded(wagon, fruit(palms)), onePiece(model, "wheel")], [engine, rice, palm, wheels] = shapes.map((g, i) => filler(g, look, i === 3 ? CARS * 4 : TRAINS));
     wagon.dispose();
     const kinds = [engine, rice, palm], all = [...kinds, wheels], at = new Matrix4(), wheel = new Matrix4(), roll = new Matrix4();
     for (const f of all) f.mesh.receiveShadow = true;
@@ -107,7 +109,7 @@ function Fine({ ride, near }: { ride: RideRef; near: number }) {
       all.forEach((f) => f.done());
     };
     return { meshes: all.map((f) => f.mesh), draw, all: [look, ...shapes, ...all.map((f) => f.mesh)] };
-  }, [model, ride, near]);
+  }, [model, palms, ride, near]);
   useDisposeOnChange(m.all);
   useFrame(({ camera }) => m.draw(camera));
   return m.meshes.map((mesh) => <primitive key={mesh.uuid} object={mesh} />);

@@ -1,0 +1,49 @@
+partdown 2
+part "Grille wing, handles and window edge" {
+  material "304 stainless" (density: 0.008 g/mm3)
+  color "#b9c0c4"
+  made by form
+  sketch grille_wing_s0 on yz(0) { s = polygon([[-2173.1192, 336.1666], [-2183.5462, 362.1666], [-2235.5223, 341.3222], [-2225.0953, 315.3222]]) }
+  sketch grille_wing_s1 on yz(300) { s = polygon([[-2177.074, 346.0269], [-2187.35, 372.0269], [-2239.4299, 351.4433], [-2229.1538, 325.4433]]) }
+  sketch grille_wing_s2 on yz(420) { s = polygon([[-2190.1793, 405.221], [-2194.7743, 431.221], [-2249.9197, 421.4751], [-2245.3247, 395.4751]]) }
+  sketch grille_wing_s3 on yz(520) { s = polygon([[-2176.0568, 500.0693], [-2176.1169, 526.0693], [-2232.1167, 525.9399], [-2232.0566, 499.9399]]) }
+  sketch grille_wing_s4 on yz(565) { s = polygon([[-2156.9898, 559.336], [-2153.1222, 585.336], [-2208.5127, 593.5755], [-2212.3803, 567.5755]]) }
+  grille_wing = loft([grille_wing_s0, grille_wing_s1])
+  grille_wing_2 = loft([grille_wing_s1, grille_wing_s2])
+  grille_wing_3 = loft([grille_wing_s2, grille_wing_s3])
+  grille_wing_4 = loft([grille_wing_s3, grille_wing_s4])
+  sketch grille_wing_s0_2 on yz(-565) { s = polygon([[-2156.9898, 559.336], [-2153.1222, 585.336], [-2208.5127, 593.5755], [-2212.3803, 567.5755]]) }
+  sketch grille_wing_s1_2 on yz(-520) { s = polygon([[-2176.0568, 500.0693], [-2176.1169, 526.0693], [-2232.1167, 525.9399], [-2232.0566, 499.9399]]) }
+  sketch grille_wing_s2_2 on yz(-420) { s = polygon([[-2190.1793, 405.221], [-2194.7743, 431.221], [-2249.9197, 421.4751], [-2245.3247, 395.4751]]) }
+  sketch grille_wing_s3_2 on yz(-300) { s = polygon([[-2177.074, 346.0269], [-2187.35, 372.0269], [-2239.4299, 351.4433], [-2229.1538, 325.4433]]) }
+  sketch grille_wing_s4_2 on yz(0) { s = polygon([[-2173.1192, 336.1666], [-2183.5462, 362.1666], [-2235.5223, 341.3222], [-2225.0953, 315.3222]]) }
+  grille_wing_5 = loft([grille_wing_s0_2, grille_wing_s1_2])
+  grille_wing_6 = loft([grille_wing_s1_2, grille_wing_s2_2])
+  grille_wing_7 = loft([grille_wing_s2_2, grille_wing_s3_2])
+  grille_wing_8 = loft([grille_wing_s3_2, grille_wing_s4_2])
+  sketch window_edge_s0 on xz(-1080) { s = polygon([[778.6353, 982.9015], [772.7031, 996.9015], [735.8731, 981.2955], [741.8053, 967.2955]]) }
+  sketch window_edge_s1 on xz(-600) { s = polygon([[778.5514, 958.9646], [772.6388, 972.9646], [735.7902, 957.4024], [741.7028, 943.4024]]) }
+  sketch window_edge_s2 on xz(0) { s = polygon([[765.3948, 947.0397], [759.6123, 961.0397], [722.6417, 945.7697], [728.4241, 931.7697]]) }
+  sketch window_edge_s3 on xz(720) { s = polygon([[782.0091, 936.22], [767.3998, 950.22], [739.7241, 921.34], [754.3334, 907.34]]) }
+  window_edge = loft([window_edge_s0, window_edge_s1])
+  window_edge_2 = loft([window_edge_s1, window_edge_s2])
+  window_edge_3 = loft([window_edge_s2, window_edge_s3])
+  sketch window_edge_s0_2 on xz(-1080) { s = polygon([[-741.8053, 967.2955], [-735.8731, 981.2955], [-772.7031, 996.9015], [-778.6353, 982.9015]]) }
+  sketch window_edge_s1_2 on xz(-600) { s = polygon([[-741.7028, 943.4024], [-735.7902, 957.4024], [-772.6388, 972.9646], [-778.5514, 958.9646]]) }
+  sketch window_edge_s2_2 on xz(0) { s = polygon([[-728.4241, 931.7697], [-722.6417, 945.7697], [-759.6123, 961.0397], [-765.3948, 947.0397]]) }
+  sketch window_edge_s3_2 on xz(720) { s = polygon([[-754.3334, 907.34], [-739.7241, 921.34], [-767.3998, 950.22], [-782.0091, 936.22]]) }
+  window_edge_4 = loft([window_edge_s0_2, window_edge_s1_2])
+  window_edge_5 = loft([window_edge_s1_2, window_edge_s2_2])
+  window_edge_6 = loft([window_edge_s2_2, window_edge_s3_2])
+  frame exhaust_at = place(origin: [558.1059, 2147.6933, 320], z: [0.09471, 0.99551, 0], x: [0.99551, -0.09471, 0])
+  sketch exhaust_plan on exhaust_at {
+    s0 = polygon([[38.8029, 16.0727], [16.0727, 38.8029], [-16.0727, 38.8029], [-38.8029, 16.0727], [-38.8029, -16.0727], [-16.0727, -38.8029], [16.0727, -38.8029], [38.8029, -16.0727]])
+  }
+  exhaust = extrude(exhaust_plan, 65)
+  frame exhaust_2_at = place(origin: [-558.1059, 2147.6933, 320], z: [-0.09471, 0.99551, 0], x: [0.99551, 0.09471, 0])
+  sketch exhaust_2_plan on exhaust_2_at {
+    s0 = polygon([[38.8029, 16.0727], [16.0727, 38.8029], [-16.0727, 38.8029], [-38.8029, 16.0727], [-38.8029, -16.0727], [-16.0727, -38.8029], [16.0727, -38.8029], [38.8029, -16.0727]])
+  }
+  exhaust_2 = extrude(exhaust_2_plan, 65)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

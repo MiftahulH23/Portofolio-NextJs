@@ -1,0 +1,25 @@
+partdown 2
+part "Spiky bracts" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  frame bract_at = place(origin: [-114.8796, 87.9034, 191.5488], z: [-0.779665, 0.38468, 0.494109], x: [-0.604742, -0.667325, -0.4347])
+  sketch bract_line on bract_at { s = polygon([[0, 0], [48.4974, 0], [24.2487, 42]]) }
+  bract = loft([bract_line], to: [-216.9302, 107.0316, 283.3714])
+  frame bract_2_at = place(origin: [185.0674, 41.7211, 116.1823], z: [0.876002, 0.339632, 0.342447], x: [-0.153413, 0.869357, -0.469769])
+  sketch bract_2_line on bract_2_at { s = polygon([[0, 0], [48.4974, 0], [24.2487, 42]]) }
+  bract_2 = loft([bract_2_line], to: [275.686, 106.8853, 190.5637])
+  frame bract_3_at = place(origin: [-103.5352, -187.9069, 40.1721], z: [-0.359542, -0.919551, 0.158603], x: [0.777686, -0.389221, -0.493671])
+  sketch bract_3_line on bract_3_at { s = polygon([[0, 0], [48.4974, 0], [24.2487, 42]]) }
+  bract_3 = loft([bract_3_line], to: [-118.805, -303.8515, 93.4114])
+  frame bract_4_at = place(origin: [-72.5694, 211.7983, -36.1968], z: [-0.439492, 0.897208, -0.043172], x: [-0.768235, -0.400352, -0.499534])
+  sketch bract_4_line on bract_4_at { s = polygon([[0, 0], [48.4974, 0], [24.2487, 42]]) }
+  bract_4 = loft([bract_4_line], to: [-148.2563, 302.6599, -6.1615])
+  frame bract_5_at = place(origin: [198.951, -87.9356, -112.4636], z: [0.931075, -0.274902, -0.239849], x: [0.130214, 0.864538, -0.485405])
+  sketch bract_5_line on bract_5_at { s = polygon([[0, 0], [48.4974, 0], [24.2487, 42]]) }
+  bract_5 = loft([bract_5_line], to: [313.9534, -92.6953, -105.0463])
+  frame bract_6_at = place(origin: [-176.8341, -73.6011, -188.2211], z: [-0.781373, -0.469565, -0.411054], x: [0.622248, -0.636435, -0.455806])
+  sketch bract_6_line on bract_6_at { s = polygon([[0, 0], [48.4974, 0], [24.2487, 42]]) }
+  bract_6 = loft([bract_6_line], to: [-252.2694, -151.6008, -200.4923])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

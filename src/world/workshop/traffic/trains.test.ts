@@ -107,9 +107,9 @@ test("for a game they stand beside the road, clear of everything, and come back 
 
 const others = () => createTraffic(net).slice(TRAINS);
 
-test("three scooters and two cars share the road with the trains; a light version has fewer", () => {
+test("three scooters and three cars share the road with the trains; a light version has fewer", () => {
   const kinds = (all: Train[]) => (["train", "scooter", "car"] as const).map((k) => all.filter((t) => t.kind === k).length);
-  expect(kinds(createTraffic(net))).toEqual([4, 3, 2]);
+  expect(kinds(createTraffic(net))).toEqual([4, 3, 3]);
   expect(kinds(fewer(createTraffic(net)))).toEqual([4, 2, 1]);
 });
 

@@ -21,12 +21,12 @@ export const lampsOf = ({ net, layout }: RideRef) => layout.things.filter((t) =>
 /** Shows the lamps between two distances from the camera, leaving out those behind it. */
 export function chooser(places: Matrix4[], meshes: InstancedMesh[], from: number, to: number, behind = BEHIND) {
   const way = new Vector3(), at = new Vector3();
-  return (camera: Camera) => {
+  return (camera: Camera, nearest = from, furthest = to) => {
     camera.getWorldDirection(way);
     let n = 0;
     for (const place of places) {
       const d = at.setFromMatrixPosition(place).sub(camera.position).length();
-      if (d < from || d >= to || at.dot(way) < -behind) continue;
+      if (d < nearest || d >= furthest || at.dot(way) < -behind) continue;
       for (const mesh of meshes) mesh.setMatrixAt(n, place);
       n++;
     }

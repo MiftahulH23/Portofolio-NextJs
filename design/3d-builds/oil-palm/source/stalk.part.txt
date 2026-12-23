@@ -1,0 +1,25 @@
+partdown 2
+part "Frond stalk and midrib" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#e0a526"
+  made by saw then coat
+  frame cut_0_at = place(origin: [-110, 15.6988, 35.1539], z: [0, -0.913089, 0.40776], x: [1, 0, 0])
+  sketch cut_0_line on cut_0_at { s = polygon([[0, 0], [220, 0], [110, -132]]) }
+  frame cut_1_at = place(origin: [-52, -776.7563, 322.2855], z: [0, -0.955557, 0.294806], x: [1, 0, 0])
+  sketch cut_1_line on cut_1_at { s = polygon([[0, 0], [104, 0], [52, -62.4]]) }
+  frame cut_2_at = place(origin: [-44.32, -1435.4394, 465.3991], z: [0, -0.991768, 0.128047], x: [1, 0, 0])
+  sketch cut_2_line on cut_2_at { s = polygon([[0, 0], [88.64, 0], [44.32, -53.184]]) }
+  frame cut_3_at = place(origin: [-35.68, -2192.9483, 470.2933], z: [0, -0.993314, -0.115445], x: [1, 0, 0])
+  sketch cut_3_line on cut_3_at { s = polygon([[0, 0], [71.36, 0], [35.68, -42.816]]) }
+  frame cut_4_at = place(origin: [-26.08, -3000.6845, 240.4119], z: [0, -0.905019, -0.425371], x: [1, 0, 0])
+  sketch cut_4_line on cut_4_at { s = polygon([[0, 0], [52.16, 0], [26.08, -31.296]]) }
+  frame cut_5_at = place(origin: [-15.52, -3736.7459, -312.3123], z: [0, -0.660122, -0.751159], x: [1, 0, 0])
+  sketch cut_5_line on cut_5_at { s = polygon([[0, 0], [31.04, 0], [15.52, -18.624]]) }
+  rib = loft([cut_0_line, cut_1_line])
+  rib_2 = loft([cut_1_line, cut_2_line])
+  rib_3 = loft([cut_2_line, cut_3_line])
+  rib_4 = loft([cut_3_line, cut_4_line])
+  rib_5 = loft([cut_4_line, cut_5_line])
+  // Spines along the stalk's edges
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

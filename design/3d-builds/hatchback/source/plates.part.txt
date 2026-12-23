@@ -1,0 +1,15 @@
+partdown 2
+part "Number plates without text" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#efe3c8"
+  made by saw then coat
+  sketch front_plate_plan on xy(410) {
+    s0 = rect(440, 52, center: [0, -2226])
+  }
+  front_plate = extrude(front_plate_plan, 100)
+  sketch rear_plate_plan on xy(470) {
+    s0 = rect(460, 66, center: [0, 2213])
+  }
+  rear_plate = extrude(rear_plate_plan, 110)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

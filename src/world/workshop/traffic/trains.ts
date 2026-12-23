@@ -11,7 +11,7 @@ export type Kind = "train" | "scooter" | "car";
 export const FORM: Record<Kind, { count: number; axle: number; half: number; front: number; tail: number; cruise: number; wheel: number; solid: readonly (readonly [number, number])[] }> = {
   train: { count: CAR.count, axle: CAR.axle, half: CAR.half, front: 0.5, tail: CAR.gap * (CAR.count - 1) + 1.5, cruise: 4.8, wheel: CAR.wheel, solid: [[-0.7, 0.72], [0.7, 0.72]] },
   scooter: { count: 1, axle: 0.72, half: 0.38, front: 0.35, tail: 1.8, cruise: 5.6, wheel: 0.31, solid: [[-0.6, 0.42], [0, 0.42], [0.6, 0.42]] },
-  car: { count: 1, axle: 1.38, half: 1.03, front: 0.78, tail: 3.55, cruise: 5.3, wheel: 0.36, solid: [[-1.2, 1], [0, 1], [1.2, 1]] },
+  car: { count: 1, axle: 1.38, half: 1.03, front: 1.03, tail: 3.8, cruise: 5.3, wheel: 0.36, solid: [[-1.42, 1], [0, 1], [1.42, 1]] },
 };
 /** Anything that drives by itself: a train, or a scooter or car, which is a train without wagons. Mutable on purpose, like the ride it belongs to. */
 export interface Train {
@@ -44,7 +44,7 @@ const starting = (kind: Kind, s: number): Train => ({ kind, s, side: LANE, v: FO
 export const createTrains = (net: RoadNet): Train[] => Array.from({ length: TRAINS }, (_, i) => starting("train", 70 + (i * net.loop.length) / TRAINS));
 /** The trains first, then the others, each a while behind a train. */
 export const createTraffic = (net: RoadNet): Train[] =>
-  [...createTrains(net), ...([["scooter", 0.55], ["car", 1.4], ["scooter", 1.7], ["scooter", 2.5], ["car", 3.45]] as const).map(([kind, at]) => starting(kind, 70 + (at * net.loop.length) / TRAINS))];
+  [...createTrains(net), ...([["scooter", 0.55], ["car", 1.4], ["scooter", 1.7], ["scooter", 2.5], ["car", 3.45], ["car", 2.75]] as const).map(([kind, at]) => starting(kind, 70 + (at * net.loop.length) / TRAINS))];
 /** The traffic of the light version. */
 export function fewer(all: readonly Train[]): Train[] {
   const most: Record<Kind, number> = { train: TRAINS, scooter: 2, car: 1 };

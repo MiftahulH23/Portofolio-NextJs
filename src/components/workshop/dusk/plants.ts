@@ -141,35 +141,6 @@ export function palm(variant: number, rich: number) {
   return b.build(solid);
 }
 
-/** An oil palm: a stout trunk with the stubs of cut fronds, a wide drooping crown, and fruit where the fronds begin. */
-export function oilPalm(variant: number, rich: number) {
-  const r = mulberry32(120 + variant), b = new Plant(), solid: BufferGeometry[] = [], high = 3.4 + variant * 0.7, far = rich < 1, top = new Vector3(0, high, 0);
-  solid.push(trunk(new Vector3(0, -0.6, 0), new Vector3(0, high * 0.5, 0), 0.5, 0.4, 0x4d3f30, far ? 5 : 9), trunk(new Vector3(0, high * 0.5, 0), top, 0.44, 0.5, 0x57482f, far ? 5 : 9));
-  if (!far) for (let i = 0; i < 16; i++) {
-    const a = i * 2.4, y = 0.5 + (i / 16) * (high - 0.6), out = new Vector3(Math.cos(a), 0, Math.sin(a));
-    solid.push(trunk(out.clone().multiplyScalar(0.36).setY(y), out.clone().multiplyScalar(0.62).setY(y + 0.34), 0.11, 0.05, 0x5f5036, 4));
-  }
-  for (let i = 0; i < (far ? 3 : 6); i++) {
-    const a = i * 1.05 + variant, at = new Vector3(Math.cos(a) * 0.52, high - 0.12, Math.sin(a) * 0.52);
-    solid.push(trunk(at.clone().setY(at.y - 0.3), at.clone().setY(at.y + 0.3), 0.26, 0.12, i % 3 ? 0x8a3a1e : 0x4a2018, far ? 4 : 6));
-  }
-  const fronds = far ? 11 : 22, bits = far ? 3 : 5;
-  for (let i = 0; i < fronds; i++) {
-    const a = i * 2.4 + r() * 0.25, age = i / fronds, rise = 1.25 - age * 1.35, long = 4 + r() * 0.7, side = new Vector3(-Math.sin(a), 0, Math.cos(a)), tone = new Color(age > 0.88 ? 0x86793a : 0x4f6b34).offsetHSL((r() - 0.5) * 0.02, 0, (r() - 0.5) * 0.03);
-    const spine = Array.from({ length: bits + 1 }, (_, k) => {
-      const t = k / bits;
-      return new Vector3(Math.cos(a) * long * t * (1 - 0.2 * t), top.y + long * (rise * t - 1.02 * t * t), Math.sin(a) * long * t * (1 - 0.2 * t));
-    });
-    const wide = (t: number) => 0.8 * (1 - 0.3 * t), normal = (s: number) => side.clone().multiplyScalar(s * 0.45).add(new Vector3(Math.cos(a) * 0.4, 0.8, Math.sin(a) * 0.4)).normalize();
-    for (let k = 0; k < bits; k++) for (const s of [-1, 1]) {
-      const t0 = k / bits, t1 = (k + 1) / bits, e = (p: Vector3, t: number) => p.clone().addScaledVector(side, s * wide(t)).setY(p.y - 0.34 * wide(t));
-      const q: [Vector3, number, number][] = [[spine[k], t0, 0], [spine[k + 1], t1, 0], [e(spine[k + 1], t1), t1, 1], [spine[k], t0, 0], [e(spine[k + 1], t1), t1, 1], [e(spine[k], t0), t0, 1]];
-      for (const [p, t, edge] of q) b.corner(p, normal(s), 0.505 + t * 0.488, 0.75 + s * edge * 0.24, tone, 0.7 + t * 0.45);
-    }
-  }
-  return b.build(solid);
-}
-
 export function shrub(variant: number) {
   const r = mulberry32(90 + variant), b = new Plant(), middle = new Vector3(0, -0.2, 0);
   for (let k = 0; k < 26; k++) {

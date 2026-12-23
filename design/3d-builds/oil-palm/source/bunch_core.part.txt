@@ -1,0 +1,12 @@
+partdown 2
+part "Bunch core" {
+  material "Merbau" (density: 0.0008 g/mm3)
+  color "#7a4d2e"
+  made by saw then glue
+  sketch core_s0 on xy(-220) { s = polygon([[144.7038, 0], [44.7159, 137.6215], [-117.0678, 85.0547], [-117.0678, -85.0547], [44.7159, -137.6215]]) }
+  sketch core_s1 on xy(-30) { s = polygon([[201.9613, 0], [62.4095, 192.0766], [-163.3902, 118.7099], [-163.3902, -118.7099], [62.4095, -192.0766]]) }
+  sketch core_s2 on xy(190) { s = polygon([[117.3483, 0], [36.2626, 111.6049], [-94.9368, 68.9756], [-94.9368, -68.9756], [36.2626, -111.6049]]) }
+  core = loft([core_s0, core_s1])
+  core_2 = loft([core_s1, core_s2])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,31 @@
+partdown 2
+part "Stalk spines" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#e0a526"
+  made by saw then coat
+  frame spine_at = place(origin: [-82.13, -161.7569, 92.1785], z: [-1, 0, 0], x: [0, -0.919139, 0.393933])
+  sketch spine_line on spine_at { s = polygon([[0, 0], [50, 0], [25, -30]]) }
+  spine = loft([spine_line], to: [-172.13, -212.3095, 113.8448])
+  frame spine_2_at = place(origin: [82.13, -161.7569, 92.1785], z: [1, 0, 0], x: [0, -0.919139, 0.393933])
+  sketch spine_2_line on spine_2_at { s = polygon([[0, 0], [50, 0], [25, 30]]) }
+  spine_2 = loft([spine_2_line], to: [172.13, -212.3095, 113.8448])
+  frame spine_3_at = place(origin: [-73.1516, -298.3091, 147.5401], z: [-1, 0, 0], x: [0, -0.92644, 0.376442])
+  sketch spine_3_line on spine_3_at { s = polygon([[0, 0], [50, 0], [25, -30]]) }
+  spine_3 = loft([spine_3_line], to: [-163.1516, -349.2633, 168.2444])
+  frame spine_4_at = place(origin: [73.1516, -298.3091, 147.5401], z: [1, 0, 0], x: [0, -0.92644, 0.376442])
+  sketch spine_4_line on spine_4_at { s = polygon([[0, 0], [50, 0], [25, 30]]) }
+  spine_4 = loft([spine_4_line], to: [163.1516, -349.2633, 168.2444])
+  frame spine_5_at = place(origin: [-64.1732, -435.9593, 200.1949], z: [-1, 0, 0], x: [0, -0.935023, 0.354587])
+  sketch spine_5_line on spine_5_at { s = polygon([[0, 0], [50, 0], [25, -30]]) }
+  spine_5 = loft([spine_5_line], to: [-154.1732, -487.3856, 219.6973])
+  frame spine_6_at = place(origin: [64.1732, -435.9593, 200.1949], z: [1, 0, 0], x: [0, -0.935023, 0.354587])
+  sketch spine_6_line on spine_6_at { s = polygon([[0, 0], [50, 0], [25, 30]]) }
+  spine_6 = loft([spine_6_line], to: [154.1732, -487.3856, 219.6973])
+  frame spine_7_at = place(origin: [-55.1948, -594.6557, 256.466], z: [-1, 0, 0], x: [0, -0.94434, 0.328972])
+  sketch spine_7_line on spine_7_at { s = polygon([[0, 0], [50, 0], [25, -30]]) }
+  spine_7 = loft([spine_7_line], to: [-145.1948, -646.5944, 274.5595])
+  frame spine_8_at = place(origin: [55.1948, -594.6557, 256.466], z: [1, 0, 0], x: [0, -0.94434, 0.328972])
+  sketch spine_8_line on spine_8_at { s = polygon([[0, 0], [50, 0], [25, 30]]) }
+  spine_8 = loft([spine_8_line], to: [145.1948, -646.5944, 274.5595])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,93 @@
+{
+  "name": "suv-family",
+  "maxTriangles": 5900,
+  "maxBytes": 92160,
+  "nodes": [
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "paint",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "glass",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "wheel",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "file": "panels.stl",
+      "node": "paint",
+      "material": "paint_cream",
+      "maxTriangles": 2790
+    },
+    {
+      "file": "windows.stl",
+      "node": "glass",
+      "material": "rubber",
+      "maxTriangles": 560
+    },
+    {
+      "file": "trim.stl",
+      "node": "body",
+      "material": "rubber",
+      "maxTriangles": 1200
+    },
+    {
+      "file": "chrome.stl",
+      "node": "body",
+      "material": "steel",
+      "maxTriangles": 510
+    },
+    {
+      "file": "plates.stl",
+      "node": "body",
+      "material": "paint_cream"
+    },
+    {
+      "file": "headlamps.stl",
+      "node": "body",
+      "material": "lamp",
+      "maxTriangles": 180
+    },
+    {
+      "file": "tail_lamps.stl",
+      "node": "body",
+      "material": "paint_red",
+      "maxTriangles": 220
+    },
+    {
+      "file": "tyre.stl",
+      "node": "wheel",
+      "material": "rubber"
+    },
+    {
+      "file": "rim.stl",
+      "node": "wheel",
+      "material": "steel",
+      "maxTriangles": 278
+    }
+  ]
+}

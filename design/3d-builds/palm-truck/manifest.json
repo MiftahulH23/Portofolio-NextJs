@@ -59,26 +59,6 @@
       "file": "tail_lamps.stl",
       "node": "truck",
       "material": "paint_red"
-    },
-    {
-      "file": "fruit_red.stl",
-      "node": "truck",
-      "material": "paint_red"
-    },
-    {
-      "file": "fruit_dark.stl",
-      "node": "truck",
-      "material": "wood_dark"
-    },
-    {
-      "file": "fruit_orange.stl",
-      "node": "truck",
-      "material": "paint_mustard"
-    },
-    {
-      "file": "fruit_red_2.stl",
-      "node": "truck",
-      "material": "paint_red"
     }
   ]
 }

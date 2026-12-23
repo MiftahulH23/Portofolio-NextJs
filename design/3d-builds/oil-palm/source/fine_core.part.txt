@@ -1,0 +1,12 @@
+partdown 2
+part "Fine bunch core" {
+  material "Merbau" (density: 0.0008 g/mm3)
+  color "#7a4d2e"
+  made by saw then glue
+  sketch core_s0 on xy(-245) { s = polygon([[129.6335, 0], [64.8167, 112.2659], [-64.8167, 112.2659], [-129.6335, 0], [-64.8167, -112.2659], [64.8167, -112.2659]]) }
+  sketch core_s1 on xy(-30) { s = polygon([[209.9221, 0], [104.9611, 181.7979], [-104.9611, 181.7979], [-209.9221, 0], [-104.9611, -181.7979], [104.9611, -181.7979]]) }
+  sketch core_s2 on xy(200) { s = polygon([[117.6716, 0], [58.8358, 101.9066], [-58.8358, 101.9066], [-117.6716, 0], [-58.8358, -101.9066], [58.8358, -101.9066]]) }
+  core = loft([core_s0, core_s1])
+  core_2 = loft([core_s1, core_s2])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -6,17 +6,14 @@ import { BufferGeometry, type Camera, Color, DoubleSide, DynamicDrawUsage, Float
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Tier } from "@/world/store";
 import { BUNDS, type Crop, FIELD, fieldLevel, MUD_DOWN, type Plot, PLOTS, WATER_DOWN } from "@/world/workshop/fields";
-import { groundHeight } from "@/world/workshop/island";
 import { riceIn } from "@/world/workshop/rice";
-import { from } from "@/world/workshop/village";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { Batch } from "../Batch";
 import { stillWater } from "../dusk/Evening";
 import { foliage } from "../dusk/look";
 import { grass, plantSheet } from "../dusk/plants";
 import { surface } from "../materials";
-import type { RideRef } from "../ride-ref";
-import { bunch, egret, fieldHut, painted, scarecrow } from "./stand-ins";
+import { egret, fieldHut, painted, scarecrow } from "./stand-ins";
 
 type P3 = [number, number, number];
 const GRASS = new Color(0x5b6a30), EARTH = new Color(0x7d6442), MUD = new Color(0x4a3a28);
@@ -129,14 +126,6 @@ function rice(tier: Tier) {
   return { meshes: kinds.map((k) => k.mesh), grow, all: [map, geometry, ...kinds.flatMap((k) => [k.material, k.mesh])] };
 }
 
-/** Bunches of palm fruit on the ground behind the truck. */
-function heap({ net, layout }: RideRef) {
-  const truck = layout.village.buildings.find((b) => b.kind === "truck")!, b = new Batch(7), middle = from(truck, 0.2, -4);
-  const spots: [number, number, number][] = [...Array.from({ length: 9 }, (_, i): [number, number, number] => [Math.cos(i * 0.7) * (0.95 + (i % 2) * 0.2), 0.24, Math.sin(i * 0.7) * (0.95 + (i % 3) * 0.12)]), ...Array.from({ length: 4 }, (_, i): [number, number, number] => [Math.cos(i * 1.57 + 0.4) * 0.45, 0.3, Math.sin(i * 1.57 + 0.4) * 0.45]), ...Array.from({ length: 5 }, (_, i): [number, number, number] => [Math.cos(i * 1.26) * 0.55, 0.66, Math.sin(i * 1.26) * 0.55]), [0.05, 1.02, 0]];
-  spots.forEach(([x, y, z], i) => bunch(b.from({ at: [middle.x + x, groundHeight(net, middle.x + x, middle.z + z) + y, middle.z + z], turn: [i * 0.8, i * 2.1, i * 0.5] }), i));
-  return b.build();
-}
-
 const flow = (water: ShaderMaterial, t: number) => void (water.uniforms.time.value = t);
 /** Small things are left out from further away than this. */
 const SEEN = 85, SHINES = 190;
@@ -146,16 +135,16 @@ function within(mesh: Mesh, camera: Camera, reach: number) {
   mesh.visible = center.distanceTo(camera.position) < reach + radius;
 }
 
-/** The rice fields in the south, and the harvest beside the truck. */
-export function Fields({ ride, tier }: { ride: RideRef; tier: Tier }) {
+/** The rice fields in the south. */
+export function Fields({ tier }: { tier: Tier }) {
   const still = usePrefersReducedMotion();
   const m = useMemo(() => {
     const earth = surface(tier, 0.95, { vertexColors: true }), paint = painted(), water = stillWater();
-    const land = new Mesh(banks(), earth), pool = new Mesh(pools(), water), things = new Mesh(furniture(), paint), fruit = new Mesh(heap(ride), paint);
-    for (const mesh of [land, things, fruit]) mesh.receiveShadow = true;
-    things.castShadow = fruit.castShadow = true;
-    return { water, pool, small: [things, fruit], meshes: [land, pool, things, fruit], all: [earth, paint, water, land.geometry, pool.geometry, things.geometry, fruit.geometry] };
-  }, [ride, tier]);
+    const land = new Mesh(banks(), earth), pool = new Mesh(pools(), water), things = new Mesh(furniture(), paint);
+    for (const mesh of [land, things]) mesh.receiveShadow = true;
+    things.castShadow = true;
+    return { water, pool, small: [things], meshes: [land, pool, things], all: [earth, paint, water, land.geometry, pool.geometry, things.geometry] };
+  }, [tier]);
   const crop = useMemo(() => rice(tier), [tier]);
   useDisposeOnChange(m.all);
   useDisposeOnChange(crop.all);

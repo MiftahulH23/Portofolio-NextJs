@@ -6,7 +6,7 @@ import { type BufferGeometry, type Camera, Color, type Group, InstancedMesh, Mat
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Tier } from "@/world/store";
 import { groundHeight } from "@/world/workshop/island";
-import { FORM, type Kind, type Train } from "@/world/workshop/traffic/trains";
+import { type Kind, type Train } from "@/world/workshop/traffic/trains";
 import { scootersOf } from "@/world/workshop/village";
 import { glowTexture } from "../../world/painters/signs";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
@@ -22,11 +22,20 @@ import { plainCar, plainScooter } from "../village/stand-ins";
 import { distanceInView, standAt } from "./many";
 
 type Wheeled = Exclude<Kind, "train">;
+/** Each car is of another make; its shape follows cars seen every day. `x` is from the middle to a wheel. */
+const MAKES = {
+  scooter: { url: "/models/scooter.glb", wheel: 0.31, x: 0, axle: 0.72 },
+  hatchback: { url: "/models/hatchback.glb", wheel: 0.33, x: 0.765, axle: 1.38 },
+  "suv-sport": { url: "/models/suv-sport.glb", wheel: 0.39, x: 0.765, axle: 1.38 },
+  "suv-family": { url: "/models/suv-family.glb", wheel: 0.39, x: 0.78, axle: 1.38 },
+} as const;
+type Make = keyof typeof MAKES;
+const CARS = ["hatchback", "suv-sport", "suv-family"] as const, ALL = Object.keys(MAKES) as Make[];
 /** Nearer than this it is the model with turning wheels; beyond the second it is too small to see. */
 const NEAR: Record<Tier, number> = { high: 30, low: 18 }, GONE: Record<Tier, number> = { high: 150, low: 80 };
 /** The paint of those that drive, in turn, and of those that are parked. */
-const PAINT: Record<Wheeled, number[]> = { scooter: [0x9c3a2e, 0x3f6f73, 0xd2a441], car: [0xa8b3b5, 0x7c2f33] }, PARKED = [0x35506e, 0xb0b0a6, 0x8c2f2a, 0x3d5a45];
-const WHEELS: Record<Wheeled, [number, number][]> = { scooter: [[0, -0.72], [0, 0.72]], car: [[-0.82, -1.38], [0.82, -1.38], [-0.82, 1.38], [0.82, 1.38]] };
+const PAINT: Record<Wheeled, number[]> = { scooter: [0x9c3a2e, 0x3f6f73, 0xd2a441], car: [0x8a1a22, 0xdedbd2, 0x3a4046] }, PARKED = [0x35506e, 0xb0b0a6, 0x8c2f2a, 0x3d5a45];
+const wheelsOf = ({ x, axle }: (typeof MAKES)[Make]) => (x ? [-x, x] : [0]).flatMap((side) => [-axle, axle].map((z) => [side, z] as const));
 
 /** Somebody in the saddle, in one piece. */
 function rider(look: Look, fine: boolean): BufferGeometry {
@@ -49,31 +58,32 @@ function plain(g: BufferGeometry) {
 }
 /** Seen from far off, one for each paint. */
 function outlines(kind: Wheeled) {
-  return PAINT[kind].concat(kind === "scooter" ? PARKED : []).map((color) => {
+  return PAINT[kind].concat(kind === "scooter" ? PARKED : []).map((color, i) => {
     const b = new Batch(8);
-    (kind === "scooter" ? plainScooter : plainCar)(b, color);
+    if (kind === "scooter") plainScooter(b, color);
+    else plainCar(b, color, i === 0);
     return plain(b.build());
   });
 }
 
-type Models = Record<Wheeled, Group> | null;
+type Models = Record<Make, Group> | null;
 const parkedOnes = (ride: RideRef) => scootersOf(ride.layout.village.buildings).map((p) => ({ ...p, y: groundHeight(ride.net, p.x, p.z), pitch: 0 }));
 
 /** Everything on wheels but the trains, as one mesh of many pieces. */
 function fleet(ride: RideRef, tier: Tier, models: Models) {
   const driving = ride.trains.map((t, i) => ({ t, i })).filter((d): d is { t: Train & { kind: Wheeled }; i: number } => d.t.kind !== "train"), seen = { scooter: 0, car: 0 };
-  const things: { kind: Wheeled; no: number; paint: number; who: number | null; drives: { t: Train; i: number } | null; at: ReturnType<typeof parkedOnes>[number] | null }[] = [
+  const things: { kind: Wheeled; make: Make; no: number; paint: number; who: number | null; drives: { t: Train; i: number } | null; at: ReturnType<typeof parkedOnes>[number] | null }[] = [
     ...driving.map(({ t, i }) => {
       const no = seen[t.kind]++;
-      return { kind: t.kind, no, paint: PAINT[t.kind][no], who: t.kind === "scooter" ? no : null, drives: { t, i }, at: null };
+      return { kind: t.kind, make: (t.kind === "car" ? CARS[no] : "scooter") as Make, no, paint: PAINT[t.kind][no], who: t.kind === "scooter" ? no : null, drives: { t, i }, at: null };
     }),
-    ...parkedOnes(ride).map((at, k) => ({ kind: "scooter" as const, no: PAINT.scooter.length + k, paint: PARKED[k], who: null, drives: null, at })),
+    ...parkedOnes(ride).map((at, k) => ({ kind: "scooter" as const, make: "scooter" as const, no: PAINT.scooter.length + k, paint: PARKED[k], who: null, drives: null, at })),
   ];
   const shapes = {
     far: { scooter: outlines("scooter"), car: outlines("car") }, riders: RIDERS.map((r) => plain(rider(r, tier === "high"))),
-    near: models && { scooter: { body: [onePiece(models.scooter, "body")], paint: onePiece(models.scooter, "paint"), wheel: onePiece(models.scooter, "wheel") }, car: { body: [onePiece(models.car, "body"), onePiece(models.car, "glass")], paint: onePiece(models.car, "paint"), wheel: onePiece(models.car, "wheel") } },
   };
-  const fine = shapes.near && (Object.fromEntries((["scooter", "car"] as const).map((k) => [k, { body: plain(mergeGeometries(shapes.near![k].body.map(plain))), paint: plain(shapes.near![k].paint), wheel: plain(shapes.near![k].wheel) }])) as Record<Wheeled, Record<"body" | "paint" | "wheel", BufferGeometry>>);
+  const piece = (make: Make, ...nodes: string[]) => plain(mergeGeometries(nodes.map((n) => plain(onePiece(models![make], n)))));
+  const fine = models && (Object.fromEntries(ALL.map((k) => [k, { body: k === "scooter" ? piece(k, "body") : piece(k, "body", "glass"), paint: piece(k, "paint"), wheel: piece(k, "wheel") }])) as Record<Make, Record<"body" | "paint" | "wheel", BufferGeometry>>);
   const all = [...shapes.far.scooter, ...shapes.far.car, ...shapes.riders, ...(fine ? Object.values(fine).flatMap((f) => Object.values(f)) : [])];
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12 });
   const mesh = new PieceMesh(things.length * 8, all.reduce((n, g) => n + g.getAttribute("position").count, 0), 0, material);
@@ -98,8 +108,8 @@ function fleet(ride: RideRef, tier: Tier, models: Models) {
     return id;
   };
   const set = things.map((thing) => {
-    const f = fine?.[thing.kind];
-    return { ...thing, shadows: [cast(thing.kind === "car" ? 1 : 0), ...(thing.who === null ? [] : [cast(2)])], far: put(shapes.far[thing.kind][thing.no]), rider: thing.who === null ? null : put(shapes.riders[thing.who]), body: f ? [put(f.body), put(f.paint, thing.paint)] : [], wheels: f ? WHEELS[thing.kind].map(([x, z]) => ({ x, z, id: put(f.wheel) })) : [] };
+    const f = fine?.[thing.make];
+    return { ...thing, shadows: [cast(thing.kind === "car" ? 1 : 0), ...(thing.who === null ? [] : [cast(2)])], far: put(shapes.far[thing.kind][thing.no]), rider: thing.who === null ? null : put(shapes.riders[thing.who]), body: f ? [put(f.body), put(f.paint, thing.paint)] : [], wheels: f ? wheelsOf(MAKES[thing.make]).map(([x, z]) => ({ x, z, id: put(f.wheel) })) : [] };
   });
   [...all, casts[2]].forEach((g) => g.dispose());
   // Without shadows a soft dark patch keeps the wheels on the road.
@@ -127,7 +137,7 @@ function fleet(ride: RideRef, tier: Tier, models: Models) {
       if (dark) for (const id of v.shadows) shadow.setMatrixAt(id, root);
       if (dark) darkens++;
       for (const id of v.body) mesh.setMatrixAt(id, root);
-      const { wheel } = FORM[v.kind], turn = v.drives ? (v.drives.t.s / wheel) % (Math.PI * 2) : 0;
+      const { wheel } = MAKES[v.make], turn = v.drives ? (v.drives.t.s / wheel) % (Math.PI * 2) : 0;
       for (const { x, z, id } of v.wheels) mesh.setMatrixAt(id, local.makeRotationX(turn).setPosition(x, wheel, z).premultiply(root));
       if (tier === "low" && far < 42) shade.setMatrixAt(patches++, local.makeScale(...size.set(v.kind === "car" ? 3 : 1.3, 1, v.kind === "car" ? 5.4 : 2.8).toArray()).premultiply(root));
     }
@@ -147,7 +157,8 @@ function Fleet({ ride, tier, models }: { ride: RideRef; tier: Tier; models: Mode
   return <><primitive object={m.mesh} /><primitive object={m.shadow} /><primitive object={m.shade} /></>;
 }
 function Fine({ ride, tier }: { ride: RideRef; tier: Tier }) {
-  const scooter = useModel("/models/scooter.glb"), car = useModel("/models/car.glb"), models = useMemo(() => ({ scooter, car }), [scooter, car]);
+  const scooter = useModel(MAKES.scooter.url), hatchback = useModel(MAKES.hatchback.url), sport = useModel(MAKES["suv-sport"].url), family = useModel(MAKES["suv-family"].url);
+  const models = useMemo(() => ({ scooter, hatchback, "suv-sport": sport, "suv-family": family }), [scooter, hatchback, sport, family]);
   return <Fleet ride={ride} tier={tier} models={models} />;
 }
 

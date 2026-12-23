@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, type BufferGeometry, type Camera, Color, DoubleSide, DynamicDrawUsage, InstancedMesh, type Material, Matrix4, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -12,11 +12,16 @@ import { glowTexture } from "../../world/painters/signs";
 import { useDisposeOnChange } from "../../world/useDisposeOnChange";
 import { chooser, lampsOf } from "../Lamps";
 import type { RideRef } from "../ride-ref";
+import { ModelBoundary } from "../ModelBoundary";
 import { foliage, wind } from "./look";
-import { grass, oilPalm, palm, plantSheet, shadeTree, shrub } from "./plants";
+import { palmSketch } from "./oil-palm";
+import { NearPalms } from "./OilPalms";
+import { grass, palm, plantSheet, shadeTree, shrub } from "./plants";
 
 /** Nearer than NEAR a tree is drawn leaf by leaf; further than FAR it is lost in the haze. */
 const NEAR = { high: 27, low: 21 }, FAR = 330;
+/** From here on an oil palm has a third of its leaflets. */
+const SKETCH = { high: 21, low: 18 };
 const LAWN = { high: 37, low: 28 }, SHARE = { high: 1, low: 0.45 }, ROOM = { high: 16000, low: 3500 };
 
 /** The grass around the camera, on one mesh. New patches grow one per frame, so riding never stutters. */
@@ -65,10 +70,10 @@ function createGrass(ride: RideRef, tier: Tier, material: Material) {
 
 /** Trees, palms, shrubs and grass. */
 export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
-  const still = usePrefersReducedMotion();
+  const still = usePrefersReducedMotion(), closeRef = useRef(0);
   const m = useMemo(() => {
     const { net, layout } = ride, map = plantSheet(), look = { map, vertexColors: true, alphaTest: 0.42, side: DoubleSide }, high = tier === "high";
-    const leaves = foliage<Material>(high ? new MeshStandardMaterial({ ...look, roughness: 0.85, envMapIntensity: 0.5 }) : new MeshLambertMaterial({ ...look, color: new Color(1.34, 1.4, 1.62) })), blades = foliage(new MeshLambertMaterial({ ...look, color: new Color(1.75, 1.7, 1.6) }), LAWN[tier]);
+    const leaves = foliage<Material>(high ? new MeshStandardMaterial({ ...look, roughness: 0.85, envMapIntensity: 0.5 }) : new MeshLambertMaterial({ ...look, color: new Color(1.34, 1.4, 1.62) }), 0, true), blades = foliage(new MeshLambertMaterial({ ...look, color: new Color(1.75, 1.7, 1.6) }), LAWN[tier]);
     const unseen = foliage<Material>(new MeshLambertMaterial({ ...look, colorWrite: false, depthWrite: false }));
     const of = (kind: ThingKind, variant: number, of: number, grow: number) => layout.things.filter((t) => t.kind === kind && t.tint % of === variant)
       .map((t) => new Matrix4().makeRotationY(t.turn).scale(new Vector3(1, 1, 1).multiplyScalar(t.scale * grow)).setPosition(t.x, groundHeight(net, t.x, t.z), t.z));
@@ -88,22 +93,37 @@ export function Grove({ ride, tier }: { ride: RideRef; tier: Tier }) {
     // The shade of a tree is thrown by its plain version, which has a fraction of the leaves.
     if (high) plant(shadeTree(0, 0.27), of("round", 0, 1, 1.25), 0, near, true, unseen);
     plant(palm(0, 1), of("pine", 0, 1, 1.05), 0, near, true);
-    for (let v = 0; v < 2; v++) plant(oilPalm(v, 1), of("oil", v, 2, 1), 0, near, true);
-    plant(oilPalm(0, 0.5), of("oil", 0, 1, 1.05), near, FAR, false);
+    // The closest oil palms are the 3D model once it is there; their shade is still thrown by these.
+    const palms = of("oil", 0, 1, 1), oil = new InstancedMesh(palmSketch(1), leaves, palms.length), plain = palmSketch(0.32), shade = new InstancedMesh(plain, unseen, palms.length);
+    oil.frustumCulled = shade.frustumCulled = false;
+    oil.castShadow = !high;
+    shade.castShadow = high;
+    oil.receiveShadow = high;
+    geometries.push(oil.geometry, plain);
+    meshes.push(oil, shade);
+    shows.push(chooser(palms, [shade], 0, high ? 16 : 0, 12));
+    const middle = chooser(palms, [oil], 0, SKETCH[tier], 9);
+    plant(palmSketch(0.32), palms, SKETCH[tier], FAR, false);
     plant(shadeTree(0, high ? 0.21 : 0.14), of("round", 0, 1, 1.25), near, FAR, false);
     plant(palm(0, 0.5), of("pine", 0, 1, 1.05), near, FAR, false);
     plant(shrub(0), of("bush", 0, 1, 1), 0, high ? 70 : 34, false);
     const lawn = createGrass(ride, tier, blades);
     meshes.push(lawn.mesh);
-    return { meshes, shows, lawn, all: [map, leaves, unseen, blades, lawn.mesh.geometry, ...geometries, ...meshes] };
+    return { meshes, shows, middle, palms, lawn, all: [map, leaves, unseen, blades, lawn.mesh.geometry, ...geometries, ...meshes] };
   }, [ride, tier]);
   useDisposeOnChange(m.all);
   useFrame(({ camera, clock }) => {
     if (!still) wind.value = clock.elapsedTime;
     for (const show of m.shows) show(camera);
+    m.middle(camera, closeRef.current);
     m.lawn.follow(camera);
   });
-  return m.meshes.map((mesh) => <primitive key={mesh.uuid} object={mesh} />);
+  return (
+    <>
+      {m.meshes.map((mesh) => <primitive key={mesh.uuid} object={mesh} />)}
+      <ModelBoundary standIn={null}><NearPalms places={m.palms} tier={tier} reachRef={closeRef} /></ModelBoundary>
+    </>
+  );
 }
 
 /** The light the street lamps throw: a halo at the bulb and a warm pool on the ground. */

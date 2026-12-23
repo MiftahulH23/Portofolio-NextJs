@@ -72,7 +72,7 @@ export function weather<M extends Material>(material: M, strength = 1): M {
 
 export const wind = { value: 0 };
 /** Leaves: lit by the way the crown bulges, not by each card, and moved by the wind. With a `reach`, they sink away into the ground before it. */
-export function foliage<M extends Material>(material: M, reach = 0): M {
+export function foliage<M extends Material>(material: M, reach = 0, parts = false): M {
   material.onBeforeCompile = (s) => {
     s.uniforms.uWind = wind;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWind;").replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -83,7 +83,10 @@ export function foliage<M extends Material>(material: M, reach = 0): M {
         transformed.y *= 1.0 - smoothstep(${(reach * 0.65).toFixed(1)}, ${reach.toFixed(1)}, distance(instanceMatrix[3].xz, cameraPosition.xz));` : ""}
       #endif`);
     s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", ShaderChunk.normal_fragment_begin.replace("gl_FrontFacing ? 1.0 : - 1.0", "1.0"));
+    // Leaves right before the camera thin out, so that a crown never hides the way.
+    if (parts) s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+      if (length(vViewPosition) < 2.0 + 2.5 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard;`);
   };
-  material.customProgramCacheKey = () => `foliage${reach}`;
+  material.customProgramCacheKey = () => `foliage${reach}${parts}`;
   return material;
 }

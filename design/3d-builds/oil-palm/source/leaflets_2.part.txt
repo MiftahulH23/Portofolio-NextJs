@@ -1,0 +1,73 @@
+partdown 2
+part "Leaflets" {
+  material "Painted wood" (density: 0.0006 g/mm3)
+  color "#2f7d5b"
+  made by saw then coat
+  frame leaflet_at = place(origin: [-45.9037, -859.7931, 338.7216], z: [0.101405, -0.161436, -0.981659], x: [-0.945441, -0.322727, -0.04459])
+  sketch leaflet_line on leaflet_at { s = polygon([[0, 0], [330.0358, 0], [322.7782, -68.8322]]) }
+  leaflet = loft([leaflet_line], to: [-741.1041, -1180.4809, 83.5819])
+  frame leaflet_2_at = place(origin: [45.1535, -940.9339, 361.0974], z: [0.390054, -0.313617, -0.865738], x: [0.715621, -0.488405, 0.499347])
+  sketch leaflet_2_line on leaflet_2_at { s = polygon([[0, 0], [346.6859, 0], [338.9227, -72.9553]]) }
+  leaflet_2 = loft([leaflet_2_line], to: [666.8804, -1262.2877, 579.2983])
+  frame leaflet_3_at = place(origin: [-42.6784, -1166.3577, 414.023], z: [-0.296232, -0.347568, -0.889631], x: [-0.824706, -0.37675, 0.421805])
+  sketch leaflet_3_line on leaflet_3_at { s = polygon([[0, 0], [369.4009, 0], [360.181, -82.0164]]) }
+  leaflet_3 = loft([leaflet_3_line], to: [-698.5519, -1569.1986, 584.8169])
+  frame leaflet_4_at = place(origin: [42.2465, -1207.6571, 422.2181], z: [-0.067247, -0.031375, -0.997243], x: [0.773502, -0.632973, -0.032245])
+  sketch leaflet_4_line on leaflet_4_at { s = polygon([[0, 0], [404.4447, 0], [396.3462, -80.5311]]) }
+  leaflet_4 = loft([leaflet_4_line], to: [824.1061, -1726.3398, 153.3317])
+  frame leaflet_5_at = place(origin: [-39.6852, -1457.1817, 461.393], z: [-0.041594, 0.058199, -0.997438], x: [-0.888521, -0.458721, 0.010287])
+  sketch leaflet_5_line on leaflet_5_at { s = polygon([[0, 0], [417.4424, 0], [409.0514, -83.2777]]) }
+  leaflet_5 = loft([leaflet_5_line], to: [-852.0395, -1985.6463, 215.8723])
+  frame leaflet_6_at = place(origin: [39.3526, -1478.1238, 463.8275], z: [0.239978, -0.382641, -0.892187], x: [0.717748, -0.548873, 0.428458])
+  sketch leaflet_6_line on leaflet_6_at { s = polygon([[0, 0], [455.4154, 0], [446.2409, -90.952]]) }
+  leaflet_6 = loft([leaflet_6_line], to: [863.733, -1976.6415, 600.9608])
+  frame leaflet_7_at = place(origin: [-36.749, -1750.9736, 483.7463], z: [-0.308118, -0.279975, -0.909218], x: [-0.791985, -0.454021, 0.408196])
+  sketch leaflet_7_line on leaflet_7_at { s = polygon([[0, 0], [441.0802, 0], [432.3841, -87.1536]]) }
+  leaflet_7 = loft([leaflet_7_line], to: [-790.2212, -2299.6464, 628.2564])
+  frame leaflet_8_at = place(origin: [36.185, -1793.1046, 484.7159], z: [-0.095732, -0.068821, -0.993025], x: [0.772709, -0.634024, -0.030552])
+  sketch leaflet_8_line on leaflet_8_at { s = polygon([[0, 0], [439.9995, 0], [429.4454, -95.7922]]) }
+  leaflet_8 = loft([leaflet_8_line], to: [890.1124, -2350.1479, 185.4411])
+  frame leaflet_9_at = place(origin: [-33.6961, -2045.581, 478.565], z: [-0.014513, 0.250401, -0.968033], x: [-0.826092, -0.548458, -0.129485])
+  sketch leaflet_9_line on leaflet_9_at { s = polygon([[0, 0], [489.455, 0], [479.3414, -98.9847]]) }
+  leaflet_9 = loft([leaflet_9_line], to: [-902.3399, -2757.6147, 33.7153])
+  frame leaflet_10_at = place(origin: [33.0457, -2108.5519, 473.6686], z: [0.448291, 0.017555, -0.893715], x: [0.593816, -0.753164, 0.283067])
+  sketch leaflet_10_line on leaflet_10_at { s = polygon([[0, 0], [495.166, 0], [485.5401, -97.1606]]) }
+  leaflet_10 = loft([leaflet_10_line], to: [788.2019, -2895.7479, 498.583])
+  frame leaflet_11_at = place(origin: [-30.5183, -2338.1675, 443.7664], z: [-0.28943, -0.029352, -0.956749], x: [-0.694334, -0.681586, 0.230956])
+  sketch leaflet_11_line on leaflet_11_at { s = polygon([[0, 0], [470.2253, 0], [459.9705, -97.6677]]) }
+  leaflet_11 = loft([leaflet_11_line], to: [-708.9522, -3161.1552, 405.8536])
+  frame leaflet_12_at = place(origin: [30.2706, -2379.5652, 436.3347], z: [-0.151122, 0.188881, -0.970302], x: [0.586807, -0.772774, -0.241823])
+  sketch leaflet_12_line on leaflet_12_at { s = polygon([[0, 0], [475.53, 0], [466.5577, -91.9386]]) }
+  leaflet_12 = loft([leaflet_12_line], to: [760.5577, -3163.9304, -70.5339])
+  frame leaflet_13_at = place(origin: [-27.6301, -2625.2367, 377.8773], z: [0.136465, 0.20982, -0.96817], x: [-0.711177, -0.65961, -0.243191])
+  sketch leaflet_13_line on leaflet_13_at { s = polygon([[0, 0], [430.6537, 0], [420.5546, -92.7173]]) }
+  leaflet_13 = loft([leaflet_13_line], to: [-659.2846, -3358.3492, -143.7666])
+  frame leaflet_14_at = place(origin: [27.0465, -2665.6046, 365.807], z: [0.204155, 0.122971, -0.971184], x: [0.603187, -0.797181, 0.025859])
+  sketch leaflet_14_line on leaflet_14_at { s = polygon([[0, 0], [448.8883, 0], [439.4852, -91.3975]]) }
+  leaflet_14 = loft([leaflet_14_line], to: [734.426, -3428.8036, 191.592])
+  frame leaflet_15_at = place(origin: [-24.4148, -2922.2965, 271.5506], z: [-0.158509, 0.265525, -0.950984], x: [-0.650259, -0.752858, -0.101821])
+  sketch leaflet_15_line on leaflet_15_at { s = polygon([[0, 0], [390.2704, 0], [378.1683, -96.4347]]) }
+  leaflet_15 = loft([leaflet_15_line], to: [-523.788, -3664.9997, -44.3671])
+  frame leaflet_16_at = place(origin: [23.8665, -2960.8171, 254.5204], z: [-0.130405, 0.417159, -0.899429], x: [0.491856, -0.760453, -0.424014])
+  sketch leaflet_16_line on leaflet_16_at { s = polygon([[0, 0], [400.8642, 0], [391.5497, -85.9125]]) }
+  leaflet_16 = loft([leaflet_16_line], to: [564.8636, -3613.9598, -324.9686])
+  frame leaflet_17_at = place(origin: [-21.4414, -3166.8688, 149.2007], z: [0.095588, 0.504807, -0.857924], x: [-0.641264, -0.627969, -0.440949])
+  sketch leaflet_17_line on leaflet_17_at { s = polygon([[0, 0], [384.1979, 0], [373.9711, -88.0547]]) }
+  leaflet_17 = loft([leaflet_17_line], to: [-510.4458, -3783.174, -486.8135])
+  frame leaflet_18_at = place(origin: [21.0645, -3203.1718, 127.9338], z: [-0.017512, 0.228205, -0.973456], x: [0.407244, -0.887557, -0.215394])
+  sketch leaflet_18_line on leaflet_18_at { s = polygon([[0, 0], [328.8422, 0], [318.0242, -83.6531]]) }
+  leaflet_18 = loft([leaflet_18_line], to: [417.5218, -3833.9329, -215.4397])
+  frame leaflet_19_at = place(origin: [-18.4872, -3412.2938, -13.3144], z: [0.031643, 0.402518, -0.914865], x: [-0.611646, -0.716126, -0.336233])
+  sketch leaflet_19_line on leaflet_19_at { s = polygon([[0, 0], [309.9062, 0], [299.2975, -80.3922]]) }
+  leaflet_19 = loft([leaflet_19_line], to: [-379.0652, -3974.7525, -468.2205])
+  frame leaflet_20_at = place(origin: [17.9217, -3462.0103, -52.1683], z: [-0.046929, 0.640473, -0.766545], x: [0.385647, -0.696277, -0.605372])
+  sketch leaflet_20_line on leaflet_20_at { s = polygon([[0, 0], [272.7663, 0], [262.9147, -72.6449]]) }
+  leaflet_20 = loft([leaflet_20_line], to: [337.0313, -3869.6943, -581.2365])
+  frame leaflet_21_at = place(origin: [-15.4268, -3634.3143, -206.4835], z: [0.048665, 0.703349, -0.709177], x: [-0.6235, -0.533297, -0.5717])
+  sketch leaflet_21_line on leaflet_21_at { s = polygon([[0, 0], [226.4505, 0], [214.5273, -72.5111]]) }
+  leaflet_21 = loft([leaflet_21_line], to: [-270.1905, -3948.4417, -693.6065])
+  frame leaflet_22_at = place(origin: [14.8348, -3678.3703, -251.6407], z: [-0.033272, 0.563342, -0.825554], x: [0.326644, -0.774521, -0.541683])
+  sketch leaflet_22_line on leaflet_22_at { s = polygon([[0, 0], [202.0134, 0], [188.7759, -71.9243]]) }
+  leaflet_22 = loft([leaflet_22_line], to: [243.0183, -4007.3507, -629.2957])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,7 +1,7 @@
 import { InstancedMesh, type Scene, Vector3 } from "three";
 
 /** The shadows are only drawn around the visitor, and a machine is a few steps wide. */
-const REACH = 58;
+const REACH = 48;
 const at = new Vector3();
 
 /** Machines' moving parts are always handed to the renderer; from far off this spares it their shadows. */

@@ -397,7 +397,7 @@ test("walking away ends a talk, and a talk leads to its project", async ({ page 
 
 test("a car waits for a rider in its way without touching, and the officer shows the way to the projects", async ({ page }) => {
   await start(page);
-  expect(await page.evaluate(() => window.__workshop!.trains().length)).toBe(9);
+  expect(await page.evaluate(() => window.__workshop!.trains().length)).toBe(10);
   const car = () => page.evaluate(() => window.__workshop!.trains()[5][0]);
   await page.evaluate(() => {
     const w = window.__workshop!, c = w.trains()[5][0];

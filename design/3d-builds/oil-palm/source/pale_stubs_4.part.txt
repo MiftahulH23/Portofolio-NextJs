@@ -1,0 +1,47 @@
+partdown 2
+part "Younger frond stubs" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  frame stub_at = place(origin: [274.5207, -188.4308, 1559.1883], z: [0.155458, -0.420463, 0.893892], x: [-0.937944, -0.346787, 0])
+  sketch stub_line on stub_at { s = polygon([[0, 0], [384.2795, 0], [227.8136, 187.2427]]) }
+  frame stub_cut_at = place(origin: [265.3415, -393.5166, 1890.1288], z: [0.155458, -0.420463, 0.893892], x: [-0.937944, -0.346787, 0])
+  sketch stub_cut_line on stub_cut_at { s = polygon([[0, 0], [224.8184, 0], [133.2798, 109.5442]]) }
+  stub = loft([stub_line, stub_cut_line])
+  frame stub_2_at = place(origin: [-254.1693, -213.3927, 1774.8568], z: [-0.501784, -0.04259, 0.863944], x: [-0.084573, 0.996417, 0])
+  sketch stub_2_line on stub_2_at { s = polygon([[0, 0], [382.2644, 0], [152.4368, 186.523]]) }
+  frame stub_cut_2_at = place(origin: [-457.289, -149.024, 2070.4945], z: [-0.501784, -0.04259, 0.863944], x: [-0.084573, 0.996417, 0])
+  sketch stub_cut_2_line on stub_cut_2_at { s = polygon([[0, 0], [219.6314, 0], [87.5831, 107.1675]]) }
+  stub_2 = loft([stub_2_line, stub_cut_2_line])
+  frame stub_3_at = place(origin: [315.9864, 94.1342, 2196.2063], z: [0.389459, -0.141735, 0.910073], x: [-0.341986, -0.939705, 0])
+  sketch stub_3_line on stub_3_at { s = polygon([[0, 0], [393.0424, 0], [213.0742, 190.3723]]) }
+  frame stub_cut_3_at = place(origin: [456.2879, -45.9719, 2539.5591], z: [0.389459, -0.141735, 0.910073], x: [-0.341986, -0.939705, 0])
+  sketch stub_cut_3_line on stub_cut_3_at { s = polygon([[0, 0], [225.6876, 0], [122.3486, 109.3131]]) }
+  stub_3 = loft([stub_3_line, stub_cut_3_line])
+  frame stub_4_at = place(origin: [-36.3179, -316.4711, 2408.5196], z: [-0.264704, -0.303412, 0.915354], x: [-0.753538, 0.657405, 0])
+  sketch stub_4_line on stub_4_at { s = polygon([[0, 0], [361.3655, 0], [217.1816, 179.0591]]) }
+  frame stub_cut_4_at = place(origin: [-192.8743, -400.2897, 2742.8684], z: [-0.264704, -0.303412, 0.915354], x: [-0.753538, 0.657405, 0])
+  sketch stub_cut_4_line on stub_cut_4_at { s = polygon([[0, 0], [235.6287, 0], [141.6135, 116.7556]]) }
+  stub_4 = loft([stub_4_line, stub_cut_4_line])
+  frame stub_5_at = place(origin: [-301.1527, 105.7097, 2618.6925], z: [-0.199303, 0.285329, 0.937479], x: [0.819808, 0.572638, 0])
+  sketch stub_5_line on stub_5_at { s = polygon([[0, 0], [372.7081, 0], [167.0544, 183.11]]) }
+  frame stub_cut_5_at = place(origin: [-357.4493, 271.883, 3034.6949], z: [-0.199303, 0.285329, 0.937479], x: [0.819808, 0.572638, 0])
+  sketch stub_cut_5_line on stub_cut_5_at { s = polygon([[0, 0], [274.6988, 0], [123.1249, 134.9584]]) }
+  stub_5 = loft([stub_5_line, stub_cut_5_line])
+  frame stub_6_at = place(origin: [188.5493, 282.8389, 2833.0719], z: [0.355987, 0.125817, 0.925982], x: [0.333231, -0.942845, 0])
+  sketch stub_6_line on stub_6_at { s = polygon([[0, 0], [407.6857, 0], [235.8662, 195.602]]) }
+  frame stub_cut_6_at = place(origin: [405.5933, 273.5464, 3274.6756], z: [0.355987, 0.125817, 0.925982], x: [0.333231, -0.942845, 0])
+  sketch stub_cut_6_line on stub_cut_6_at { s = polygon([[0, 0], [245.5113, 0], [142.0404, 117.793]]) }
+  stub_6 = loft([stub_6_line, stub_cut_6_line])
+  frame stub_7_at = place(origin: [230.1859, -286.312, 3048.4769], z: [0.022372, -0.427018, 0.903967], x: [-0.99863, -0.052319, 0])
+  sketch stub_7_line on stub_7_at { s = polygon([[0, 0], [429.7823, 0], [241.0739, 203.4937]]) }
+  frame stub_cut_7_at = place(origin: [153.79, -502.2397, 3448.2195], z: [0.022372, -0.427018, 0.903967], x: [-0.99863, -0.052319, 0])
+  sketch stub_cut_7_line on stub_cut_7_at { s = polygon([[0, 0], [254.6054, 0], [142.8135, 120.5508]]) }
+  stub_7 = loft([stub_7_line, stub_cut_7_line])
+  frame stub_8_at = place(origin: [-353.9562, -156.8043, 3259.0708], z: [-0.375753, 0.065483, 0.924403], x: [0.171684, 0.985152, 0])
+  sketch stub_8_line on stub_8_at { s = polygon([[0, 0], [430.4895, 0], [231.7652, 203.7462]]) }
+  frame stub_cut_8_at = place(origin: [-515.1283, -43.351, 3639.8779], z: [-0.375753, 0.065483, 0.924403], x: [0.171684, 0.985152, 0])
+  sketch stub_cut_8_line on stub_cut_8_at { s = polygon([[0, 0], [262.2934, 0], [141.2125, 124.1408]]) }
+  stub_8 = loft([stub_8_line, stub_cut_8_line])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

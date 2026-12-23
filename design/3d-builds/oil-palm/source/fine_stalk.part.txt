@@ -1,0 +1,9 @@
+partdown 2
+part "Cut fibrous stalk" {
+  material "Teak" (density: 0.00065 g/mm3)
+  color "#c08c50"
+  made by saw then glue
+  sketch stalk_plan on xy(190) { s = polygon([[62, 0], [31, 53.6936], [-31, 53.6936], [-62, 0], [-31, -53.6936], [31, -53.6936]]) }
+  stalk = extrude(stalk_plan, 122, draft: 6.0779 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

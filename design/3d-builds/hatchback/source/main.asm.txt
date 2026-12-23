@@ -1,0 +1,22 @@
+partdown 2
+assembly "Hatchback" {
+  use panels = part("panels.part")
+  use windows = part("windows.part")
+  use trim = part("trim.part")
+  use chrome = part("chrome.part")
+  use plates = part("plates.part")
+  use headlamps = part("headlamps.part")
+  use tail_lamps = part("tail_lamps.part")
+  use tyre = part("tyre.part")
+  use rim = part("rim.part")
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  joint j1 = fixed(origin, panels.base, same_way: true)
+  joint j2 = fixed(origin, windows.base, same_way: true)
+  joint j3 = fixed(origin, trim.base, same_way: true)
+  joint j4 = fixed(origin, chrome.base, same_way: true)
+  joint j5 = fixed(origin, plates.base, same_way: true)
+  joint j6 = fixed(origin, headlamps.base, same_way: true)
+  joint j7 = fixed(origin, tail_lamps.base, same_way: true)
+  joint j8 = fixed(origin, tyre.base, same_way: true)
+  joint j9 = fixed(origin, rim.base, same_way: true)
+}

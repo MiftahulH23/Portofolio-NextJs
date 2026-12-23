@@ -25,6 +25,7 @@ import { Bridge } from "./Bridge";
 import { ContextWatch } from "./ContextWatch";
 import { Evening } from "./dusk/Evening";
 import { Grove, LampGlow } from "./dusk/Grove";
+import { Fruit } from "./dusk/OilPalms";
 import { Parcels } from "./courier/Parcels";
 import { FollowCamera } from "./FollowCamera";
 import { Ground } from "./Ground";
@@ -181,7 +182,8 @@ export default function WorkshopCanvas({ onBell, onLost, onReady, onFail }: { on
         <Bridge ride={ride} tier={tier} />
         <Scenery ride={ride} tier={tier} />
         <Village ride={ride} tier={tier} />
-        <Fields ride={ride} tier={tier} />
+        <Fields tier={tier} />
+        <Fruit ride={ride} tier={tier} />
         <AreaSigns ride={ride} />
         <Boards ride={ride} />
         <MainGate ride={ride} />
